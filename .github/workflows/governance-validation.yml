@@ -12,18 +12,27 @@ permissions:
 jobs:
   validate:
     runs-on: [self-hosted, Windows, X64, core-rules]
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
-      - name: Initialize SHA-256 worktree
+      - name: Download exact source snapshot without Git checkout
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         shell: powershell
         run: |
-          New-Item -ItemType Directory -Force -Path $env:GITHUB_WORKSPACE | Out-Null
-          git -C $env:GITHUB_WORKSPACE init --object-format=sha256
-
-      - name: Check out exact commit under test
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          $ErrorActionPreference = 'Stop'
+          $archive = Join-Path $env:RUNNER_TEMP 'core-rules-source.tar.gz'
+          $source = Join-Path $env:RUNNER_TEMP 'core-rules-source'
+          curl.exe --fail --location --silent --show-error `
+            -H "Authorization: Bearer $env:GITHUB_TOKEN" `
+            -H "Accept: application/vnd.github+json" `
+            "https://api.github.com/repos/$env:GITHUB_REPOSITORY/tarball/$env:GITHUB_SHA" `
+            --output $archive
+          if ($LASTEXITCODE -ne 0) { throw "Could not download the exact source snapshot." }
+          if (Test-Path $source) { Remove-Item -Recurse -Force $source }
+          New-Item -ItemType Directory -Force -Path $source | Out-Null
+          tar.exe -xzf $archive -C $source --strip-components=1
+          if ($LASTEXITCODE -ne 0) { throw "Could not extract the source snapshot." }
+          "CORE_RULES_SOURCE=$source" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
 
       - name: Install managed Python runtime
         uses: actions/setup-python@v5
@@ -32,4 +41,4 @@ jobs:
 
       - name: Validate governance invariants and wiring
         shell: powershell
-        run: python scripts/validate_governance.py
+        run: python "$env:CORE_RULES_SOURCE/scripts/validate_governance.py"
