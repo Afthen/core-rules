@@ -1,0 +1,147 @@
+name: Bootstrap Project Repo
+
+on:
+  workflow_dispatch:
+    inputs:
+      repo:
+        description: "Target GitHub repository (owner/repo)"
+        required: true
+        type: string
+      project_name:
+        description: "Human-readable project name"
+        required: true
+        type: string
+      create_agent_ops:
+        description: "Create an unmerged dashboard/audit-only agent-ops orphan branch"
+        required: false
+        default: false
+        type: boolean
+      sync_mode:
+        description: "How future CORE_RULES.md syncs should apply"
+        required: false
+        default: "pr"
+        type: choice
+        options:
+          - pr
+          - auto-merge
+
+permissions:
+  contents: write
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Scaffold target repository
+        env:
+          GH_TOKEN: ${{ secrets.CORE_SYNC_TOKEN }}
+          TARGET_REPO: ${{ inputs.repo }}
+          PROJECT_NAME: ${{ inputs.project_name }}
+          CREATE_OPS: ${{ inputs.create_agent_ops }}
+        run: |
+          set -euo pipefail
+          test -n "${GH_TOKEN}" || { echo "::error::CORE_SYNC_TOKEN is not configured"; exit 1; }
+          if [[ ! "$TARGET_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+            echo "::error::repo must be owner/repo"
+            exit 1
+          fi
+          gh auth setup-git
+          gh repo view "$TARGET_REPO" >/dev/null
+          LAST_SHA=$(git log -n 1 --format=%h -- CORE_RULES.md)
+
+          render_template() {
+            python3 -c '
+          import os, sys
+          text = open(sys.argv[1], encoding="utf-8").read()
+          print(text.replace("<Project Name>", os.environ["PROJECT_NAME"]), end="")
+          ' "$1" > "$2"
+          }
+
+          write_core_rules() {
+            {
+              echo "<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@$LAST_SHA -->"
+              echo ""
+              cat "${GITHUB_WORKSPACE}/CORE_RULES.md"
+            } > "$1"
+          }
+
+          rm -rf tmp_target tmp_ops
+          if [ -z "$(git ls-remote --heads "https://github.com/$TARGET_REPO.git")" ]; then
+            # Brand-new empty repository: initialize main directly.
+            git init -b main tmp_target
+            git -C tmp_target remote add origin "https://github.com/$TARGET_REPO.git"
+            write_core_rules tmp_target/CORE_RULES.md
+            render_template "${GITHUB_WORKSPACE}/templates/AGENTS.md" tmp_target/AGENTS.md
+            render_template "${GITHUB_WORKSPACE}/templates/DASHBOARD_README.md" tmp_target/README.md
+            git -C tmp_target config user.name "core-rules-sync[bot]"
+            git -C tmp_target config user.email "noreply@github.com"
+            git -C tmp_target add CORE_RULES.md AGENTS.md README.md
+            git -C tmp_target commit -m "chore: bootstrap core-rules governance ($LAST_SHA)"
+            git -C tmp_target push -u origin main
+          else
+            # Existing repository: create/update a dedicated bootstrap PR branch safely.
+            git clone --depth 1 "https://github.com/$TARGET_REPO.git" tmp_target
+            default_branch=$(gh repo view "$TARGET_REPO" --json defaultBranchRef --jq '.defaultBranchRef.name')
+            git -C tmp_target fetch origin "$default_branch"
+            git -C tmp_target checkout -B bot/bootstrap-core-rules "origin/$default_branch"
+            write_core_rules tmp_target/CORE_RULES.md
+            [ -f tmp_target/AGENTS.md ] || render_template "${GITHUB_WORKSPACE}/templates/AGENTS.md" tmp_target/AGENTS.md
+            [ -f tmp_target/README.md ] || render_template "${GITHUB_WORKSPACE}/templates/DASHBOARD_README.md" tmp_target/README.md
+
+            if [ -n "$(git -C tmp_target status --porcelain)" ]; then
+              git -C tmp_target config user.name "core-rules-sync[bot]"
+              git -C tmp_target config user.email "noreply@github.com"
+              git -C tmp_target add CORE_RULES.md AGENTS.md README.md
+              git -C tmp_target commit -m "chore: bootstrap core-rules governance ($LAST_SHA)"
+              remote_sha=$(git ls-remote origin "refs/heads/bot/bootstrap-core-rules" | awk 'NR==1 {print $1}')
+              if [ -n "$remote_sha" ]; then
+                git -C tmp_target push --force-with-lease="refs/heads/bot/bootstrap-core-rules:$remote_sha" origin HEAD:refs/heads/bot/bootstrap-core-rules
+              else
+                git -C tmp_target push --force-with-lease="refs/heads/bot/bootstrap-core-rules:" origin HEAD:refs/heads/bot/bootstrap-core-rules
+              fi
+              pr_number=$(gh pr list --repo "$TARGET_REPO" --head bot/bootstrap-core-rules --state open --json number --jq '.[0].number // empty')
+              if [ -z "$pr_number" ]; then
+                gh pr create --repo "$TARGET_REPO" --head bot/bootstrap-core-rules \
+                  --title "chore: bootstrap core-rules governance ($LAST_SHA)" \
+                  --body "Bootstraps CORE_RULES.md and starter governance files from core-rules ($LAST_SHA)."
+              fi
+            fi
+          fi
+
+          if [ "$CREATE_OPS" = "true" ] && ! git ls-remote --exit-code --heads "https://github.com/$TARGET_REPO.git" agent-ops >/dev/null 2>&1; then
+            git init -b agent-ops tmp_ops
+            git -C tmp_ops remote add origin "https://github.com/$TARGET_REPO.git"
+            render_template "${GITHUB_WORKSPACE}/templates/DASHBOARD_README.md" tmp_ops/README.md
+            git -C tmp_ops config user.name "core-rules-sync[bot]"
+            git -C tmp_ops config user.email "noreply@github.com"
+            git -C tmp_ops add README.md
+            git -C tmp_ops commit -m "chore: initialize dashboard-only agent-ops branch ($LAST_SHA)"
+            git -C tmp_ops push -u origin agent-ops
+          fi
+
+      - name: Register repository for future syncs
+        env:
+          TARGET_REPO: ${{ inputs.repo }}
+          SYNC_MODE: ${{ inputs.sync_mode }}
+        run: |
+          set -euo pipefail
+          if ! grep -Fqx "$TARGET_REPO" repos.txt && ! grep -Fqx "$TARGET_REPO auto-merge" repos.txt; then
+            entry="$TARGET_REPO"
+            [ "$SYNC_MODE" = "auto-merge" ] && entry="$TARGET_REPO auto-merge"
+            printf '%s\n' "$entry" >> repos.txt
+            git config user.name "core-rules-sync[bot]"
+            git config user.email "noreply@github.com"
+            git add repos.txt
+            git commit -m "chore: register $TARGET_REPO"
+            git push origin HEAD:main
+          elif [ "$SYNC_MODE" = "auto-merge" ] && ! grep -Fqx "$TARGET_REPO auto-merge" repos.txt; then
+            sed -i "s|^$TARGET_REPO$|$TARGET_REPO auto-merge|" repos.txt
+            git add repos.txt
+            git commit -m "chore: enable auto-merge for $TARGET_REPO"
+            git push origin HEAD:main
+          fi
