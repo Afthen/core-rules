@@ -18,7 +18,7 @@ jobs:
     timeout-minutes: 3
     steps:
       - name: Verify Windows runner and required tools
-        shell: pwsh
+        shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
 
