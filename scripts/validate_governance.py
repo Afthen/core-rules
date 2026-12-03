@@ -32,6 +32,25 @@ def main() -> int:
     validation = read(".github/workflows/governance-validation.yml")
     repos = read("repos.txt")
 
+    # Concrete external project identifiers belong only in the operational registry.
+    registered_targets = []
+    for raw in repos.splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if line:
+            registered_targets.append(line.split()[0])
+    for path in ROOT.rglob("*"):
+        if not path.is_file() or path.relative_to(ROOT).as_posix() == "repos.txt":
+            continue
+        if ".git" in path.parts:
+            continue
+        try:
+            content = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        for target in registered_targets:
+            require(target not in content,
+                    f"External target {target} is hard-coded outside repos.txt: {path.relative_to(ROOT)}")
+
     for invariant in range(1, 9):
         require(f"I-{invariant:02d}" in core, f"Missing foundational invariant I-{invariant:02d}")
 
