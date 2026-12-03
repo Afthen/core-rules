@@ -1,3 +1,7 @@
+<!-- MASTER PLAN INVARIANT: Body-only structural map. Do NOT post comments on this issue.
+     All correspondence belongs in task/[INBOX] issues. Re-fetch this latest body immediately
+     before applying minimal in-place updates. -->
+
 # [MASTER PLAN] <Project Name>
 
 ## 0. Scope & Authoritative Contract
@@ -6,9 +10,7 @@
 - **Exit Criteria:** `<Evidence required for full completion>`
 
 ## 1. Hierarchical Breakdown (4-Field Fractal Nodes)
-<!-- Compact completed phases to 1 line; keep only active/upcoming phases expanded. -->
-- [x] **Phase 0 — `<Example Completed Phase>`** (`#1`–`#3` @ `<sha>`; carries forward: `<constraint or none>`)
-- [ ] **Phase 1 — `<Active Phase Name>`**
+- [ ] **Phase 1 — `<Name>`**
   - **Scope:** `<...>`
   - **Invariants:** `<Local + inherited + interface check>`
   - **Dependencies / Interfaces:** `<...>`
@@ -17,10 +19,7 @@
     - [ ] `#<issue-number>` — `<1-line task scope>`
 
 ## 2. Dead Ends / Do Not Repeat (O(1) Ledger)
-- `<Attempt -> Failed because X (ref #...)>`
+- `<Attempt -> Failed because X (ref #issue / commit)>`
 
 ## 3. Open Uncertainties
 - `<Unresolved question / assumption>`
-
----
-<!-- Agent updates the single canonical status comment below in place (diffed, never appended). -->
