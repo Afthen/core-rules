@@ -32,14 +32,23 @@ jobs:
   bootstrap:
     runs-on: [self-hosted, Windows, X64, core-rules]
     steps:
-      - uses: actions/checkout@v4
+      - name: Fetch canonical rules and templates through the GitHub API
         env:
-          GIT_CONFIG_COUNT: 1
-          GIT_CONFIG_KEY_0: init.defaultObjectFormat
-          GIT_CONFIG_VALUE_0: sha256
-        with:
-          ref: main
-          fetch-depth: 0
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          fetch_file() {
+            local path="$1"
+            local output="$2"
+            gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=$GITHUB_SHA" --jq .content |
+              tr -d '\r\n' | base64 -d > "$output"
+          }
+          fetch_file CORE_RULES.md "$GITHUB_WORKSPACE/CORE_RULES.md"
+          mkdir -p "$GITHUB_WORKSPACE/templates"
+          fetch_file templates/AGENTS.md "$GITHUB_WORKSPACE/templates/AGENTS.md"
+          fetch_file templates/DASHBOARD_README.md "$GITHUB_WORKSPACE/templates/DASHBOARD_README.md"
+          fetch_file templates/update-dashboard.yml "$GITHUB_WORKSPACE/templates/update-dashboard.yml"
 
       - name: Scaffold target repository
         env:
@@ -59,7 +68,7 @@ jobs:
           fi
           gh auth setup-git
           gh repo view "$TARGET_REPO" >/dev/null
-          LAST_SHA=$(git log -n 1 --format=%h -- CORE_RULES.md)
+          LAST_SHA="${GITHUB_SHA:0:7}"
 
           render_template() {
             escaped_project_name=$(printf '%s' "$PROJECT_NAME" | sed 's/[\\&|]/\\&/g')
@@ -139,23 +148,29 @@ jobs:
 
       - name: Register repository for future syncs
         env:
+          GH_TOKEN: ${{ github.token }}
           TARGET_REPO: ${{ inputs.repo }}
           SYNC_MODE: ${{ inputs.sync_mode }}
         shell: bash
         run: |
           set -euo pipefail
+          changed=false
           if ! grep -Fqx "$TARGET_REPO" repos.txt && ! grep -Fqx "$TARGET_REPO auto-merge" repos.txt; then
             entry="$TARGET_REPO"
             [ "$SYNC_MODE" = "auto-merge" ] && entry="$TARGET_REPO auto-merge"
             printf '%s\n' "$entry" >> repos.txt
-            git config user.name "core-rules-sync[bot]"
-            git config user.email "noreply@github.com"
-            git add repos.txt
-            git commit -m "chore: register $TARGET_REPO"
-            git push origin HEAD:main
+            changed=true
           elif [ "$SYNC_MODE" = "auto-merge" ] && ! grep -Fqx "$TARGET_REPO auto-merge" repos.txt; then
             sed -i "s|^$TARGET_REPO$|$TARGET_REPO auto-merge|" repos.txt
-            git add repos.txt
-            git commit -m "chore: enable auto-merge for $TARGET_REPO"
-            git push origin HEAD:main
+            changed=true
+          fi
+
+          if [ "$changed" = "true" ]; then
+            content=$(base64 repos.txt | tr -d '\r\n')
+            current_sha=$(gh api "repos/$GITHUB_REPOSITORY/contents/repos.txt" --jq .sha)
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/repos.txt" \
+              --field message="chore: register $TARGET_REPO" \
+              --field content="$content" \
+              --field sha="$current_sha" \
+              --field branch=main >/dev/null
           fi
