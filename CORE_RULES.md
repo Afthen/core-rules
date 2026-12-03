@@ -1,5 +1,5 @@
 # CORE_RULES.md
-> Canonical universal ruleset. Downstream copies in project repositories are derived read-only snapshots.
+> Canonical universal ruleset. Any synchronized copies are derived read-only snapshots.
 
 ## 0. Authority, Precedence & Inheritance
 1. **Explicit current user/researcher instructions** (via the repository's authoritative correspondence channel or direct prompt).
