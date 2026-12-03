@@ -58,7 +58,7 @@ jobs:
           LAST_SHA=$(git log -n 1 --format=%h -- CORE_RULES.md)
 
           render_template() {
-            escaped_project_name=$(printf '%s' "$PROJECT_NAME" | sed 's/[\\&|]/\\\\&/g')
+            escaped_project_name=$(printf '%s' "$PROJECT_NAME" | sed 's/[\\&|]/\\&/g')
             sed "s|<Project Name>|$escaped_project_name|g" "$1" > "$2"
           }
 
