@@ -2,6 +2,11 @@
 
 Canonical source of universal operating invariants and agent execution discipline.
 
+## Start a Chat Session
+- **[`BOOTLOADER.md`](BOOTLOADER.md)** — Copy-ready prompts for synchronized single-repository sessions and unsynced dual-repository bootstrap sessions. Select WRITE or READ_ONLY explicitly before starting.
+- Use the standard variant when the target already contains the current synchronized `CORE_RULES.md`; only the target repository connection is needed.
+- Use the unsynced variant only when the target lacks a current copy; connect both this canonical repository and the target repository.
+
 ## Architecture
 - **`CORE_RULES.md`** — Single writable source of universal rules and execution discipline.
 - **`.github/workflows/sync-rules.yml`** — Publishes derived `CORE_RULES.md` snapshots to repositories registered in `repos.txt`, using PRs and optional `auto-merge`.

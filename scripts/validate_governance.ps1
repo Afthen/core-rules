@@ -17,6 +17,7 @@ function Require([bool] $condition, [string] $message) {
 
 $core = Read-RequiredFile 'CORE_RULES.md'
 $readme = Read-RequiredFile 'README.md'
+$bootloader = Read-RequiredFile 'BOOTLOADER.md'
 $agents = Read-RequiredFile 'templates/AGENTS.md'
 $dashboard = Read-RequiredFile 'templates/DASHBOARD_README.md'
 $master = Read-RequiredFile 'templates/MASTER_PLAN_ISSUE.md'
@@ -28,16 +29,42 @@ $validation = Read-RequiredFile '.github/workflows/governance-validation.yml'
 $repos = Read-RequiredFile 'repos.txt'
 
 Require ($readme.Contains('Concrete external project owner/name identifiers belong only in `repos.txt`')) 'README must document the external identifier boundary.'
+Require ($readme.Contains('[`BOOTLOADER.md`](BOOTLOADER.md)')) 'README must link to the canonical bootloader.'
+Require ($readme.Contains('only the target repository connection is needed')) 'README must explain the single-repository standard boot path.'
+
+$requiredBootloaderPhrases = @(
+    'Variant A',
+    'Standard / Synchronized Target',
+    'Variant B',
+    'Unsynced Target / Dual-Repository Connector Boot',
+    'MODE=<WRITE|READ_ONLY>',
+    'CORE_RULES.md',
+    'boot order',
+    'make no mutations of any kind',
+    'issue-ready payload',
+    'one-line receipt',
+    'Headless execution may be silent',
+    'sole canonical rules repository',
+    'do not invent or manually fork a competing rules copy'
+)
+foreach ($phrase in $requiredBootloaderPhrases) {
+    Require ($bootloader.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) "Bootloader contract missing: $phrase"
+}
+Require ($bootloader.Contains('Connect both repositories:')) 'Unsynced variant must explicitly require both repository connections.'
+Require ($bootloader.Contains('requires only the target repository connection')) 'Standard variant must avoid requiring the canonical repo connection when rules are synced.'
+Require ($bootloader.Contains('State the access limitation')) 'Read-only mode must state the write limitation.'
+Require ($bootloader.Contains('No substantive chat output')) 'Write mode must prohibit substantive chat output.'
 
 $registeredTargets = @()
-foreach ($raw in ($repos -split "\r?\n")) {
+foreach ($raw in ($repos -split "?
+")) {
     $line = ($raw -split '#', 2)[0].Trim()
     if ($line) { $registeredTargets += (($line -split '\s+')[0]) }
 }
 
 $trackedFiles = Get-ChildItem -LiteralPath $root -File -Recurse -Force
 foreach ($file in $trackedFiles) {
-    $relative = $file.FullName.Substring($root.TrimEnd([System.IO.Path]::DirectorySeparatorChar).Length + 1).Replace('\\', '/')
+    $relative = $file.FullName.Substring($root.TrimEnd([System.IO.Path]::DirectorySeparatorChar).Length + 1).Replace('\', '/')
     if ($relative -eq 'repos.txt') { continue }
     $content = [System.IO.File]::ReadAllText($file.FullName, [System.Text.Encoding]::UTF8)
     foreach ($target in $registeredTargets) {
@@ -79,7 +106,8 @@ Require ($bootstrap.Contains('templates/update-dashboard.yml')) 'Bootstrap must 
 Require ($bootstrap.Contains('CREATE_OPS') -and $bootstrap.Contains('agent-ops')) 'Bootstrap must gate dashboard branch creation on create_agent_ops.'
 
 $entries = @()
-foreach ($raw in ($repos -split "\r?\n")) {
+foreach ($raw in ($repos -split "?
+")) {
     $line = ($raw -split '#', 2)[0].Trim()
     if (-not $line) { continue }
     $parts = @($line -split '\s+')
@@ -100,4 +128,4 @@ Require (-not $runner.ToLowerInvariant().Contains('python')) 'Runner readiness m
 Require ($validation.Contains('validate_governance.ps1')) 'Governance validation workflow must execute this regression suite.'
 Require ($validation.Contains('pull_request:') -and $validation.Contains('push:')) 'Governance validation must run automatically on PRs and pushes.'
 
-Write-Output "Governance validation passed: $($entries.Count) registered repositories; I-01..I-08; issue protocol; templates; workflow wiring."
+Write-Output "Governance validation passed: $($entries.Count) registered repositories; I-01..I-08; bootloader; issue protocol; templates; workflow wiring."
