@@ -6,12 +6,15 @@
 - **Exit Criteria:** `<Evidence required for full completion>`
 
 ## 1. Hierarchical Breakdown (4-Field Fractal Nodes)
-- [ ] **Phase 1 — `<Name>`**
+<!-- Compact completed phases to 1 line; keep only active/upcoming phases expanded. -->
+- [x] **Phase 0 — `<Example Completed Phase>`** (`#1`–`#3` @ `<sha>`; carries forward: `<constraint or none>`)
+- [ ] **Phase 1 — `<Active Phase Name>`**
   - **Scope:** `<...>`
-  - **Invariants:** `<Local + inherited>`
+  - **Invariants:** `<Local + inherited + interface check>`
   - **Dependencies / Interfaces:** `<...>`
   - **Exit Criteria & Evidence:** `<...>`
-  - Child tasks: `<#issue-a, #issue-b>`
+  - Child issues:
+    - [ ] `#<issue-number>` — `<1-line task scope>`
 
 ## 2. Dead Ends / Do Not Repeat (O(1) Ledger)
 - `<Attempt -> Failed because X (ref #...)>`

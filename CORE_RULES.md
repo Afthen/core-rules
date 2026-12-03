@@ -28,6 +28,8 @@
 - **Zero chat-only output (when write-enabled):** When operating with GitHub/repository write access, record **all** correspondence, plans, findings, blockers, and results in the repository's designated GitHub Issue(s) and versioned records; emit no substantive output to chat.
   *(Exception: if the runtime is strictly read-only/sandboxed without repo or issue write access, state that limitation honestly per `I-02` and provide the issue-ready payload.)*
 - **Repository outlasts the agent:** Leave issues, files, and commits self-explanatory enough that a fresh agent or human with zero chat history can resume seamlessly.
+- **[MASTER PLAN]** Keep the plan a compact map of the current frontier and constraints that remain relevant to downstream work.
+  - **Compact finished work ($O(1)$ plan size):** Expand only active/upcoming phases in full. Collapse completed phases to 1 summary line (issue refs, verified SHA, and any carried-forward interface constraint), remove resolved uncertainties, and keep only still-relevant Dead Ends (full history stays in closed issues and commits per `I-07`).
 - **Diffed in-place updates, not append spam ($O(1)$ thread size):** Within an active agent correspondence block, **edit/update your latest canonical agent-authored comment in place** with current state rather than accumulating progress comments.
   - **Never edit user-authored comments.**
   - **Externalize bulk logs:** Put long build/test outputs in commits, PR checks, or artifact files and link them—never paste raw walls of logs into dashboards or live issue headers.
