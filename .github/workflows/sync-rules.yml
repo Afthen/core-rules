@@ -3,8 +3,11 @@ name: Sync CORE_RULES.md
 on:
   push:
     branches: [main]
-    paths: ['CORE_RULES.md']
+    paths: ['CORE_RULES.md', 'repos.txt']
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   sync:
@@ -12,46 +15,73 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
 
-      - name: Sync CORE_RULES.md to registered repos
+      - name: Sync CORE_RULES.md to registered repositories
         env:
           GH_TOKEN: ${{ secrets.CORE_SYNC_TOKEN }}
         run: |
           set -euo pipefail
+          test -n "${GH_TOKEN}" || { echo "::error::CORE_SYNC_TOKEN is not configured"; exit 1; }
+          gh auth setup-git
           LAST_SHA=$(git log -n 1 --format=%h -- CORE_RULES.md)
 
-          while IFS= read -r repo || [ -n "$repo" ]; do
-            repo="${repo%%#*}"
-            repo=$(echo "$repo" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-            [ -z "$repo" ] && continue
+          while IFS= read -r line || [ -n "$line" ]; do
+            line="${line%%#*}"
+            line=$(printf '%s' "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+            [ -z "$line" ] && continue
 
-            echo "=== Syncing $repo ($LAST_SHA) ==="
+            read -r repo mode extra <<< "$line"
+            if [[ ! "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || [ -n "${extra:-}" ]; then
+              echo "::error::Invalid repos.txt entry: $line"
+              exit 1
+            fi
+            if [[ "${mode:-}" != "" && "$mode" != "auto-merge" ]]; then
+              echo "::error::Invalid sync mode for $repo: $mode"
+              exit 1
+            fi
+
+            echo "=== Syncing $repo from core-rules@$LAST_SHA ==="
             rm -rf tmp_target
-            git clone --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${repo}.git" tmp_target
+            git clone --depth 1 "https://github.com/$repo.git" tmp_target
+            default_branch=$(gh repo view "$repo" --json defaultBranchRef --jq '.defaultBranchRef.name')
+            git -C tmp_target fetch origin "$default_branch"
+            git -C tmp_target checkout -B bot/core-rules-sync "origin/$default_branch"
 
             {
-              echo "<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@${LAST_SHA} -->"
+              echo "<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@$LAST_SHA -->"
               echo ""
               cat "${GITHUB_WORKSPACE}/CORE_RULES.md"
             } > tmp_target/CORE_RULES.md
 
-            if [ -n "$(git -C tmp_target status --porcelain CORE_RULES.md)" ]; then
+            if [ -n "$(git -C tmp_target status --porcelain -- CORE_RULES.md)" ]; then
               git -C tmp_target config user.name "core-rules-sync[bot]"
               git -C tmp_target config user.email "noreply@github.com"
-              git -C tmp_target checkout -B chore/sync-core-rules
               git -C tmp_target add CORE_RULES.md
-              git -C tmp_target commit -m "chore: sync CORE_RULES.md (${LAST_SHA})"
-              git -C tmp_target push --force origin chore/sync-core-rules
+              git -C tmp_target commit -m "chore: sync CORE_RULES.md ($LAST_SHA)"
 
-              existing_pr=$(gh pr list --repo "$repo" --head chore/sync-core-rules --state open --json number --jq '.[0].number // empty')
-              if [ -z "$existing_pr" ]; then
-                gh pr create --repo "$repo" \
-                  --head chore/sync-core-rules \
-                  --title "chore: sync CORE_RULES.md (${LAST_SHA})" \
-                  --body "Automated derived snapshot from core-rules at commit ${LAST_SHA}."
+              remote_sha=$(git ls-remote origin "refs/heads/bot/core-rules-sync" | awk 'NR==1 {print $1}')
+              if [ -n "$remote_sha" ]; then
+                git -C tmp_target push --force-with-lease="refs/heads/bot/core-rules-sync:$remote_sha" origin HEAD:refs/heads/bot/core-rules-sync
+              else
+                git -C tmp_target push --force-with-lease="refs/heads/bot/core-rules-sync:" origin HEAD:refs/heads/bot/core-rules-sync
+              fi
+
+              pr_number=$(gh pr list --repo "$repo" --head bot/core-rules-sync --state open --json number --jq '.[0].number // empty')
+              if [ -z "$pr_number" ]; then
+                pr_number=$(gh pr create --repo "$repo" --head bot/core-rules-sync \
+                  --title "chore: sync CORE_RULES.md ($LAST_SHA)" \
+                  --body "Automated derived snapshot from core-rules at commit $LAST_SHA.")
+                pr_number="${pr_number##*/}"
+              fi
+
+              if [ "${mode:-}" = "auto-merge" ]; then
+                gh pr merge "$pr_number" --repo "$repo" --auto --squash
               fi
             else
-              echo "Already up to date."
+              echo "Default branch already up to date."
             fi
+
+            # Rules are intentionally main/default-branch-only. agent-ops is dashboard/audit-only.
           done < repos.txt
