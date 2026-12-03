@@ -48,7 +48,6 @@ jobs:
           set -euo pipefail
           command -v gh >/dev/null || { echo "::error::GitHub CLI (gh) is required on the self-hosted runner"; exit 1; }
           command -v git >/dev/null || { echo "::error::Git is required on the self-hosted runner"; exit 1; }
-          command -v python >/dev/null || { echo "::error::Python is required on the self-hosted runner"; exit 1; }
           test -n "${GH_TOKEN}" || { echo "::error::CORE_SYNC_TOKEN is not configured"; exit 1; }
           if [[ ! "$TARGET_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
             echo "::error::repo must be owner/repo"
@@ -59,11 +58,13 @@ jobs:
           LAST_SHA=$(git log -n 1 --format=%h -- CORE_RULES.md)
 
           render_template() {
-            python -c '
-          import os, sys
-          text = open(sys.argv[1], encoding="utf-8").read()
-          print(text.replace("<Project Name>", os.environ["PROJECT_NAME"]), end="")
-          ' "$1" > "$2"
+            escaped_project_name=$(printf '%s' "$PROJECT_NAME" | sed 's/[\\&|]/\\\\&/g')
+            sed "s|<Project Name>|$escaped_project_name|g" "$1" > "$2"
+          }
+
+          install_ops_workflow() {
+            mkdir -p "$1/.github/workflows"
+            cp "${GITHUB_WORKSPACE}/templates/update-dashboard.yml" "$1/.github/workflows/update-dashboard.yml"
           }
 
           write_core_rules() {
@@ -82,6 +83,7 @@ jobs:
             write_core_rules tmp_target/CORE_RULES.md
             render_template "${GITHUB_WORKSPACE}/templates/AGENTS.md" tmp_target/AGENTS.md
             render_template "${GITHUB_WORKSPACE}/templates/DASHBOARD_README.md" tmp_target/README.md
+            if [ "$CREATE_OPS" = "true" ]; then install_ops_workflow tmp_target; fi
             git -C tmp_target config user.name "core-rules-sync[bot]"
             git -C tmp_target config user.email "noreply@github.com"
             git -C tmp_target add CORE_RULES.md AGENTS.md README.md
@@ -96,11 +98,14 @@ jobs:
             write_core_rules tmp_target/CORE_RULES.md
             [ -f tmp_target/AGENTS.md ] || render_template "${GITHUB_WORKSPACE}/templates/AGENTS.md" tmp_target/AGENTS.md
             [ -f tmp_target/README.md ] || render_template "${GITHUB_WORKSPACE}/templates/DASHBOARD_README.md" tmp_target/README.md
+            if [ "$CREATE_OPS" = "true" ] && [ ! -f tmp_target/.github/workflows/update-dashboard.yml ]; then
+              install_ops_workflow tmp_target
+            fi
 
             if [ -n "$(git -C tmp_target status --porcelain)" ]; then
               git -C tmp_target config user.name "core-rules-sync[bot]"
               git -C tmp_target config user.email "noreply@github.com"
-              git -C tmp_target add CORE_RULES.md AGENTS.md README.md
+              git -C tmp_target add CORE_RULES.md AGENTS.md README.md .github/workflows/update-dashboard.yml
               git -C tmp_target commit -m "chore: bootstrap core-rules governance ($LAST_SHA)"
               remote_sha=$(git -C tmp_target ls-remote origin "refs/heads/bot/bootstrap-core-rules" | awk 'NR==1 {print $1}')
               if [ -n "$remote_sha" ]; then
