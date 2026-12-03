@@ -1,0 +1,3 @@
+# Target repositories for CORE_RULES.md sync (one owner/repo per line)
+Afthen/bsme-reviewer
+Afthen/PS1-Research
