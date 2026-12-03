@@ -34,5 +34,3 @@ jobs:
         run: python3 scripts/validate_governance.py
       - name: Parse workflow YAML
         run: ruby -e 'require "yaml"; ARGV.each { |f| YAML.load_file(f); puts "YAML OK: #{f}" }' .github/workflows/*.yml templates/update-dashboard.yml
-      - name: Check dashboard shell syntax
-        run: bash -n templates/update-dashboard.yml
