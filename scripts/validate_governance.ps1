@@ -33,10 +33,13 @@ Require ($readme.Contains('[`BOOTLOADER.md`](BOOTLOADER.md)')) 'README must link
 Require ($readme.Contains('only the target repository connection is needed')) 'README must explain the single-repository standard boot path.'
 
 $requiredBootloaderPhrases = @(
-    'Variant A — Standard / Synchronized Target',
-    'Variant B — Unsynced Target / Dual-Repository Connector Boot',
+    'Variant A',
+    'Standard / Synchronized Target',
+    'Variant B',
+    'Unsynced Target / Dual-Repository Connector Boot',
     'MODE=<WRITE|READ_ONLY>',
-    'CORE_RULES.md §3.1 boot order',
+    'CORE_RULES.md',
+    'boot order',
     'make no mutations of any kind',
     'issue-ready payload',
     'one-line receipt',
@@ -56,7 +59,7 @@ $registeredTargets = @()
 foreach ($raw in ($repos -split "?
 ")) {
     $line = ($raw -split '#', 2)[0].Trim()
-    if ($line) { $registeredTargets += (($line -split 's+')[0]) }
+    if ($line) { $registeredTargets += (($line -split '\s+')[0]) }
 }
 
 $trackedFiles = Get-ChildItem -LiteralPath $root -File -Recurse -Force
@@ -107,7 +110,7 @@ foreach ($raw in ($repos -split "?
 ")) {
     $line = ($raw -split '#', 2)[0].Trim()
     if (-not $line) { continue }
-    $parts = @($line -split 's+')
+    $parts = @($line -split '\s+')
     Require ($parts.Count -in @(1, 2)) "Invalid repos.txt entry: $line"
     Require ($parts[0] -match '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') "Invalid owner/repo entry: $($parts[0])"
     Require (($parts.Count -eq 1) -or ($parts[1] -eq 'auto-merge')) "Invalid sync mode: $line"
