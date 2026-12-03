@@ -17,6 +17,9 @@ jobs:
     runs-on: [self-hosted, Windows, X64, core-rules]
     timeout-minutes: 3
     steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
       - name: Verify Windows runner and required tools
         shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
         run: |
