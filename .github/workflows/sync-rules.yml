@@ -49,7 +49,7 @@ jobs:
                 gh pr create --repo "$repo" \
                   --head chore/sync-core-rules \
                   --title "chore: sync CORE_RULES.md (${LAST_SHA})" \
-                  --body "Automated derived snapshot from `core-rules` at commit `${LAST_SHA}`."
+                  --body "Automated derived snapshot from core-rules at commit ${LAST_SHA}."
               fi
             else
               echo "Already up to date."
