@@ -17,12 +17,14 @@ jobs:
     runs-on: [self-hosted, Windows, X64, core-rules]
     timeout-minutes: 3
     steps:
+      - name: Initialize SHA-256 worktree
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force -Path $env:GITHUB_WORKSPACE | Out-Null
+          git -C $env:GITHUB_WORKSPACE init --object-format=sha256
+
       - name: Check out the exact commit under test
         uses: actions/checkout@v4
-        env:
-          GIT_CONFIG_COUNT: 1
-          GIT_CONFIG_KEY_0: init.defaultObjectFormat
-          GIT_CONFIG_VALUE_0: sha256
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
