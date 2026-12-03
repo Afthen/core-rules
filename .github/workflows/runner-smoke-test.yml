@@ -14,17 +14,23 @@ permissions:
 
 jobs:
   smoke-test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Windows, X64, core-rules]
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
-      - name: Check out the exact commit under test
+      - name: Check out the source branch
         uses: actions/checkout@v4
         env:
           GIT_CONFIG_COUNT: 1
           GIT_CONFIG_KEY_0: init.defaultObjectFormat
           GIT_CONFIG_VALUE_0: sha256
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Select the exact revision under test
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
+        run: git checkout --detach "${{ github.event.pull_request.head.sha || github.sha }}"
 
       - name: Verify Windows runner and required tools
         shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
