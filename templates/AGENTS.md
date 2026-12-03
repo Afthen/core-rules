@@ -16,6 +16,7 @@ Sections below extend `CORE_RULES.md` with project-specific authority, domain in
 - **Primary correspondence channel:** `<e.g., Issue #145 | [AGENT INBOX] issues>`
 - **Agent comment format & ownership:** `<e.g., Mark with <!-- authored-by:assistant --> | Prefix [AGENT REPLY]>`
 - **Branching & isolation:** `<e.g., Focused feature branches off main; optional unmerged agent-ops branch for non-code dashboard/audits>`
+  Keep `CORE_RULES.md` and `AGENTS.md` on `main` so all code branches inherit them; any unmerged `agent-ops` branch holds non-code dashboards/audits only and never duplicates Issue state.
 - **Procedural overrides (Level 3/4 only, if any):** `<None | Explicit override + rationale>`
 
 ## 4. Domain Invariants (Level 2 — Strengthens Core §1)
