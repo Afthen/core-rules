@@ -17,7 +17,7 @@ jobs:
       - name: Download exact source snapshot without Git checkout
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        shell: powershell
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
         run: |
           $ErrorActionPreference = 'Stop'
           $archive = Join-Path $env:RUNNER_TEMP 'core-rules-source.tar.gz'
