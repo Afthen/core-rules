@@ -1,21 +1,25 @@
 # AGENTS.md — <Project Name>
 
 ## 1. Inherited Core Rules (`super`)
-This repository inherits `CORE_RULES.md` (derived snapshot synced from `core-rules`).
-Sections below extend `CORE_RULES.md` with project-specific authority, domain invariants, and verification gates.
+This repository inherits `CORE_RULES.md` (a derived snapshot synchronized from `core-rules`). This file extends it with project-specific authority, correspondence, domain invariants, and verification gates.
 
 ## 2. Project Authority & File Map
 | Surface / Artifact | Authoritative Responsibility |
 | --- | --- |
-| `<e.g., Issue #145 / PROJECT_CONTEXT.md>` | `<Operating contract / reconciled project context>` |
-| `<GitHub Issues>` | `<Correspondence, decisions, Master Plan Hub, task queue>` |
-| `<README.md / agent-ops README.md>` | `<Compact O(1) dashboard (projection only, never competing source)>` |
-| `<src / docs / tests>` | `<Deliverables, domain specs, verification>` |
+| `[MASTER PLAN]` Issue (when present) | Structural phase/task tree, linked child issues, one-line Dead Ends, Open Uncertainties (**body-only, zero comments**) |
+| Task / `[INBOX]` Issues | User instructions, correspondence, decisions, and the canonical agent reply updated in place |
+| `CORE_RULES.md` | Derived universal rules snapshot; do not edit locally |
+| `AGENTS.md` | Project-local operating contract and domain invariants |
+| `README.md` / `agent-ops README.md` | Static signpost or generated projection; never a competing source of truth |
+| `src/` / `tests/` / domain specs | Deliverables, executable constraints, and verification |
 
 ## 3. Correspondence & Execution Protocol (Specializes Core §2–3)
-- **Primary correspondence channel:** `<e.g., Issue #145 | [AGENT INBOX] issues>`
-- **Agent comment format & ownership:** `<e.g., Mark with <!-- authored-by:assistant --> | Prefix [AGENT REPLY]>`
-- **Branching & isolation:** Keep `CORE_RULES.md` and `AGENTS.md` on `main` so all code branches inherit them; any unmerged `agent-ops` branch holds non-code dashboards/audits only and never duplicates editable rules or live Issue state.
+- **Master Plan:** Never comment on a `[MASTER PLAN]` issue. Re-fetch its latest body immediately before a minimal structural edit.
+- **Task / inbox threads:** Put all correspondence in the active task or `[INBOX]` issue. Update the latest canonical agent-authored comment in place; never edit user-authored comments.
+- **Issue polling cadence:** Default is at boot, between increments, and before finalizing (`CORE_RULES.md` §3.1/3.5). *(Override here—e.g., "after every micro-step" for high-touch research repos.)*
+- **Cross-cutting plan changes:** Discuss in a separate `[INBOX]` or `[PLAN]` issue, then patch the Master Plan body and close the correspondence issue when resolved.
+- **Canonical agent comment marker:** `<!-- authored-by:assistant | canonical-reply -->`
+- **Branching & isolation:** Keep `CORE_RULES.md` and `AGENTS.md` on `main`. The optional `agent-ops` branch contains generated dashboard/audit projections only.
 - **Procedural overrides (Level 3/4 only, if any):** `<None | Explicit override + rationale>`
 
 ## 4. Domain Invariants (Level 2 — Strengthens Core §1)

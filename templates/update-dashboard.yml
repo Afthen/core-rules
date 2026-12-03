@@ -1,0 +1,85 @@
+name: Update agent-ops Dashboard
+
+on:
+  issues:
+    types: [opened, edited, closed, reopened, labeled]
+  pull_request:
+    types: [opened, closed, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: read
+  pull-requests: read
+
+concurrency:
+  group: update-agent-ops-dashboard
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out default branch
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Render README.md on agent-ops from live Issues and PRs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          remote_url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          if ! git ls-remote --exit-code --heads "$remote_url" agent-ops >/dev/null 2>&1; then
+            echo "No agent-ops branch found; skipping."
+            exit 0
+          fi
+
+          git fetch origin agent-ops
+          git checkout -B agent-ops origin/agent-ops
+
+          master_plan=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
+            --json number,title,url \
+            --jq '.[] | select(.title | test("\\[MASTER PLAN\\]"; "i")) | "- [#\(.number)](\(.url)) \(.title)"')
+
+          open_issues=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
+            --json number,title,labels,url \
+            --jq '.[] | select(.title | test("\\[MASTER PLAN\\]"; "i") | not) | "- [#\(.number)](\(.url)) \(.title)" + (if (.labels | length) > 0 then " (`" + (.labels | map(.name) | join(", ")) + "`)" else "" end)')
+
+          open_prs=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
+            --json number,title,headRefName,url \
+            --jq '.[] | "- [#\(.number)](\(.url)) \(.title) (`\(.headRefName)`)"')
+
+          recent_closed=$(gh issue list --repo "$GITHUB_REPOSITORY" --state closed --limit 5 \
+            --json number,title,url \
+            --jq '.[] | "- [#\(.number)](\(.url)) \(.title)"')
+
+          {
+            echo "<!-- AUTO-GENERATED FROM GITHUB ISSUES & PRS — DO NOT EDIT MANUALLY -->"
+            echo "# ${GITHUB_REPOSITORY#*/} — Live Mission Dashboard"
+            echo ""
+            echo "Authoritative rules and project contract live on the default branch (`AGENTS.md`, `CORE_RULES.md`)."
+            echo ""
+            echo "## Master Plan"
+            [ -n "$master_plan" ] && echo "$master_plan" || echo "_None (single-scope repository)_"
+            echo ""
+            echo "## Open Task and Correspondence Issues"
+            [ -n "$open_issues" ] && echo "$open_issues" || echo "_None_"
+            echo ""
+            echo "## Open Pull Requests"
+            [ -n "$open_prs" ] && echo "$open_prs" || echo "_None_"
+            echo ""
+            echo "## Recently Closed Issues"
+            [ -n "$recent_closed" ] && echo "$recent_closed" || echo "_None_"
+          } > README.md
+
+          if [ -n "$(git status --porcelain -- README.md)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "chore: refresh mission dashboard"
+            git push origin HEAD:agent-ops
+          fi
