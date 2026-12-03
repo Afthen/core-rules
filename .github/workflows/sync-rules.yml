@@ -77,7 +77,9 @@ jobs:
               fi
 
               if [ "${mode:-}" = "auto-merge" ]; then
-                gh pr merge "$pr_number" --repo "$repo" --auto --squash
+                gh pr merge "$pr_number" --repo "$repo" --auto --squash \
+                  || gh pr merge "$pr_number" --repo "$repo" --squash \
+                  || echo "Auto-merge is pending or unavailable for $repo; PR remains open."
               fi
             else
               echo "Default branch already up to date."
