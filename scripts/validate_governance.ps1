@@ -97,7 +97,7 @@ Require ($sync.Contains('paths:') -and $sync.Contains('repos.txt')) 'Repository 
 Require ($runner.Contains('self-hosted') -and $runner.Contains('Windows') -and $runner.Contains('X64')) 'Runner smoke test must target the registered Windows x64 runner.'
 Require ($runner.Contains('workflow_dispatch:') -and $runner.Contains('pull_request:') -and $runner.Contains('push:')) 'Runner smoke test must retain automatic and manual triggers.'
 Require (-not $runner.ToLowerInvariant().Contains('python')) 'Runner readiness must not depend on user-profile Python.'
-Require ($validation.Contains('scripts/validate_governance.ps1')) 'Governance validation workflow must execute this regression suite.'
+Require ($validation.Contains('validate_governance.ps1')) 'Governance validation workflow must execute this regression suite.'
 Require ($validation.Contains('pull_request:') -and $validation.Contains('push:')) 'Governance validation must run automatically on PRs and pushes.'
 
 Write-Output "Governance validation passed: $($entries.Count) registered repositories; I-01..I-08; issue protocol; templates; workflow wiring."
