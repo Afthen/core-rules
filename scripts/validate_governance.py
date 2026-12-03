@@ -31,6 +31,8 @@ def main() -> int:
     runner = read(".github/workflows/runner-smoke-test.yml")
     validation = read(".github/workflows/governance-validation.yml")
     repos = read("repos.txt")
+    require("Concrete external project owner/name identifiers belong only in `repos.txt`" in readme,
+            "README must document the external identifier boundary.")
 
     # Concrete external project identifiers belong only in the operational registry.
     registered_targets = []
