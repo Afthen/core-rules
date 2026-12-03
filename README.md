@@ -10,6 +10,9 @@ Canonical source of universal operating invariants and agent execution disciplin
 - **`templates/`** — Starter `AGENTS.md`, static dashboard signpost, body-only Master Plan issue, and live dashboard workflow.
 - **`scripts/validate_governance.py`** — Dependency-free structural regression checks for this repository's governance contract.
 
+## External Target Identifier Boundary
+Concrete external project owner/name identifiers belong only in `repos.txt`, because it is the operational synchronization registry. Documentation, templates, workflows, and correspondence use generic target terminology instead of repeating those identifiers. Automated governance checks enforce this boundary.
+
 ## Inheritance Contract
 - `CORE_RULES.md` is the canonical source; synchronized copies are derived snapshots.
 - Local `AGENTS.md` **extends (`super`)** core rules with project-specific correspondence channels, domain invariants (Level 2), and verification gates (Level 3/4). It may override Level 3/4 procedures but may **never weaken** a Level 1 invariant (`I-01`–`I-08`).
