@@ -61,7 +61,7 @@ jobs:
               git -C tmp_target add CORE_RULES.md
               git -C tmp_target commit -m "chore: sync CORE_RULES.md ($LAST_SHA)"
 
-              remote_sha=$(git ls-remote origin "refs/heads/bot/core-rules-sync" | awk 'NR==1 {print $1}')
+              remote_sha=$(git -C tmp_target ls-remote origin "refs/heads/bot/core-rules-sync" | awk 'NR==1 {print $1}')
               if [ -n "$remote_sha" ]; then
                 git -C tmp_target push --force-with-lease="refs/heads/bot/core-rules-sync:$remote_sha" origin HEAD:refs/heads/bot/core-rules-sync
               else
