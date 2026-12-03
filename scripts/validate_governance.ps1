@@ -51,7 +51,7 @@ foreach ($phrase in $requiredBootloaderPhrases) {
     Require ($bootloader.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) "Bootloader contract missing: $phrase"
 }
 Require ($bootloader.Contains('Connect both repositories:')) 'Unsynced variant must explicitly require both repository connections.'
-Require ($bootloader.Contains('only the target repository connection is needed')) 'Standard variant must avoid requiring the canonical repo connection when rules are synced.'
+Require ($bootloader.Contains('requires only the target repository connection')) 'Standard variant must avoid requiring the canonical repo connection when rules are synced.'
 Require ($bootloader.Contains('State the access limitation')) 'Read-only mode must state the write limitation.'
 Require ($bootloader.Contains('No substantive chat output')) 'Write mode must prohibit substantive chat output.'
 
