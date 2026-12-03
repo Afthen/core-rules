@@ -98,7 +98,7 @@ jobs:
               git -C tmp_target config user.email "noreply@github.com"
               git -C tmp_target add CORE_RULES.md AGENTS.md README.md
               git -C tmp_target commit -m "chore: bootstrap core-rules governance ($LAST_SHA)"
-              remote_sha=$(git ls-remote origin "refs/heads/bot/bootstrap-core-rules" | awk 'NR==1 {print $1}')
+              remote_sha=$(git -C tmp_target ls-remote origin "refs/heads/bot/bootstrap-core-rules" | awk 'NR==1 {print $1}')
               if [ -n "$remote_sha" ]; then
                 git -C tmp_target push --force-with-lease="refs/heads/bot/bootstrap-core-rules:$remote_sha" origin HEAD:refs/heads/bot/bootstrap-core-rules
               else
