@@ -1,20 +1,20 @@
 # core-rules
 
-Canonical upstream source of universal operating invariants, zero-friction agent discipline, and automated multi-repo governance.
+Canonical source of universal operating invariants and agent execution discipline.
 
 ## Architecture
-- **`CORE_RULES.md`** — Single writable source of universal rules (Level 1 invariants, bootloader/issue memory, $O(1)$ boot and iteration discipline, fractal planning, and rule tests).
-- **`.github/workflows/sync-rules.yml`** — Fans out `CORE_RULES.md` to every repository in `repos.txt` through a PR, with optional per-repository `auto-merge`. Rules remain on each target's `main` branch.
-- **`.github/workflows/bootstrap-repo.yml`** — One-click scaffolding for new project repositories (creates `CORE_RULES.md` and `AGENTS.md` on `main`, optionally creates a dashboard-only orphan `agent-ops` branch, and registers the repo in `repos.txt`).
-- **`templates/`** — Starter `AGENTS.md`, $O(1)$ dashboard `README.md`, and fractal Master Plan Issue template.
+- **`CORE_RULES.md`** — Authoritative universal rules: foundational invariants, durable-memory protocol, $O(1)$ boot discipline, fractal planning, verification, and rule governance.
+- **`.github/workflows/sync-rules.yml`** — Publishes the canonical ruleset according to `repos.txt`, using pull requests and optional `auto-merge`.
+- **`.github/workflows/bootstrap-repo.yml`** — Scaffolds a project from the templates, optionally creates a dashboard-only `agent-ops` orphan branch, and registers the destination for future synchronization.
+- **`templates/`** — Starter operating contract, $O(1)$ dashboard, and fractal Master Plan Issue template.
 
-## Inheritance Contract (Design by Contract)
-- Project repos inherit `CORE_RULES.md` as a read-only derived snapshot on `main`.
-- Repo-local `AGENTS.md` **extends (`super`)** `CORE_RULES.md` with channels, domain invariants (Level 2), and commands (Level 3/4), and may **override** Level 3/4 procedures—but may **never weaken** a Level 1 invariant (`I-01`–`I-08`).
-- `CORE_RULES.md` and `AGENTS.md` stay on `main`; `agent-ops`, when used, is an orphan branch for non-code dashboards/audits only and does not duplicate rules or live Issue state.
+## Inheritance Contract
+- `CORE_RULES.md` is the canonical source; synchronized copies are derived snapshots.
+- Local `AGENTS.md` **extends (`super`)** the core rules with project-specific channels, domain invariants (Level 2), and commands (Level 3/4). It may override Level 3/4 procedures but may **never weaken** a Level 1 invariant (`I-01`–`I-08`).
+- Keep `CORE_RULES.md` and `AGENTS.md` on `main`. The optional `agent-ops` branch is for non-code dashboards/audits only; it must not duplicate editable rules or live Issue state.
 
 ## One-Time Setup
-1. Create a Fine-Grained PAT with `Contents: Read & Write` and `Pull Requests: Read & Write` on this repository **and** all registered target repositories.
-2. Add it as secret `CORE_SYNC_TOKEN` in this repository (`Settings -> Secrets and variables -> Actions`).
-3. Ensure `Settings -> Actions -> General -> Workflow permissions` allows **Read and write permissions** so `bootstrap-repo.yml` can append new repos to `repos.txt`.
-4. Enable squash merging on target repositories. Enable GitHub auto-merge there if you want `auto-merge` entries to wait for required checks.
+1. Configure `CORE_SYNC_TOKEN` with `Contents: Read & Write` and `Pull Requests: Read & Write` access wherever synchronization or bootstrapping must operate.
+2. Add the token under `Settings -> Secrets and variables -> Actions`.
+3. Allow **Read and write permissions** under `Settings -> Actions -> General -> Workflow permissions` so the bootstrap workflow can update `repos.txt`.
+4. Enable squash merging where synchronized pull requests should be merged automatically.
