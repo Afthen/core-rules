@@ -30,7 +30,7 @@ permissions:
 
 jobs:
   bootstrap:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Windows, X64, core-rules]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,8 +43,12 @@ jobs:
           TARGET_REPO: ${{ inputs.repo }}
           PROJECT_NAME: ${{ inputs.project_name }}
           CREATE_OPS: ${{ inputs.create_agent_ops }}
+        shell: bash
         run: |
           set -euo pipefail
+          command -v gh >/dev/null || { echo "::error::GitHub CLI (gh) is required on the self-hosted runner"; exit 1; }
+          command -v git >/dev/null || { echo "::error::Git is required on the self-hosted runner"; exit 1; }
+          command -v python >/dev/null || { echo "::error::Python is required on the self-hosted runner"; exit 1; }
           test -n "${GH_TOKEN}" || { echo "::error::CORE_SYNC_TOKEN is not configured"; exit 1; }
           if [[ ! "$TARGET_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
             echo "::error::repo must be owner/repo"
@@ -55,7 +59,7 @@ jobs:
           LAST_SHA=$(git log -n 1 --format=%h -- CORE_RULES.md)
 
           render_template() {
-            python3 -c '
+            python -c '
           import os, sys
           text = open(sys.argv[1], encoding="utf-8").read()
           print(text.replace("<Project Name>", os.environ["PROJECT_NAME"]), end="")
@@ -128,6 +132,7 @@ jobs:
         env:
           TARGET_REPO: ${{ inputs.repo }}
           SYNC_MODE: ${{ inputs.sync_mode }}
+        shell: bash
         run: |
           set -euo pipefail
           if ! grep -Fqx "$TARGET_REPO" repos.txt && ! grep -Fqx "$TARGET_REPO auto-merge" repos.txt; then

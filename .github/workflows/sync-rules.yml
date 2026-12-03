@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   sync:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Windows, X64, core-rules]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,8 +21,11 @@ jobs:
       - name: Sync CORE_RULES.md to registered repositories
         env:
           GH_TOKEN: ${{ secrets.CORE_SYNC_TOKEN }}
+        shell: bash
         run: |
           set -euo pipefail
+          command -v gh >/dev/null || { echo "::error::GitHub CLI (gh) is required on the self-hosted runner"; exit 1; }
+          command -v git >/dev/null || { echo "::error::Git is required on the self-hosted runner"; exit 1; }
           test -n "${GH_TOKEN}" || { echo "::error::CORE_SYNC_TOKEN is not configured"; exit 1; }
           gh auth setup-git
           LAST_SHA=$(git log -n 1 --format=%h -- CORE_RULES.md)
