@@ -43,3 +43,30 @@ jobs:
           }
 
           Write-Host 'Self-hosted runner is ready.'
+
+      - name: Enforce external repository-name confinement
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $registryPath = Join-Path $PWD 'repos.txt'
+          $targets = Get-Content -LiteralPath $registryPath | ForEach-Object {
+            $entry = ($_ -split '#', 2)[0].Trim()
+            if ($entry) { ($entry -split '\s+')[0] }
+          } | Where-Object { $_ }
+
+          $files = Get-ChildItem -LiteralPath $PWD -Recurse -File -Force |
+            Where-Object {
+              $_.FullName -ne $registryPath -and
+              $_.FullName -notmatch '[\\/]\.git[\\/]'
+            }
+
+          foreach ($file in $files) {
+            $content = [System.IO.File]::ReadAllText($file.FullName)
+            foreach ($target in $targets) {
+              if ($content.Contains($target)) {
+                throw "External repository identifier '$target' appears outside repos.txt: $($file.FullName)"
+              }
+            }
+          }
+
+          Write-Host "Repository identifiers are confined to repos.txt ($($targets.Count) registered targets)."
