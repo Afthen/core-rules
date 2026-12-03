@@ -1,6 +1,12 @@
 name: Self-hosted Runner Smoke Test
 
 on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -8,17 +14,40 @@ permissions:
 
 jobs:
   smoke-test:
+    # Do not execute pull-request jobs from forks on the self-hosted machine.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Windows, X64, core-rules]
     timeout-minutes: 3
     steps:
       - name: Verify Windows runner and required tools
-        shell: bash
+        shell: pwsh
         run: |
-          set -euo pipefail
-          echo "Runner: $RUNNER_NAME"
-          echo "OS: $RUNNER_OS"
-          echo "Architecture: $RUNNER_ARCH"
-          git --version
-          gh --version
-          python --version
-          echo "Self-hosted runner is ready."
+          $ErrorActionPreference = 'Stop'
+
+          Write-Host "Runner: $env:RUNNER_NAME"
+          Write-Host "OS: $env:RUNNER_OS"
+          Write-Host "Architecture: $env:RUNNER_ARCH"
+
+          if ($env:RUNNER_OS -ne 'Windows') {
+            throw "Expected a Windows runner, received '$env:RUNNER_OS'."
+          }
+
+          if ($env:RUNNER_ARCH -ne 'X64') {
+            throw "Expected an X64 runner, received '$env:RUNNER_ARCH'."
+          }
+
+          $tools = @('git', 'gh', 'python')
+          foreach ($tool in $tools) {
+            $command = Get-Command $tool -ErrorAction SilentlyContinue
+            if (-not $command) {
+              throw "Required tool '$tool' is not available on the runner service PATH."
+            }
+
+            Write-Host "$tool path: $($command.Source)"
+            & $command.Source --version
+            if ($LASTEXITCODE -ne 0) {
+              throw "'$tool --version' failed with exit code $LASTEXITCODE."
+            }
+          }
+
+          Write-Host 'Self-hosted Windows runner verification passed.'
