@@ -3,18 +3,27 @@
 Canonical source of universal operating invariants and agent execution discipline.
 
 ## Architecture
-- **`CORE_RULES.md`** — Authoritative universal rules: foundational invariants, durable-memory protocol, $O(1)$ boot discipline, fractal planning, verification, and rule governance.
-- **`.github/workflows/sync-rules.yml`** — Publishes the canonical ruleset according to `repos.txt`, using pull requests and optional `auto-merge`.
-- **`.github/workflows/bootstrap-repo.yml`** — Scaffolds a project from the templates, optionally creates a dashboard-only `agent-ops` orphan branch, and registers the destination for future synchronization.
-- **`templates/`** — Starter operating contract, $O(1)$ dashboard, and fractal Master Plan Issue template.
+- **`CORE_RULES.md`** — Single writable source of universal rules and execution discipline.
+- **`.github/workflows/sync-rules.yml`** — Publishes derived `CORE_RULES.md` snapshots to repositories registered in `repos.txt`, using PRs and optional `auto-merge`.
+- **`.github/workflows/bootstrap-repo.yml`** — One-click scaffolding for new or existing project repositories; optionally installs issue/PR dashboard automation and creates a dashboard-only `agent-ops` branch.
+- **`.github/workflows/governance-validation.yml`** — Automatically validates governance contracts and workflow/template integration on pushes and pull requests.
+- **`templates/`** — Starter `AGENTS.md`, static dashboard signpost, body-only Master Plan issue, and live dashboard workflow.
+- **`scripts/validate_governance.py`** — Dependency-free structural regression checks for this repository's governance contract.
 
 ## Inheritance Contract
 - `CORE_RULES.md` is the canonical source; synchronized copies are derived snapshots.
-- Local `AGENTS.md` **extends (`super`)** the core rules with project-specific channels, domain invariants (Level 2), and commands (Level 3/4). It may override Level 3/4 procedures but may **never weaken** a Level 1 invariant (`I-01`–`I-08`).
-- Keep `CORE_RULES.md` and `AGENTS.md` on `main`. The optional `agent-ops` branch is for non-code dashboards/audits only; it must not duplicate editable rules or live Issue state.
+- Local `AGENTS.md` **extends (`super`)** core rules with project-specific correspondence channels, domain invariants (Level 2), and verification gates (Level 3/4). It may override Level 3/4 procedures but may **never weaken** a Level 1 invariant (`I-01`–`I-08`).
+- Keep `CORE_RULES.md` and `AGENTS.md` on `main`. The optional `agent-ops` branch is a generated dashboard/audit projection only; it must not duplicate editable rules or live Issue state.
+- **Two-tier Issue memory:** `[MASTER PLAN]` issues are body-only and receive zero comments. Task and `[INBOX]` issues carry correspondence; the latest canonical agent reply is updated in place.
 
 ## One-Time Setup
-1. Configure `CORE_SYNC_TOKEN` with `Contents: Read & Write` and `Pull Requests: Read & Write` access wherever synchronization or bootstrapping must operate.
+1. Configure `CORE_SYNC_TOKEN` with `Contents: Read & Write` and `Pull Requests: Read & Write` access to every registered private project repository.
 2. Add the token under `Settings -> Secrets and variables -> Actions`.
-3. Allow **Read and write permissions** under `Settings -> Actions -> General -> Workflow permissions` so the bootstrap workflow can update `repos.txt`.
+3. Allow **Read and write permissions** under `Settings -> Actions -> General -> Workflow permissions` for workflows using `GITHUB_TOKEN`.
 4. Enable squash merging where synchronized pull requests should be merged automatically.
+5. Keep registered repository names in `repos.txt`; never replace real entries with template placeholders.
+
+## Operational Boundaries
+- The Windows self-hosted runner smoke test verifies runner identity, Git, and GitHub CLI only. It is not a substitute for each project's own test suite.
+- Dashboard automation requires the bootstrap workflow to install `update-dashboard.yml` in the target repository's default branch and the requested `agent-ops` branch to exist.
+- Secrets are not inspectable by workflow source; a missing/under-scoped `CORE_SYNC_TOKEN` will cause sync/bootstrap jobs to fail visibly.
