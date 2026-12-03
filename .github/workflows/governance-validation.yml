@@ -2,24 +2,8 @@ name: Governance Validation
 
 on:
   push:
-    branches:
-      - '**'
-    paths:
-      - 'CORE_RULES.md'
-      - 'README.md'
-      - 'repos.txt'
-      - 'templates/**'
-      - '.github/workflows/**'
-      - 'scripts/**'
   pull_request:
     branches: [main]
-    paths:
-      - 'CORE_RULES.md'
-      - 'README.md'
-      - 'repos.txt'
-      - 'templates/**'
-      - '.github/workflows/**'
-      - 'scripts/**'
   workflow_dispatch:
 
 permissions:
