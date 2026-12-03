@@ -16,6 +16,7 @@ This repository inherits `CORE_RULES.md` (a derived snapshot synchronized from `
 ## 3. Correspondence & Execution Protocol (Specializes Core §2–3)
 - **Master Plan:** Never comment on a `[MASTER PLAN]` issue. Re-fetch its latest body immediately before a minimal structural edit.
 - **Task / inbox threads:** Put all correspondence in the active task or `[INBOX]` issue. Update the latest canonical agent-authored comment in place; never edit user-authored comments.
+- **Issue polling cadence:** Default is at boot, between increments, and before finalizing (`CORE_RULES.md` §3.1/3.5). *(Override here—e.g., "after every micro-step" for high-touch research repos.)*
 - **Cross-cutting plan changes:** Discuss in a separate `[INBOX]` or `[PLAN]` issue, then patch the Master Plan body and close the correspondence issue when resolved.
 - **Canonical agent comment marker:** `<!-- authored-by:assistant | canonical-reply -->`
 - **Branching & isolation:** Keep `CORE_RULES.md` and `AGENTS.md` on `main`. The optional `agent-ops` branch contains generated dashboard/audit projections only.
