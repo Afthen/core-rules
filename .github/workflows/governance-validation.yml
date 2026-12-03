@@ -11,18 +11,18 @@ permissions:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, Windows, X64, core-rules]
     timeout-minutes: 10
     steps:
       - name: Check out the exact source revision
         uses: actions/checkout@v4
+        env:
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: init.defaultObjectFormat
+          GIT_CONFIG_VALUE_0: sha256
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
-      - name: Install managed Python runtime
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-
       - name: Validate governance invariants and wiring
-        run: python scripts/validate_governance.py
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
+        run: .\scripts\validate_governance.ps1
