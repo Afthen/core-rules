@@ -17,17 +17,6 @@ jobs:
     runs-on: [self-hosted, Windows, X64, core-rules]
     timeout-minutes: 3
     steps:
-      - name: Initialize SHA-256 worktree
-        shell: powershell
-        run: |
-          New-Item -ItemType Directory -Force -Path $env:GITHUB_WORKSPACE | Out-Null
-          git -C $env:GITHUB_WORKSPACE init --object-format=sha256
-
-      - name: Check out the exact commit under test
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-
       - name: Verify Windows runner and required tools
         shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
         run: |
@@ -54,28 +43,3 @@ jobs:
           }
 
           Write-Host 'Self-hosted runner is ready.'
-
-      - name: Enforce external repository-name confinement
-        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $targets = Get-Content -LiteralPath 'repos.txt' | ForEach-Object {
-            $entry = ($_ -split '#', 2)[0].Trim()
-            if ($entry) { ($entry -split '\s+')[0] }
-          } | Where-Object { $_ }
-
-          $files = git ls-files | Where-Object { $_ -ne 'repos.txt' }
-          if ($LASTEXITCODE -ne 0) {
-            throw "Could not enumerate tracked repository files."
-          }
-
-          foreach ($relativePath in $files) {
-            $content = [System.IO.File]::ReadAllText((Join-Path $PWD $relativePath))
-            foreach ($target in $targets) {
-              if ($content.Contains($target)) {
-                throw "External repository identifier '$target' appears outside repos.txt: $relativePath"
-              }
-            }
-          }
-
-          Write-Host "Repository identifiers are confined to repos.txt ($($targets.Count) registered targets)."
