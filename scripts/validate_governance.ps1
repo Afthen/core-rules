@@ -35,13 +35,12 @@ foreach ($raw in ($repos -split "\r?\n")) {
     if ($line) { $registeredTargets += (($line -split '\s+')[0]) }
 }
 
-$trackedFiles = Get-ChildItem -LiteralPath $root -File -Recurse | Where-Object {
-    $relative = [System.IO.Path]::GetRelativePath($root, $_.FullName).Replace('\', '/')
-    $relative -ne 'repos.txt' -and -not $relative.StartsWith('.git/')
-}
-foreach ($file in $trackedFiles) {
-    $relative = [System.IO.Path]::GetRelativePath($root, $file.FullName).Replace('\', '/')
-    $content = [System.IO.File]::ReadAllText($file.FullName, [System.Text.Encoding]::UTF8)
+$trackedFiles = @(& git -C $root ls-files)
+if ($LASTEXITCODE -ne 0) { throw 'Could not enumerate tracked repository files.' }
+foreach ($relative in $trackedFiles) {
+    if ($relative -eq 'repos.txt') { continue }
+    $file = Join-Path $root $relative
+    $content = [System.IO.File]::ReadAllText($file, [System.Text.Encoding]::UTF8)
     foreach ($target in $registeredTargets) {
         Require (-not $content.Contains($target)) "External target $target is hard-coded outside repos.txt: $relative"
     }
