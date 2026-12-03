@@ -1,3 +1,7 @@
+<!-- MASTER PLAN INVARIANT: Body-only structural map. Do NOT post comments on this issue.
+     All correspondence belongs in task/[INBOX] issues. Re-fetch this latest body immediately
+     before applying minimal in-place updates. -->
+
 # [MASTER PLAN] <Project Name>
 
 ## 0. Scope & Authoritative Contract
@@ -8,16 +12,14 @@
 ## 1. Hierarchical Breakdown (4-Field Fractal Nodes)
 - [ ] **Phase 1 — `<Name>`**
   - **Scope:** `<...>`
-  - **Invariants:** `<Local + inherited>`
+  - **Invariants:** `<Local + inherited + interface check>`
   - **Dependencies / Interfaces:** `<...>`
   - **Exit Criteria & Evidence:** `<...>`
-  - Child tasks: `<#issue-a, #issue-b>`
+  - Child issues:
+    - [ ] `#<issue-number>` — `<1-line task scope>`
 
 ## 2. Dead Ends / Do Not Repeat (O(1) Ledger)
-- `<Attempt -> Failed because X (ref #...)>`
+- `<Attempt -> Failed because X (ref #issue / commit)>`
 
 ## 3. Open Uncertainties
 - `<Unresolved question / assumption>`
-
----
-<!-- Agent updates the single canonical status comment below in place (diffed, never appended). -->
