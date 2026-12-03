@@ -1,3 +1,5 @@
-# Target repositories for CORE_RULES.md sync (one owner/repo per line)
+# Format: owner/repo [auto-merge]
+# Omit "auto-merge" to open a standard PR for manual review.
+# Add "auto-merge" to automatically squash-merge derived CORE_RULES.md sync PRs.
 Afthen/bsme-reviewer
 Afthen/PS1-Research
