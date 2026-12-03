@@ -90,7 +90,8 @@ foreach ($raw in ($repos -split "\r?\n")) {
     $entries += $parts[0]
 }
 Require ($entries.Count -gt 0) 'repos.txt must register at least one project repository.'
-Require (-not (@($entries | Where-Object { $_.ToLowerInvariant().Contains('your-username') }).Count -gt 0)) 'repos.txt must not contain template placeholder owners.'
+$placeholderEntries = @($entries | Where-Object { $_.ToLowerInvariant().Contains('your-username') })
+Require ($placeholderEntries.Count -eq 0) 'repos.txt must not contain template placeholder owners.'
 
 Require ($sync.Contains('CORE_RULES.md') -and $sync.Contains('repos.txt')) 'Rules sync must react to both rule changes and repository registry changes.'
 Require ($sync.Contains('paths:') -and $sync.Contains('repos.txt')) 'Repository registry edits must trigger synchronization.'
