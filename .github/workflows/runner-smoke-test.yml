@@ -43,7 +43,7 @@ jobs:
           }
 
           # The runner service may not inherit the interactive user's updated PATH.
-          $pythonExe = Join-Path $env:USERPROFILE 'AppData\Local\Programs\Python\Python314\python.exe'
+          $pythonExe = 'C:\Users\Mark Justin Malgapo\AppData\Local\Programs\Python\Python314\python.exe'
           if (-not (Test-Path -LiteralPath $pythonExe -PathType Leaf)) {
             throw "Python executable not found at expected installation path: $pythonExe"
           }
