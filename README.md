@@ -15,7 +15,7 @@ Canonical source of universal operating invariants and agent execution disciplin
 - **`.github/workflows/governance-validation.yml`** — Automatically validates governance contracts and workflow/template integration on pushes and pull requests.
 - **`docs/runner-boundary.md`** — Records runner suitability, triggers, token/secret boundaries, and why privileged release operations remain on the trusted Windows runner.
 - **`templates/`** — Starter `AGENTS.md` and empty `AGENTS.index.json`, static dashboard signpost, body-only Master Plan issue, and live dashboard workflow.
-- **Dashboard projection** — The generated `agent-ops` README shows the live Master Plan, open issues and PRs, plus the five most recently closed issues and PRs. It projects identifiers, titles, labels, branch names, and links only; issue bodies and comments remain in GitHub Issues.
+- **Candidate Master Plans** — Each independently managed merge candidate has exactly one body-only `[MASTER PLAN]` GitHub Issue. That issue roots the candidate's proportional phase/task hierarchy; task issues carry execution and correspondence. The dashboard lists all open candidate plans as a flat, read-only index, not as a repository-wide parent plan.
 - **Nested `AGENTS.md` contracts** — Explicitly registered in `AGENTS.index.json` and resolved root-to-leaf for a target path by `scripts/resolve-agent-contracts.ps1`; discovery never recursively scans the repository.
 - **`evals/adversarial-cases.md`** — 21 deterministic behavioral cases covering instruction injection, approval gates, marker spoofing, nested contracts, execution lanes, structural near-matches, and registry drift. Kept out of `CORE_RULES.md`, synced snapshots, and normal agent context.
 - **`evals/measurement-protocol.md`** — Defines severity, pass/fail/not-run outcomes, simulated/self/independent evaluation modes, observable governance-friction metrics, and required run provenance. It explicitly forbids fabricated results and efficiency scores that reward skipped safeguards.
@@ -29,7 +29,7 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 - `CORE_RULES.md` is the canonical source; synchronized copies are derived snapshots.
 - Local `AGENTS.md` **extends (super)** core rules with project-specific correspondence channels, domain invariants (Level 2), and verification gates (Level 3/4). It may override Level 3/4 procedures but may **never weaken** a Level 1 invariant (`I-01`–`I-10`).
 - Keep `CORE_RULES.md` and `AGENTS.md` on `main`. The optional `agent-ops` branch is a generated dashboard/audit projection only; it must not duplicate editable rules or live Issue state.
-- **Two-tier Issue memory:** `[MASTER PLAN]` issues are body-only and receive zero comments. Task and `[INBOX]` issues carry correspondence; the latest canonical agent reply is updated in place.
+- **Two-tier Issue memory:** Each merge candidate has exactly one body-only `[MASTER PLAN]` issue; the issue is the root of that candidate's proportional hierarchy and receives zero comments. Task and `[INBOX]` issues carry correspondence; the latest canonical agent reply is updated in place. No permanent repository-wide parent plan is required.
 
 ## One-Time Setup
 1. Configure `CORE_SYNC_TOKEN` as a fine-grained token limited to exactly the repositories registered in `repos.txt` (whether public or private), with only `Contents: Read & Write` and `Pull Requests: Read & Write`.
@@ -49,7 +49,7 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 - The Windows self-hosted runner smoke test verifies runner identity, Git, and GitHub CLI only. It is not a substitute for each project's own test suite.
 - Dashboard automation requires the bootstrap workflow to install `update-dashboard.yml` in the target repository's default branch and the requested `agent-ops` branch to exist.
 - Dashboard titles, labels, and branch names are escaped before Markdown rendering; issue/PR URLs are checked against their displayed identifiers. GitHub CLI list operations retry at most three times and fail visibly.
-- The generated `agent-ops` dashboard projects the live Master Plan, open issues, open PRs, and the five most recently closed issues and PRs. It displays identifiers, titles, labels/branch names, and links only; issue bodies and comments are not copied into the dashboard.
+- The generated `agent-ops` dashboard projects all open candidate Master Plan issues, open task/correspondence issues, open PRs, and the five most recently closed issues and PRs. Candidate plans appear as a flat index; their body-defined hierarchies remain in GitHub Issues. It displays identifiers, titles, labels/branch names, and links only; issue bodies and comments are not copied into the dashboard.
 - Secrets are not inspectable by workflow source; a missing/under-scoped `CORE_SYNC_TOKEN` will cause sync/bootstrap jobs to fail visibly.
 
 ## Security Model & Limits
