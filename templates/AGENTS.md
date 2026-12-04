@@ -38,6 +38,7 @@ This section records local specializations of stable core rule IDs. It is not a 
 Each non-empty row must cite one defined stable rule ID, name a bounded scope, state the local behavior and rationale, and include an expiry or review condition. Example of a permitted specialization (illustrative only; do not activate unless needed): `E-03 | L3/L4 | planning depth | L3 | Use a one-level plan for a bounded single-team task; keep all multi-PR gates | Review at project phase end`. The target and level must also be allowed by CORE_RULES.md. Missing, duplicate, dangling, or Level-1 targets are invalid. If no override is needed, retain the explicit <None> row.
 
 ## 4. Domain Invariants (Level 2 — Strengthens Core §1)
+D-xx identifiers are stable within this AGENTS.md contract scope. References from outside this scope must include the contract path; retired IDs remain reserved and are never silently reused.
 - **D-01:** `<Domain invariant: physical/mathematical/pedagogical/experimental/safety>`
 - **D-02:** `<...>`
 
