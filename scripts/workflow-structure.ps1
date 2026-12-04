@@ -73,6 +73,7 @@ function Test-WorkflowDocument([string[]] $lines, [string] $name) {
     $triggerKeys = Get-YamlDirectKeys $triggers 2
     if ($triggerKeys.Count -eq 0) { throw "Workflow $name has no structurally declared event triggers." }
     Assert-UniqueKeys $triggerKeys "$name event triggers"
+
     $permissions = Get-YamlBlock $lines 'permissions' 0
     if ($null -eq $permissions) { throw "Workflow $name has no explicit permission mapping." }
     $permissionKeys = Get-YamlDirectKeys $permissions 2
@@ -104,59 +105,7 @@ function Test-WorkflowDocument([string[]] $lines, [string] $name) {
         $stepItemCount = 0
         for ($i = 0; $i -lt $steps.Count; $i++) {
             if ($steps[$i] -match '^ {6}-\s+') { $stepItemCount++ }
-            if ($steps[$i] -match '^ {6}-\s+name:\s*(.+?)\s*
-        }
-        if ($stepIndexes.Count -eq 0) { throw "Workflow $name job $jobName has no named steps." }
-        if ($stepItemCount -ne $stepIndexes.Count) { throw "Workflow $name job $jobName contains an unnamed or malformed step item." }
-        Assert-UniqueKeys @($stepIndexes | ForEach-Object { $_.Name }) "$name job $jobName steps"
-
-        for ($i = 0; $i -lt $stepIndexes.Count; $i++) {
-            $start = $stepIndexes[$i].Index
-            $end = if ($i + 1 -lt $stepIndexes.Count) { $stepIndexes[$i + 1].Index } else { $steps.Count }
-            $stepLines = @($steps[$start..($end - 1)])
-            $stepKeys = Get-YamlDirectKeys $stepLines 8
-            Assert-UniqueKeys $stepKeys "$name job $jobName step $($stepIndexes[$i].Name)"
-            $hasRun = $stepKeys -contains 'run'
-            $hasUses = $stepKeys -contains 'uses'
-            if ($hasRun -eq $hasUses) {
-                throw "Workflow $name job $jobName step '$($stepIndexes[$i].Name)' must contain exactly one direct run or uses key."
-            }
-        }
-    }
-}
-
-function Get-MarkdownHeadings([string] $content) {
-    $headings = @()
-    $fenceChar = $null
-    $fenceLength = 0
-    foreach ($line in ($content -split '\r?\n')) {
-        if ($null -eq $fenceChar) {
-            if ($line -match '^ {0,3}(`{3,}|~{3,})(.*)$') {
-                $marker = $Matches[1]
-                $info = $Matches[2]
-                if ($marker[0] -eq '`' -and $info.Contains('`')) { continue }
-                $fenceChar = $marker[0]
-                $fenceLength = $marker.Length
-                continue
-            }
-        } else {
-            if ($line -match '^ {0,3}(`+|~+)([ \t]*)$') {
-                $closing = $Matches[1]
-                if ($closing[0] -eq $fenceChar -and $closing.Length -ge $fenceLength) {
-                    $fenceChar = $null
-                    $fenceLength = 0
-                    continue
-                }
-            }
-            continue
-        }
-        if ($line -match '^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$') {
-            $headings += $Matches[2].Trim()
-        }
-    }
-    return ,$headings
-}
-) {
+            if ($steps[$i] -match '^ {6}-\s+name:\s*(.+?)\s*$') {
                 $stepIndexes += [pscustomobject]@{ Index = $i; Name = $Matches[1] }
             }
         }
@@ -181,26 +130,30 @@ function Get-MarkdownHeadings([string] $content) {
 
 function Get-MarkdownHeadings([string] $content) {
     $headings = @()
-    $fenceChar = $null
+    $fenceChar = [char]0
     $fenceLength = 0
+    $backtick = [char]96
     foreach ($line in ($content -split '\r?\n')) {
-        if ($null -eq $fenceChar) {
-            if ($line -match '^ {0,3}(`{3,}|~{3,})(.*)$') {
-                $marker = $Matches[1]
-                $info = $Matches[2]
-                if ($marker[0] -eq '`' -and $info.Contains('`')) { continue }
-                $fenceChar = $marker[0]
-                $fenceLength = $marker.Length
-                continue
-            }
-        } else {
-            if ($line -match '^ {0,3}(`+|~+)([ \t]*)$') {
-                $closing = $Matches[1]
-                if ($closing[0] -eq $fenceChar -and $closing.Length -ge $fenceLength) {
-                    $fenceChar = $null
-                    $fenceLength = 0
+        $trimmed = $line.TrimStart()
+        if ($fenceChar -eq [char]0) {
+            $candidate = [char]0
+            if ($trimmed.Length -gt 0 -and $trimmed[0] -eq $backtick) { $candidate = $backtick }
+            elseif ($trimmed.StartsWith('~')) { $candidate = [char]126 }
+            if ($candidate -ne [char]0) {
+                $count = 0
+                while ($count -lt $trimmed.Length -and $trimmed[$count] -eq $candidate) { $count++ }
+                if ($count -ge 3) {
+                    $fenceChar = $candidate
+                    $fenceLength = $count
                     continue
                 }
+            }
+        } else {
+            $count = 0
+            while ($count -lt $trimmed.Length -and $trimmed[$count] -eq $fenceChar) { $count++ }
+            if ($count -ge $fenceLength -and $trimmed.Substring($count).Trim().Length -eq 0) {
+                $fenceChar = [char]0
+                $fenceLength = 0
             }
             continue
         }
