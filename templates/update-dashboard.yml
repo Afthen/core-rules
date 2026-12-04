@@ -116,7 +116,16 @@ jobs:
           recent_closed=$(gh_retry issue list --repo "$GITHUB_REPOSITORY" --state closed --limit 5 \
             --json number,title,url \
             --jq '.[] | [.number, .url, .title] | @tsv' |
-            while IFS=
+            while IFS=$'\t' read -r number url title; do
+              render_issue_line "$number" "$url" "$title"
+            done)
+
+          recent_closed_prs=$(gh_retry pr list --repo "$GITHUB_REPOSITORY" --state closed --limit 5 \
+            --json number,title,headRefName,url \
+            --jq '.[] | [.number, .url, .title, .headRefName] | @tsv' |
+            while IFS=$'\t' read -r number url title head_ref; do
+              render_pr_line "$number" "$url" "$title" "$head_ref"
+            done)
 
           {
             echo "<!-- AUTO-GENERATED FROM GITHUB ISSUES & PRS — DO NOT EDIT MANUALLY -->"
