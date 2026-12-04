@@ -153,6 +153,7 @@ Require (-not $sync.Contains('--auto')) 'Sync must never enable downstream auto-
 Require (-not $sync.Contains('--force')) 'Sync must never force-push a downstream branch.'
 Require ($sync.Contains('environment: rules-release')) 'Sync must declare the release environment.'
 Require ($bootstrap.Contains('workflow_dispatch:')) 'Bootstrap must be manually dispatched.'
+Require ($bootstrap.Contains('fetch_file repos.txt')) 'Bootstrap must fetch the repository registry before attempting registration.'
 Require ($bootstrap.Contains('environment: rules-release')) 'Bootstrap must declare the release environment.'
 Require (-not $bootstrap.Contains('auto-merge')) 'Bootstrap must not offer automatic rule merging.'
 Require (-not $bootstrap.Contains('--force')) 'Bootstrap must never force-push a downstream branch.'
