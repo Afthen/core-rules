@@ -1,4 +1,4 @@
-<!-- MASTER PLAN ROOT INVARIANT: Exactly one body-only root per merge candidate. Do NOT post comments on this issue.
+<!-- MASTER PLAN INVARIANT: Recursive root; body-only and zero comments. Exactly one body-only root per merge candidate. Do NOT post comments on this issue.
      The hierarchy is recursively linked through child GitHub Issues; every planning node owns its current body.
      Structural parent links are single-owner and acyclic; dependency/reference links are non-owning.
      All correspondence belongs in child/task/[INBOX] issue threads. Re-fetch before every in-place update. -->
