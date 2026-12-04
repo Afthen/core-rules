@@ -32,7 +32,11 @@ function Get-YamlBlock([string[]] $lines, [string] $key, [int] $indent) {
     return $null
 }
 
-function Get-YamlScalar([string[]] $lines, [string] $key, [int] $indent) {
+function Get-YamlDirectPairs([string[]] $lines, [int] $indent) {
+    $pairs = @()
+    foreach ($line in $lines) {
+        if ([string]::IsNullOrWhiteSpace($line) -or $line.TrimStart().StartsWith('#')) { continue }
+        $pattern = '^ {' + $indent + '}([A-Za-z0-9_-]+):\\s*([^#].*?)\\s*
     $pattern = '^ {' + $indent + '}' + [regex]::Escape($key) + ':\s*(.*?)\s*$'
     foreach ($line in $lines) {
         if ($line -match $pattern) { return $Matches[1] }
@@ -62,6 +66,11 @@ function Test-WorkflowDocument([string[]] $lines, [string] $name) {
     $permissionKeys = Get-YamlDirectKeys $permissions 2
     if ($permissionKeys.Count -eq 0) { throw "Workflow $name has no explicit permission mapping." }
     Assert-UniqueKeys $permissionKeys "$name permissions"
+    foreach ($permission in (Get-YamlDirectPairs $permissions 2)) {
+        if ($permission.Value -notin @('read', 'write', 'none')) {
+            throw "Workflow $name has invalid permission value '$($permission.Value)' for '$($permission.Key)'."
+        }
+    }
 
     $jobs = Get-YamlBlock $lines 'jobs' 0
     $jobNames = Get-YamlDirectKeys $jobs 2
@@ -101,15 +110,29 @@ function Test-WorkflowDocument([string[]] $lines, [string] $name) {
 
 function Get-MarkdownHeadings([string] $content) {
     $headings = @()
-    $inFence = $false
-    $fence = $null
+    $fenceChar = $null
+    $fenceLength = 0
     foreach ($line in ($content -split '\r?\n')) {
-        if ($line -match '^\s{0,3}(\x60{3,}|~{3,})') {
-            $marker = $Matches[1].Substring(0, 3)
-            if (-not $inFence) { $inFence = $true; $fence = $marker; continue }
-            if ($marker -eq $fence) { $inFence = $false; $fence = $null; continue }
+        if ($null -eq $fenceChar) {
+            if ($line -match '^ {0,3}(`{3,}|~{3,})(.*)$') {
+                $marker = $Matches[1]
+                $info = $Matches[2]
+                if ($marker[0] -eq '`' -and $info.Contains('`')) { continue }
+                $fenceChar = $marker[0]
+                $fenceLength = $marker.Length
+                continue
+            }
+        } else {
+            if ($line -match '^ {0,3}(`+|~+)([ \t]*)$') {
+                $closing = $Matches[1]
+                if ($closing[0] -eq $fenceChar -and $closing.Length -ge $fenceLength) {
+                    $fenceChar = $null
+                    $fenceLength = 0
+                    continue
+                }
+            }
+            continue
         }
-        if ($inFence) { continue }
         if ($line -match '^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$') {
             $headings += $Matches[2].Trim()
         }
