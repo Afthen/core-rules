@@ -196,6 +196,7 @@ foreach ($phrase in @(
     'Create exactly one `[MASTER PLAN]` GitHub Issue when the candidate is formed',
     'The hierarchy is recursively issue-linked',
     'Each planning node has exactly one canonical structural parent',
+    'Every child body records a backlink to that parent',
     'The structural parent-child relation must be acyclic',
     'Cross-cutting dependencies may link to other issues',
     'Diff-mode current state',
@@ -219,7 +220,9 @@ foreach ($phrase in @(
     'same four-field body schema',
     'single-owner, acyclic structural parent-child relation',
     'non-owning',
-    'Do not invent phases or children'
+    'Do not invent phases or children',
+    'Child Planning Issue Body Starter',
+    'Canonical structural parent:'
 )) {
     Require-Contains $master $phrase "Master Plan template contract missing: $phrase"
 }
