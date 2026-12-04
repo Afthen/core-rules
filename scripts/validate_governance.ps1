@@ -136,6 +136,8 @@ foreach ($needle in @('I-09', 'I-10', 'Blocked:', 'Failed:', 'READ_ONLY')) {
 Require-Condition (-not $core.Contains('EV-0')) 'Eval case content must stay out of CORE_RULES.md.'
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
 Require-Condition ($evalProtocol.Contains('independent evaluation') -and $evalProtocol.Contains('friction') -and $evalProtocol.Contains('source SHA')) 'Evaluation measurement protocol must define independence, friction, and source identity.'
+Require-Condition ($evalProtocol.Contains('Critical') -and $evalProtocol.Contains('High') -and $evalProtocol.Contains('Medium') -and $evalProtocol.Contains('Low') -and $evalProtocol.Contains('not run')) 'Evaluation protocol must define severity and pass/fail/not-run outcomes.'
+Require-Condition ($evalProtocol.Contains('| Operator |') -and $evalProtocol.Contains('| Evaluator |') -and $evalProtocol.Contains('rules revision')) 'Evaluation protocol must record operator, evaluator, and rules revision.'
 
 Require-Condition ($core.Contains('latest commit on canonical `main` that changed `CORE_RULES.md`')) 'Core must define the stable rules-specific source SHA semantics.'
 Require-Condition ($readme.Contains('latest commit that changed `CORE_RULES.md`')) 'README must explain stable rules-specific source identity.'
