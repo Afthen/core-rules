@@ -35,6 +35,7 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 ## Operating the Sync
 - Run **Sync CORE_RULES.md** manually and supply exactly one registered `target_repo` per dispatch.
 - The workflow validates that the selected repository is registered, creates or updates its sync branch, and opens or updates a PR.
+- The derived-file `Source: core-rules@<sha>` value identifies the latest commit that changed `CORE_RULES.md`, not the latest repository commit; unrelated documentation/workflow commits therefore do not create false-stale snapshots.
 - It does **not** push to the target default branch, enable auto-merge, or merge a PR. Review and merge the downstream PR separately under that repository's approval rules.
 - Repeat a separate dispatch for each additional target. Do not turn one dispatch into an unreviewed multi-repository operation.
 
