@@ -132,7 +132,8 @@ jobs:
                 exit 1
               fi
               git -C tmp_target push origin HEAD:"refs/heads/$bootstrap_branch"
-              pr_body=$(printf '<!-- authored-by:assistant -->\nBootstraps CORE_RULES.md and starter governance files from core-rules (%s).' "$LAST_SHA")
+              source_subject=$(gh api "repos/$GITHUB_REPOSITORY/commits/$LAST_SHA" --jq '.commit.message | split("\\n")[0]')
+              pr_body=$(printf '<!-- authored-by:assistant -->\\nBootstraps CORE_RULES.md and starter governance files from core-rules (%s).\\nSource commit subject: %s.' "$LAST_SHA" "$source_subject")
               gh pr create --repo "$TARGET_REPO" --head "$bootstrap_branch" \
                 --title "chore: bootstrap core-rules governance ($LAST_SHA)" --body "$pr_body"
             fi
