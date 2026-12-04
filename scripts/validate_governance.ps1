@@ -16,6 +16,7 @@ function Require([bool] $condition, [string] $message) {
 }
 
 $core = Read-RequiredFile 'CORE_RULES.md'
+$runnerBoundary = Read-RequiredFile 'docs/runner-boundary.md'
 $readme = Read-RequiredFile 'README.md'
 $bootloader = Read-RequiredFile 'BOOTLOADER.md'
 $agents = Read-RequiredFile 'templates/AGENTS.md'
@@ -187,6 +188,9 @@ Require ($bootstrap.Contains('install_ops_workflow')) 'Bootstrap must define ins
 Require ($bootstrap.Contains('templates/update-dashboard.yml')) 'Bootstrap must copy the dashboard workflow template.'
 Require ($bootstrap.Contains('CREATE_OPS') -and $bootstrap.Contains('agent-ops')) 'Bootstrap must gate dashboard branch creation on create_agent_ops.'
 
+Require ($runnerBoundary.Contains('GitHub-hosted ubuntu-latest') -and $runnerBoundary.Contains('CORE_SYNC_TOKEN') -and $runnerBoundary.Contains('No reusable workflow is introduced')) 'Runner boundary matrix must document hosted/self-hosted classification, secret separation, and the reusable-workflow decision.'
+Require ($validation.Contains('runs-on: ubuntu-latest') -and $validation.Contains('contents: read') -and -not $validation.Contains('secrets.')) 'Governance validation must remain hosted, read-only, and secret-free.'
+Require ($runner.Contains('workflow_dispatch:') -and -not $runner.Contains('pull_request:')) 'Persistent self-hosted smoke test must not execute pull-request-controlled code.'
 Require ($runner.Contains('self-hosted') -and $runner.Contains('Windows') -and $runner.Contains('X64')) 'Runner smoke test must target the registered Windows x64 runner.'
 Require ($runner.Contains('workflow_dispatch:') -and $runner.Contains('push:') -and $runner.Contains('branches:')) 'Runner smoke test must run on main pushes and manual dispatch only.'
 Require ($runner.Contains("if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'")) 'Manual self-hosted smoke dispatch must be restricted to canonical main.'
