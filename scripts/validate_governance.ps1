@@ -191,9 +191,36 @@ Require-Contains $master '<!-- MASTER PLAN INVARIANT:' 'Master Plan template mus
 Require-Contains $master 'Do NOT post comments on this issue' 'Master Plan template must prohibit comments.'
 Require-Condition ($master -match 'I-01.{1,3}I-10') 'Master Plan template must cite the complete invariant range.'
 Require-Condition (-not $master.ToLowerInvariant().Contains('canonical status comment')) 'Master Plan template must not invite status comments.'
+foreach ($phrase in @(
+    'Exactly one `[MASTER PLAN]` GitHub Issue per merge candidate',
+    'Create its Master Plan Issue when the candidate is formed',
+    'the root of that candidate''s proportional phase/task hierarchy',
+    'do not create a permanent repository-level Master Plan',
+    'bounded single-PR candidate still gets one concise Master Plan issue'
+)) {
+    Require-Contains $core $phrase "Core candidate-plan contract missing: $phrase"
+}
+foreach ($phrase in @(
+    'Exactly one body-only `[MASTER PLAN]` GitHub Issue',
+    'flat, read-only index',
+    'No permanent repository-wide parent plan is required'
+)) {
+    Require-Contains $readme $phrase "README candidate-plan contract missing: $phrase"
+}
+foreach ($phrase in @(
+    'Exactly one body-only structural map per merge candidate',
+    'not a repository-wide parent plan',
+    'Parent Objective / Plan',
+    'do not invent phases or child issues'
+)) {
+    Require-Contains $master $phrase "Master Plan template contract missing: $phrase"
+}
 
 Require-Condition ($dashboard.Contains('See [GitHub Issues]') -and $dashboard.Contains('Generated Status View') -and $dashboard.Contains('agent-ops')) 'Dashboard template must be a static signpost.'
-Require-Condition ($dashboard.Contains('body-only structural plan and receives no comments') -and $dashboard.Contains('read-only status projection') -and $dashboard.Contains('issue bodies and comments remain in GitHub Issues')) 'Dashboard signpost must distinguish the body-only Master Plan, task correspondence, and generated status projection.'
+Require-Condition ($dashboard.Contains('exactly one body-only') -and $dashboard.Contains('flat index, not as a repository-wide parent plan') -and $dashboard.Contains('read-only status projection') -and $dashboard.Contains('issue bodies and comments remain in GitHub Issues')) 'Dashboard signpost must define one body-only plan per candidate and remain a read-only flat projection.'
+Require-Contains $dashWorkflow '## Candidate Master Plans' 'Generated dashboard must label the aggregate candidate-plan list.'
+Require-Contains $dashWorkflow 'candidate_master_plans=' 'Generated dashboard must collect candidate Master Plans as a plural aggregate.'
+Require-Contains $dashWorkflow '_None (no open merge candidates)_' 'Generated dashboard empty state must describe candidate plans, not a singular repository plan.'
 Require-Condition (-not $dashboard.Contains('Current State') -and -not $dashboard.Contains('Active Plan Tree')) 'Static signpost must not duplicate live issue state.'
 foreach ($token in @('issues:', 'pull_request:', 'workflow_dispatch:', 'agent-ops', 'gh_retry issue list', 'gh_retry pr list')) {
     Require-Condition ($dashWorkflow.Contains($token)) "Dashboard workflow template missing $token."
