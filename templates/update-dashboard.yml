@@ -41,21 +41,84 @@ jobs:
           git fetch origin agent-ops
           git checkout -B agent-ops origin/agent-ops
 
-          master_plan=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
-            --json number,title,url \
-            --jq '.[] | select(.title | test("\\[MASTER PLAN\\]"; "i")) | "- [#\(.number)](\(.url)) \(.title)"')
+          # BEGIN DASHBOARD HELPERS
+          escape_markdown() {
+            local value=$1 char index
+            value=${value//$'\r'/ }
+            value=${value//$'\n'/ }
+            value=${value//$'\t'/ }
+            value=${value//\\/\\\\}
+            local punctuation=$'\x60*_{}[]()#+-.!|<>~&'
+            for ((index = 0; index < ${#punctuation}; index++)); do
+              char="${punctuation:index:1}"
+              value=${value//"$char"/\\$char}
+            done
+            printf '%s' "$value"
+          }
 
-          open_issues=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
+          render_issue_line() {
+            local number=$1 url=$2 title=$3 labels=${4:-}
+            [[ "$number" =~ ^[0-9]+$ ]] || { echo "Invalid issue number: $number" >&2; return 1; }
+            [[ "$url" == "https://github.com/$GITHUB_REPOSITORY/issues/$number" ]] || {
+              echo "Issue URL/number mismatch: $url (#$number)" >&2
+              return 1
+            }
+            local suffix=""
+            if [ -n "$labels" ]; then suffix=" (Labels: $(escape_markdown "$labels"))"; fi
+            printf -- '- [#%s](%s) %s%s\n' "$number" "$url" "$(escape_markdown "$title")" "$suffix"
+          }
+
+          render_pr_line() {
+            local number=$1 url=$2 title=$3 branch=$4
+            [[ "$number" =~ ^[0-9]+$ ]] || { echo "Invalid PR number: $number" >&2; return 1; }
+            [[ "$url" == "https://github.com/$GITHUB_REPOSITORY/pull/$number" ]] || {
+              echo "PR URL/number mismatch: $url (#$number)" >&2
+              return 1
+            }
+            printf -- '- [#%s](%s) %s (%s)\n' "$number" "$url" "$(escape_markdown "$title")" "$(escape_markdown "$branch")"
+          }
+
+          gh_retry() {
+            local attempt=1
+            while (( attempt <= 3 )); do
+              if gh "$@"; then return 0; fi
+              if (( attempt == 3 )); then
+                echo "GitHub CLI request failed after 3 attempts: $*" >&2
+                return 1
+              fi
+              sleep $((attempt * 2))
+              attempt=$((attempt + 1))
+            done
+          }
+          # END DASHBOARD HELPERS
+
+          master_plan=$(gh_retry issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
+            --json number,title,url \
+            --jq '.[] | select(.title | test("\\[MASTER PLAN\\]"; "i")) | [.number, .url, .title] | @tsv' |
+            while IFS=$'\t' read -r number url title; do
+              render_issue_line "$number" "$url" "$title"
+            done)
+
+          open_issues=$(gh_retry issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
             --json number,title,labels,url \
-            --jq '.[] | select(.title | test("\\[MASTER PLAN\\]"; "i") | not) | "- [#\(.number)](\(.url)) \(.title)" + (if (.labels | length) > 0 then " (`" + (.labels | map(.name) | join(", ")) + "`)" else "" end)')
+            --jq '.[] | select(.title | test("\\[MASTER PLAN\\]"; "i") | not) | [.number, .url, .title, ([.labels[].name] | join(", "))] | @tsv' |
+            while IFS=$'\t' read -r number url title labels; do
+              render_issue_line "$number" "$url" "$title" "$labels"
+            done)
 
-          open_prs=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
+          open_prs=$(gh_retry pr list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
             --json number,title,headRefName,url \
-            --jq '.[] | "- [#\(.number)](\(.url)) \(.title) (`\(.headRefName)`)"')
+            --jq '.[] | [.number, .url, .title, .headRefName] | @tsv' |
+            while IFS=$'\t' read -r number url title head_ref; do
+              render_pr_line "$number" "$url" "$title" "$head_ref"
+            done)
 
-          recent_closed=$(gh issue list --repo "$GITHUB_REPOSITORY" --state closed --limit 5 \
+          recent_closed=$(gh_retry issue list --repo "$GITHUB_REPOSITORY" --state closed --limit 5 \
             --json number,title,url \
-            --jq '.[] | "- [#\(.number)](\(.url)) \(.title)"')
+            --jq '.[] | [.number, .url, .title] | @tsv' |
+            while IFS=$'\t' read -r number url title; do
+              render_issue_line "$number" "$url" "$title"
+            done)
 
           {
             echo "<!-- AUTO-GENERATED FROM GITHUB ISSUES & PRS — DO NOT EDIT MANUALLY -->"

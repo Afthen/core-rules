@@ -174,6 +174,8 @@ Require ($validation.Contains('test-sync-pr-recovery.sh')) 'Governance workflow 
 Require ($validation.Contains('test-dashboard-render.sh')) 'Governance workflow must execute the dashboard shell-quoting regression.'
 Require ($dashWorkflow.Contains('printf ') -and $dashWorkflow.Contains('Authoritative rules and project contract live on the default branch')) 'Dashboard notice must use a literal-safe printf command.'
 Require ($dashboardTest.Contains('bash -c "$command_line"') -and $dashboardTest.Contains('Dashboard renderer shell-quoting test passed.')) 'Dashboard regression must execute the exact command embedded in the workflow.'
+Require ($dashWorkflow.Contains('# BEGIN DASHBOARD HELPERS') -and $dashWorkflow.Contains('attempt <= 3') -and $dashWorkflow.Contains('render_issue_line') -and $dashWorkflow.Contains('render_pr_line')) 'Dashboard template must use escaping, identifier checks, and bounded retries.'
+Require ($dashboardTest.Contains('Dashboard escaping, identifier, and bounded-retry tests passed.')) 'Dashboard regression must exercise the exact workflow helper functions.'
 Require ($bootstrap.Contains('workflow_dispatch:')) 'Bootstrap must be manually dispatched.'
 Require ($bootstrap.Contains('GITHUB_REF') -and $bootstrap.Contains('refs/heads/main')) 'Bootstrap must reject dispatches from non-canonical refs.'
 Require ($bootstrap.Contains('commits?path=CORE_RULES.md') -and $bootstrap.Contains('RULES_COMMIT')) 'Bootstrap source identity must follow the latest commit that changed CORE_RULES.md.'
