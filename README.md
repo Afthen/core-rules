@@ -17,6 +17,7 @@ Canonical source of universal operating invariants and agent execution disciplin
 - **Nested `AGENTS.md` contracts** — Explicitly registered in `AGENTS.index.json` and resolved root-to-leaf for a target path by `scripts/resolve-agent-contracts.ps1`; discovery never recursively scans the repository.
 - **`evals/adversarial-cases.md`** — Behavioral test cases for the rules (instruction injection, approval gates, blocked/failure surfacing, and check-weakening). Kept out of `CORE_RULES.md`, synced snapshots, and normal agent context; run against a scratch repository whenever the rules change.
 - **`scripts/validate_governance.ps1`** — Dependency-free governance checks, including stable rule-ID and local-override validation.
+- **`scripts/validate-structure.ps1`** — Bounded, dependency-free checks for required workflow mapping structure and Markdown headings. It is intentionally not a complete YAML parser; GitHub Actions remains the authoritative workflow-syntax validator.
 
 ## External Target Identifier Boundary
 Concrete external project owner/name identifiers belong only in `repos.txt`, because it is the operational synchronization registry. Documentation, templates, workflows, and correspondence use generic target terminology instead of repeating those identifiers. Automated governance checks enforce this boundary.

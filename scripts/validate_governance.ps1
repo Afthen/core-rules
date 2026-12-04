@@ -33,6 +33,9 @@ $evals = Read-RequiredFile 'evals/adversarial-cases.md'
 $syncRecovery = Read-RequiredFile 'scripts/reopen-existing-sync-pr.sh'
 $syncRecoveryTests = Read-RequiredFile 'scripts/test-sync-pr-recovery.sh'
 $dashboardTest = Read-RequiredFile 'scripts/test-dashboard-render.sh'
+$structureValidator = Read-RequiredFile 'scripts/validate-structure.ps1'
+$structureTests = Read-RequiredFile 'scripts/test-structure-validation.ps1'
+$structureLibrary = Read-RequiredFile 'scripts/workflow-structure.ps1'
 
 Require-Contains $readme 'Concrete external project owner/name identifiers belong only in `repos.txt`' 'README must document the external identifier boundary.'
 Require-Contains $readme '[`BOOTLOADER.md`](BOOTLOADER.md)' 'README must link to the canonical bootloader.'
@@ -225,6 +228,11 @@ Require-Condition ($runner.Contains('workflow_dispatch:') -and $runner.Contains(
 Require-Condition (-not $runner.ToLowerInvariant().Contains('python')) 'Runner readiness must not depend on user-profile Python.'
 Require-Contains $validation 'validate_governance.ps1' 'Governance workflow must execute this regression suite.'
 Require-Condition ($validation.Contains('pull_request:') -and $validation.Contains('push:')) 'Governance validation must run automatically on PRs and pushes.'
+Require-Condition ($validation.Contains('validate-structure.ps1') -and $validation.Contains('test-structure-validation.ps1')) 'Governance workflow must run structural validation and fixture tests.'
+Require-Condition ($structureLibrary.Contains('function Test-WorkflowDocument') -and $structureLibrary.Contains('function Get-MarkdownHeadings')) 'Structural validation must inspect workflow and Markdown structure.'
+Require-Condition ($structureValidator.Contains('Test-WorkflowDocument') -and $structureValidator.Contains('Get-MarkdownHeadings')) 'Structural validator must apply both structural checks.'
+Require-Condition ($readme.Contains('It is intentionally not a complete YAML parser')) 'README must state the bounded structural validator limitation.'
+Require-Condition ($structureTests.Contains('comment fixture') -and $structureTests.Contains('misplaced fixture') -and $structureTests.Contains('duplicate fixture')) 'Structural fixtures must reject misplaced and duplicate YAML keys.'
 
 & (Join-Path $PSScriptRoot 'test-agent-contract-discovery.ps1')
 
