@@ -18,13 +18,13 @@ Test-RuleOverrideTable $core $valid
 $duplicate = $valid.Replace('| E-03 | L3/L4 | planning depth | L3 | Scale down planning for bounded single-team tasks while preserving multi-PR gates | Review at phase end |','| E-03 | L3/L4 | planning depth | L3 | Scale down planning for bounded single-team tasks while preserving multi-PR gates | Review at phase end |' + [Environment]::NewLine + '| E-03 | L3/L4 | second scope | L3 | Duplicate target | Review at phase end |')
 Expect-Failure { Test-RuleOverrideTable $core $duplicate } 'Duplicate override target'
 
-$dangling = $valid.Replace('E-03 | planning depth','E-99 | planning depth')
+$dangling = $valid.Replace('E-03 | L3/L4 | planning depth','E-99 | L3/L4 | planning depth')
 Expect-Failure { Test-RuleOverrideTable $core $dangling } 'undefined rule ID'
 
-$unauthorized = $valid.Replace('E-03 | planning depth','E-09 | planning depth')
+$unauthorized = $valid.Replace('E-03 | L3/L4 | planning depth','E-09 | L3/L4 | planning depth')
 Expect-Failure { Test-RuleOverrideTable $core $unauthorized } 'not authorized'
 
-$levelOne = $valid.Replace('E-03 | planning depth','I-01 | planning depth')
+$levelOne = $valid.Replace('E-03 | L3/L4 | planning depth','I-01 | L3/L4 | planning depth')
 Expect-Failure { Test-RuleOverrideTable $core $levelOne } 'not authorized'
 
 $wrongLevel = $valid.Replace('| E-03 | L3/L4 | planning depth | L3 |','| E-03 | L3/L4 | planning depth | L2 |')
