@@ -110,8 +110,10 @@ function Test-WorkflowDocument([string[]] $lines, [string] $name) {
             $stepLines = @($steps[$start..($end - 1)])
             $stepKeys = Get-YamlDirectKeys $stepLines 8
             Assert-UniqueKeys $stepKeys "$name job $jobName step $($stepIndexes[$i].Name)"
-            if (($stepKeys -notcontains 'run') -and ($stepKeys -notcontains 'uses')) {
-                throw "Workflow $name job $jobName step '$($stepIndexes[$i].Name)' has neither a direct run nor uses key."
+            $hasRun = $stepKeys -contains 'run'
+            $hasUses = $stepKeys -contains 'uses'
+            if ($hasRun -eq $hasUses) {
+                throw "Workflow $name job $jobName step '$($stepIndexes[$i].Name)' must contain exactly one direct run or uses key."
             }
         }
     }
