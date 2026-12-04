@@ -203,6 +203,7 @@ Require ($validation.Contains('validate_governance.ps1')) 'Governance workflow m
 Require ($validation.Contains('validate-structure.ps1') -and $validation.Contains('test-structure-validation.ps1')) 'Governance workflow must run structural validation and fixture tests.'
 Require ($structureLibrary.Contains('function Test-WorkflowDocument') -and $structureLibrary.Contains('function Get-MarkdownHeadings')) 'Structural validation must inspect workflow and Markdown structure.'
 Require ($structureValidator.Contains('Test-WorkflowDocument') -and $structureValidator.Contains('Get-MarkdownHeadings')) 'Structural validator must apply both structural checks.'
+Require ($readme.Contains('It is intentionally not a complete YAML parser')) 'README must state the bounded structural validator limitation.'
 Require ($structureTests.Contains('comment fixture') -and $structureTests.Contains('misplaced fixture') -and $structureTests.Contains('duplicate fixture')) 'Structural fixtures must reject misplaced and duplicate YAML keys.'
 Require ($validation.Contains('pull_request:') -and $validation.Contains('push:')) 'Governance validation must run automatically on PRs and pushes.'
 
