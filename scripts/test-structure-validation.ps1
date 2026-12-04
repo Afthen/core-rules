@@ -135,9 +135,25 @@ $duplicateStepKeys = @(
 '    steps:',
 '      - name: validate',
 '        run: echo ok',
-'        uses: actions/checkout@v4'
+'        run: echo second'
 )
 Expect-Failure { Test-WorkflowDocument $duplicateStepKeys 'duplicate step-key fixture' } 'Duplicate YAML mapping key'
+
+$mixedStepActions = @(
+'name: invalid',
+'on:',
+'  push:',
+'permissions:',
+'  contents: read',
+'jobs:',
+'  validate:',
+'    runs-on: ubuntu-latest',
+'    steps:',
+'      - name: validate',
+'        run: echo ok',
+'        uses: actions/checkout@v4'
+)
+Expect-Failure { Test-WorkflowDocument $mixedStepActions 'mixed step-action fixture' } 'must contain exactly one direct run or uses key'
 
 $duplicateTriggers = @(
 'name: invalid',
