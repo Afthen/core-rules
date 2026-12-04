@@ -38,6 +38,8 @@ jobs:
           fetch_file repos.txt "$GITHUB_WORKSPACE/repos.txt"
           mkdir -p "$GITHUB_WORKSPACE/scripts"
           fetch_file scripts/reopen-existing-sync-pr.sh "$GITHUB_WORKSPACE/scripts/reopen-existing-sync-pr.sh"
+          RULES_COMMIT=$(gh api "repos/$GITHUB_REPOSITORY/commits?path=CORE_RULES.md&per_page=1&sha=$GITHUB_SHA" --jq '.[0].sha // empty')
+          test -n "$RULES_COMMIT" || { echo "::error::Could not resolve the latest commit that changed CORE_RULES.md"; exit 1; }
 
       - name: Create one target sync PR without rewriting history
         env:
