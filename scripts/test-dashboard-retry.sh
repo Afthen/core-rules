@@ -26,7 +26,10 @@ gh() {
   if [ "$attempts" -eq 3 ]; then printf 'recovered\n'; return 0; fi
   return 1
 }
-result=$(gh_retry issue list)
+result_file=$(mktemp)
+gh_retry issue list > "$result_file"
+result=$(cat "$result_file")
+rm -f "$result_file"
 [ "$attempts" -eq 3 ] && [ "$result" = "recovered" ] || {
   echo "Dashboard retry helper did not recover on the final allowed attempt." >&2
   exit 1
