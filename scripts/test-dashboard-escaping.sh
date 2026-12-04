@@ -29,4 +29,12 @@ if render_issue_line 42 "https://github.com/$GITHUB_REPOSITORY/issues/43" "misma
   exit 1
 fi
 
+pr_line=$(render_pr_line 43 "https://github.com/$GITHUB_REPOSITORY/pull/43" "$hostile" "feature/[admin]")
+[[ "$pr_line" == *'[#43](https://github.com/Afthen/core-rules/pull/43)'* ]] || { echo "PR number/link projection mismatch." >&2; exit 1; }
+[[ "$pr_line" == *'feature/\\[admin\\]'* ]] || { echo "PR branch name was not escaped." >&2; exit 1; }
+if render_pr_line 43 "https://github.com/$GITHUB_REPOSITORY/pull/44" "mismatch" "branch" >/dev/null 2>&1; then
+  echo "PR URL/number mismatch was accepted." >&2
+  exit 1
+fi
+
 echo "Dashboard Markdown escaping and identifier tests passed."
