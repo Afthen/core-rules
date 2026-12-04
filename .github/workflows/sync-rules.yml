@@ -106,5 +106,6 @@ jobs:
           git -C tmp_target push origin HEAD:"refs/heads/$sync_branch"
           change_summary=$(git -C tmp_target diff --shortstat "origin/$default_branch" HEAD -- CORE_RULES.md)
           pr_title="chore: sync CORE_RULES.md ($LAST_SHA)"
-          pr_body=$(printf '<!-- authored-by:assistant -->\nDerived snapshot from core-rules at commit %s.\n\nBehavior-governing file: review this diff before merging.\nChange summary: %s' "$LAST_SHA" "$change_summary")
+          source_subject=$(gh api "repos/$GITHUB_REPOSITORY/commits/$LAST_SHA" --jq '.commit.message | split("\\n")[0]')
+          pr_body=$(printf '<!-- authored-by:assistant -->\\nDerived snapshot from core-rules at commit %s.\\nSource commit subject: %s\\n\\nBehavior-governing file: review this diff before merging.\\nChange summary: %s' "$LAST_SHA" "$source_subject" "$change_summary")
           gh pr create --repo "$TARGET_REPO" --head "$sync_branch" --title "$pr_title" --body "$pr_body"
