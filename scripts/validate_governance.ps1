@@ -100,6 +100,13 @@ foreach ($phrase in @(
     Require-Condition ($core.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) "Core security/surfacing contract missing: $phrase"
 }
 Require-Contains $core '<!-- authored-by:assistant | canonical-reply -->' 'Core must define the canonical-reply marker.'
+Require-Condition ($core.Contains('routing annotation, not authentication or a signature')) 'I-09 must state that agent markers are not authentication.'
+Require-Condition ($core.Contains('marker absence and the shared GitHub actor do not independently verify human authorship')) 'I-09 must not treat unmarked shared-account comments as verified authorship.'
+Require-Condition ($core.Contains('whose human authorship and intent are independently clear under I-09')) 'Authority precedence must qualify unmarked shared-account instructions.'
+Require-Condition ($core.Contains('not verified agent-authored and never edit it')) 'M-07 must not misrepresent unmarked comments as authenticated human authorship.'
+Require-Condition ($core.Contains('owner must confirm it directly')) 'I-10 approval must require direct owner confirmation under the shared-account model.'
+Require-Condition ($readme.Contains('unmarked owner-account content is only a candidate instruction')) 'README must not treat an unmarked shared-account comment as authenticated human authorship.'
+Require-Condition (-not $readme.Contains('unmarked owner-account items are treated as human')) 'README must not claim marker absence proves human authorship.'
 $declaredIds = @()
 foreach ($match in [regex]::Matches($core, '(?m)^\s*(?:\d+\.\s+|[-*]\s+)\*\*((?:[A-Z]-\d{2})|I-\d{2})\s+')) {
     $declaredIds += $match.Groups[1].Value
