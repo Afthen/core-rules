@@ -105,11 +105,11 @@ The stable namespaces are I-xx (Level-1 invariants), A-xx (authority and precede
 
 Only the following stable operational rules may be specialized by a repository-local AGENTS.md. The permitted level is an upper bound on the specialization; it never authorizes weakening an invariant, approval gate, mandatory verification, or an explicit rule boundary.
 
-| Rule ID | Permitted levels | Boundary |
-| --- | --- | --- |
-| E-03 | L3/L4 | Scale planning depth and local planning artifacts; preserve the four-field node for multi-PR or multi-phase work and all parent/interface checks. |
-| E-06 | L3/L4 | Select local implementation methods and domain-specific abstractions; do not weaken semantic correctness or introduce speculative abstractions. |
-| E-08 | L3/L4 | Select targeted commands and domain-specific regression cases; preserve the full exact-commit final gate and all applicable adversarial/boundary coverage. |
+| Rule ID | Authority tier | Permitted levels | Boundary |
+| --- | --- | --- | --- |
+| E-03 | L3/L4 | L3/L4 | Scale planning depth and local planning artifacts; preserve the four-field node for multi-PR or multi-phase work and all parent/interface checks. |
+| E-06 | L3/L4 | L3/L4 | Select local implementation methods and domain-specific abstractions; do not weaken semantic correctness or introduce speculative abstractions. |
+| E-08 | L3/L4 | L3/L4 | Select targeted commands and domain-specific regression cases; preserve the full exact-commit final gate and all applicable adversarial/boundary coverage. |
 
 All other core rule IDs are non-overridable by local metadata unless this table is changed through a separately reviewed canonical-rules PR. I-01 through I-10 are never eligible.
 
