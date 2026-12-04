@@ -34,7 +34,7 @@ function Get-YamlBlock([string[]] $lines, [string] $key, [int] $indent) {
 
 function Get-YamlDirectPairs([string[]] $lines, [int] $indent) {
     $pairs = @()
-    $pattern = '^ {' + $indent + '}([A-Za-z0-9_-]+): *(read|write|none)( *#.*)?
+$pattern = '^ {' + $indent + '}([A-Za-z0-9_-]+): *(read|write|none)( *#.*)?$'
     foreach ($line in $lines) {
         if ([string]::IsNullOrWhiteSpace($line) -or $line.TrimStart().StartsWith('#')) { continue }
         if ($line -match $pattern) {
