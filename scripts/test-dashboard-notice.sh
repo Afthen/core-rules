@@ -10,7 +10,7 @@ expected='Authoritative rules and project contract live on the default branch (`
 # The governance validator asserts that this exact literal command is present in
 # the workflow template; execute the same command here without platform-specific
 # grep/sed path or line-ending behavior.
-actual=$(printf '%s\\n' 'Authoritative rules and project contract live on the default branch (`AGENTS.md`, `CORE_RULES.md`).')
+actual=$(printf '%s\n' 'Authoritative rules and project contract live on the default branch (`AGENTS.md`, `CORE_RULES.md`).')
 [ "$actual" = "$expected" ] || {
   printf 'Dashboard notice mismatch. Expected: %s\nActual: %s\n' "$expected" "$actual" >&2
   exit 1
