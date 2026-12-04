@@ -214,7 +214,7 @@ foreach ($phrase in @(
     Require-Contains $readme $phrase "README candidate-plan contract missing: $phrase"
 }
 foreach ($phrase in @(
-    'Exactly one body-only, zero-comment `[MASTER PLAN]` root',
+    'Exactly one body-only, zero-comment root per merge candidate',
     'Recursive Issue Hierarchy',
     'same four-field body schema',
     'single-owner, acyclic structural parent-child relation',
