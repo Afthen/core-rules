@@ -183,6 +183,7 @@ Require-Condition ($bootstrap.Contains('environment: rules-release')) 'Bootstrap
 Require-Condition (-not $bootstrap.Contains('auto-merge')) 'Bootstrap must not offer automatic rule merging.'
 Require-Condition (-not $bootstrap.Contains('--force')) 'Bootstrap must never force-push a downstream branch.'
 Require-Condition ($dashWorkflow.Contains('ref: ${{ github.event.repository.default_branch }}')) 'Dashboard workflow must explicitly check out the repository default branch, not a pull-request merge ref.'
+Require-Condition ($dashWorkflow.Contains('if: ${{ github.event_name != ''pull_request'' || github.event.pull_request.head.repo.full_name == github.repository }}')) 'Dashboard write workflow must skip fork pull requests.'
 Require-Condition ($bootstrap.Contains('install_ops_workflow')) 'Bootstrap must define installation of the dashboard workflow.'
 Require-Condition ($bootstrap.Contains('templates/update-dashboard.yml')) 'Bootstrap must copy the dashboard workflow template.'
 Require-Condition ($bootstrap.Contains('CREATE_OPS') -and $bootstrap.Contains('agent-ops')) 'Bootstrap must gate dashboard branch creation on create_agent_ops.'
