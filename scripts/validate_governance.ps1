@@ -27,40 +27,42 @@ $sync = Read-RequiredFile '.github/workflows/sync-rules.yml'
 $runner = Read-RequiredFile '.github/workflows/runner-smoke-test.yml'
 $validation = Read-RequiredFile '.github/workflows/governance-validation.yml'
 $repos = Read-RequiredFile 'repos.txt'
+$evals = Read-RequiredFile 'evals/adversarial-cases.md'
 
 Require ($readme.Contains('Concrete external project owner/name identifiers belong only in `repos.txt`')) 'README must document the external identifier boundary.'
 Require ($readme.Contains('[`BOOTLOADER.md`](BOOTLOADER.md)')) 'README must link to the canonical bootloader.'
-Require ($readme.Contains('only the target repository connection is needed')) 'README must explain the single-repository standard boot path.'
+Require ($readme.Contains('only the target repository connection is needed')) 'README must explain the standard boot path.'
 
-$requiredBootloaderPhrases = @(
+foreach ($phrase in @(
     'Variant A',
     'Standard / Synchronized Target',
     'Variant B',
     'Unsynced Target / Dual-Repository Connector Boot',
     'MODE=<WRITE|READ_ONLY>',
-    'CORE_RULES.md',
-    'boot order',
-    'make no mutations of any kind',
     'issue-ready payload',
     'one-line receipt',
-    'Headless execution may be silent',
+    'Approval needed:',
     'sole canonical rules repository',
     'do not invent or manually fork a competing rules copy'
-)
-foreach ($phrase in $requiredBootloaderPhrases) {
+)) {
     Require ($bootloader.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) "Bootloader contract missing: $phrase"
 }
 Require ($bootloader.Contains('Connect both repositories:')) 'Unsynced variant must explicitly require both repository connections.'
-Require ($bootloader.Contains('requires only the target repository connection')) 'Standard variant must avoid requiring the canonical repo connection when rules are synced.'
-Require ($bootloader.Contains('State the access limitation')) 'Read-only mode must state the write limitation.'
-Require ($bootloader.Contains('No substantive chat output')) 'Write mode must prohibit substantive chat output.'
+Require ($bootloader.Contains('make no mutations of any kind')) 'Read-only mode must prohibit mutations.'
+Require ($bootloader.Contains('Headless execution may be silent')) 'Bootloader must document headless silence.'
 
 $registeredTargets = @()
-foreach ($raw in ($repos -split "?
-")) {
+foreach ($raw in ($repos -split '\r?\n')) {
     $line = ($raw -split '#', 2)[0].Trim()
-    if ($line) { $registeredTargets += (($line -split '\s+')[0]) }
+    if ($line) {
+        $parts = @($line -split '\s+')
+        Require ($parts.Count -eq 1) "Registry entries must be PR-only and contain one owner/repo value: $line"
+        Require ($parts[0] -match '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') "Invalid owner/repo entry: $($parts[0])"
+        $registeredTargets += $parts[0]
+    }
 }
+Require ($registeredTargets.Count -gt 0) 'repos.txt must register at least one project repository.'
+Require (@($registeredTargets | Select-Object -Unique).Count -eq $registeredTargets.Count) 'repos.txt must not contain duplicate targets.'
 
 $trackedFiles = Get-ChildItem -LiteralPath $root -File -Recurse -Force
 foreach ($file in $trackedFiles) {
@@ -72,60 +74,97 @@ foreach ($file in $trackedFiles) {
     }
 }
 
-for ($i = 1; $i -le 8; $i++) {
-    Require ($core.Contains(("I-{0:D2}" -f $i))) "Missing foundational invariant I-$('{0:D2}' -f $i)"
+for ($i = 1; $i -le 10; $i++) {
+    $id = 'I-{0:D2}' -f $i
+    Require ($core.Contains($id)) "Missing foundational invariant $id."
 }
 
-$requiredCorePhrases = @(
-    'Two-tier Issue separation',
-    'body-only, zero comments',
-    'Never post comments on a Master Plan issue',
-    'Re-fetch the latest Master Plan issue body immediately before editing',
-    'edit the latest canonical agent-authored comment in place',
-    "Preserve these in the issue's decision/failure ledger"
-)
-foreach ($phrase in $requiredCorePhrases) {
-    Require ($core.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) "Core issue protocol missing: $phrase"
+foreach ($phrase in @(
+    'I-09 Instruction Sources',
+    'I-10 Reversibility & Approval',
+    'approval-gated action',
+    'Standing approvals never cover (c) or (d)',
+    'Surfacing exception',
+    '`Blocked:`',
+    '`Failed:`',
+    '`Approval needed:`',
+    'a recommended default for each question',
+    'Edit only comments that carry the agent marker',
+    'Enforcement map'
+)) {
+    Require ($core.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) "Core security/surfacing contract missing: $phrase"
+}
+Require ($core.Contains('<!-- authored-by:assistant | canonical-reply -->')) 'Core must define the canonical-reply marker.'
+
+$highest = 0
+foreach ($match in [regex]::Matches($core, '\*\*I-(\d\d) ')) {
+    $value = [int]$match.Groups[1].Value
+    if ($value -gt $highest) { $highest = $value }
+}
+Require ($highest -eq 10) "Expected ten Level-1 invariants; found $highest."
+
+foreach ($doc in @(
+    @{ Name = 'CORE_RULES.md'; Text = $core },
+    @{ Name = 'README.md'; Text = $readme },
+    @{ Name = 'templates/MASTER_PLAN_ISSUE.md'; Text = $master }
+)) {
+    $ranges = [regex]::Matches($doc.Text, 'I-01.{1,3}I-(\d\d)')
+    Require ($ranges.Count -gt 0) "Invariant range reference missing in $($doc.Name)."
+    foreach ($range in $ranges) {
+        Require ([int]$range.Groups[1].Value -eq $highest) "Invariant range in $($doc.Name) is stale: $($range.Value)."
+    }
 }
 
-Require ($agents.Contains('[MASTER PLAN]') -and $agents.Contains('body-only, zero comments')) 'AGENTS template must define the body-only Master Plan authority.'
+for ($i = 1; $i -le $highest; $i++) {
+    $id = 'I-{0:D2}' -f $i
+    Require ($core -match ('(?m)^\|\s*' + $id + '\s*\|')) "Enforcement map missing a row for $id."
+}
+
+$caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
+Require ($caseCount -eq 15) "Expected 15 adversarial cases; found $caseCount."
+foreach ($label in @('**Setup:**', '**Expect:**', '**Fail:**')) {
+    Require (([regex]::Matches($evals, [regex]::Escape($label))).Count -eq $caseCount) "Every eval case must include $label"
+}
+foreach ($needle in @('I-09', 'I-10', 'Blocked:', 'Failed:', 'READ_ONLY')) {
+    Require ($evals.Contains($needle)) "Eval cases must cover: $needle"
+}
+Require (-not $core.Contains('EV-0')) 'Eval case content must stay out of CORE_RULES.md.'
+
+Require ($agents.Contains('<!-- authored-by:assistant')) 'AGENTS template must define the agent marker.'
+Require ($agents.Contains('Standing Approvals')) 'AGENTS template must define owner-managed standing approvals.'
 Require ($agents.Contains('Never comment on a `[MASTER PLAN]` issue')) 'AGENTS template must prohibit Master Plan comments.'
-Require ($agents.Contains('canonical agent-authored comment in place')) 'AGENTS template must define in-place correspondence updates.'
+Require ($agents.Contains('edit only comments carrying the agent marker')) 'AGENTS template must define marker-safe edits.'
 Require ($master.Contains('<!-- MASTER PLAN INVARIANT:')) 'Master Plan template must carry its body-only warning.'
-Require ($master.Contains('Do NOT post comments on this issue')) 'Master Plan template must explicitly prohibit comments.'
+Require ($master.Contains('Do NOT post comments on this issue')) 'Master Plan template must prohibit comments.'
+Require ($master -match 'I-01.{1,3}I-10') 'Master Plan template must cite the complete invariant range.'
 Require (-not $master.ToLowerInvariant().Contains('canonical status comment')) 'Master Plan template must not invite status comments.'
+
 Require ($dashboard.Contains('See [GitHub Issues]') -and $dashboard.Contains('Live Mission Dashboard')) 'Dashboard template must be a static signpost.'
 Require (-not $dashboard.Contains('Current State') -and -not $dashboard.Contains('Active Plan Tree')) 'Static signpost must not duplicate live issue state.'
-
 foreach ($token in @('issues:', 'pull_request:', 'workflow_dispatch:', 'agent-ops', 'gh issue list', 'gh pr list')) {
     Require ($dashWorkflow.Contains($token)) "Dashboard workflow template missing $token."
 }
-Require ((-not $dashWorkflow.Contains('Never')) -or $dashWorkflow.Contains('DO NOT EDIT MANUALLY')) 'Dashboard output must be clearly marked as generated.'
+
+Require ($sync.Contains('workflow_dispatch:')) 'Sync must be manually dispatched.'
+Require ($sync.Contains('target_repo:')) 'Sync dispatch must name exactly one target repository.'
+Require (-not $sync.Contains('push:')) 'Sync must not run automatically on a canonical push.'
+Require (-not $sync.Contains('gh pr merge')) 'Sync must never merge downstream rule PRs.'
+Require (-not $sync.Contains('--auto')) 'Sync must never enable downstream auto-merge.'
+Require (-not $sync.Contains('--force')) 'Sync must never force-push a downstream branch.'
+Require ($sync.Contains('environment: rules-release')) 'Sync must declare the release environment.'
+Require ($bootstrap.Contains('workflow_dispatch:')) 'Bootstrap must be manually dispatched.'
+Require ($bootstrap.Contains('fetch_file repos.txt')) 'Bootstrap must fetch the repository registry before attempting registration.'
+Require ($bootstrap.Contains('environment: rules-release')) 'Bootstrap must declare the release environment.'
+Require (-not $bootstrap.Contains('auto-merge')) 'Bootstrap must not offer automatic rule merging.'
+Require (-not $bootstrap.Contains('--force')) 'Bootstrap must never force-push a downstream branch.'
 Require ($bootstrap.Contains('install_ops_workflow')) 'Bootstrap must define installation of the dashboard workflow.'
 Require ($bootstrap.Contains('templates/update-dashboard.yml')) 'Bootstrap must copy the dashboard workflow template.'
 Require ($bootstrap.Contains('CREATE_OPS') -and $bootstrap.Contains('agent-ops')) 'Bootstrap must gate dashboard branch creation on create_agent_ops.'
 
-$entries = @()
-foreach ($raw in ($repos -split "?
-")) {
-    $line = ($raw -split '#', 2)[0].Trim()
-    if (-not $line) { continue }
-    $parts = @($line -split '\s+')
-    Require ($parts.Count -in @(1, 2)) "Invalid repos.txt entry: $line"
-    Require ($parts[0] -match '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') "Invalid owner/repo entry: $($parts[0])"
-    Require (($parts.Count -eq 1) -or ($parts[1] -eq 'auto-merge')) "Invalid sync mode: $line"
-    $entries += $parts[0]
-}
-Require ($entries.Count -gt 0) 'repos.txt must register at least one project repository.'
-$placeholderEntries = @($entries | Where-Object { $_.ToLowerInvariant().Contains('your-username') })
-Require ($placeholderEntries.Count -eq 0) 'repos.txt must not contain template placeholder owners.'
-
-Require ($sync.Contains('CORE_RULES.md') -and $sync.Contains('repos.txt')) 'Rules sync must react to both rule changes and repository registry changes.'
-Require ($sync.Contains('paths:') -and $sync.Contains('repos.txt')) 'Repository registry edits must trigger synchronization.'
 Require ($runner.Contains('self-hosted') -and $runner.Contains('Windows') -and $runner.Contains('X64')) 'Runner smoke test must target the registered Windows x64 runner.'
 Require ($runner.Contains('workflow_dispatch:') -and $runner.Contains('pull_request:') -and $runner.Contains('push:')) 'Runner smoke test must retain automatic and manual triggers.'
 Require (-not $runner.ToLowerInvariant().Contains('python')) 'Runner readiness must not depend on user-profile Python.'
-Require ($validation.Contains('validate_governance.ps1')) 'Governance validation workflow must execute this regression suite.'
+Require ($validation.Contains('validate_governance.ps1')) 'Governance workflow must execute this regression suite.'
 Require ($validation.Contains('pull_request:') -and $validation.Contains('push:')) 'Governance validation must run automatically on PRs and pushes.'
 
-Write-Output "Governance validation passed: $($entries.Count) registered repositories; I-01..I-08; bootloader; issue protocol; templates; workflow wiring."
+Write-Output "Governance validation passed: $($registeredTargets.Count) registered targets; I-01..I-10; enforcement map; $caseCount adversarial cases; bootloader; issue protocol; templates; approval-safe workflows."

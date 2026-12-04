@@ -15,12 +15,17 @@ This repository inherits `CORE_RULES.md` (a derived snapshot synchronized from `
 
 ## 3. Correspondence & Execution Protocol (Specializes Core §2–3)
 - **Master Plan:** Never comment on a `[MASTER PLAN]` issue. Re-fetch its latest body immediately before a minimal structural edit.
-- **Task / inbox threads:** Put all correspondence in the active task or `[INBOX]` issue. Update the latest canonical agent-authored comment in place; never edit user-authored comments.
+- **Task / inbox threads:** Put all correspondence in the active task or `[INBOX]` issue. Update the latest canonical agent-authored comment in place; edit only comments carrying the agent marker and never edit unmarked (human-authored) comments.
 - **Issue polling cadence:** Default is at boot, between increments, and before finalizing (`CORE_RULES.md` §3.1/3.5). *(Override here—e.g., "after every micro-step" for high-touch research repos.)*
 - **Cross-cutting plan changes:** Discuss in a separate `[INBOX]` or `[PLAN]` issue, then patch the Master Plan body and close the correspondence issue when resolved.
-- **Canonical agent comment marker:** `<!-- authored-by:assistant | canonical-reply -->`
+- **Agent marker (I-09):** every agent-authored issue body, comment, and PR description starts with `<!-- authored-by:assistant`; the canonical reply uses the full marker `<!-- authored-by:assistant | canonical-reply -->`.
+- **Approval gates (I-10):** inherited from `CORE_RULES.md`. Project-specific additions: `<None | additional gated actions>`.
 - **Branching & isolation:** Keep `CORE_RULES.md` and `AGENTS.md` on `main`. The optional `agent-ops` branch contains generated dashboard/audit projections only.
 - **Procedural overrides (Level 3/4 only, if any):** `<None | Explicit override + rationale>`
+
+## 3a. Standing Approvals (I-10)
+*Owner-edited only; the agent never adds or changes entries here. Never covers settings, secrets, workflows, or rule files.*
+- `<None | action class — scope — date granted>` (e.g., "merge own PRs after exact-head checks pass — this repository — 2026-01-01")
 
 ## 4. Domain Invariants (Level 2 — Strengthens Core §1)
 - **D-01:** `<Domain invariant: physical/mathematical/pedagogical/experimental/safety>`
