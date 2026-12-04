@@ -36,7 +36,7 @@ actual=$(escape_markdown "$hostile")
 
 issue_line=$(render_issue_line 42 "https://github.com/$GITHUB_REPOSITORY/issues/42" "$hostile" "bug, [admin]")
 [[ "$issue_line" == *'[#42](https://github.com/Afthen/core-rules/issues/42)'* ]] || { echo "Issue number/link projection mismatch." >&2; exit 1; }
-[[ "$issue_line" == *'Labels: bug, \\[admin\\]'* ]] || { echo "Issue labels were not escaped." >&2; exit 1; }
+[[ "$issue_line" == *'Labels: bug, \[admin\]'* ]] || { echo "Issue labels were not escaped." >&2; exit 1; }
 
 if render_issue_line 42 "https://github.com/$GITHUB_REPOSITORY/issues/43" "mismatch" >/dev/null 2>&1; then
   echo "Issue URL/number mismatch was accepted." >&2
