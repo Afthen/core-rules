@@ -53,13 +53,15 @@ function Test-WorkflowDocument([string[]] $lines, [string] $name) {
     }
 
     $triggers = Get-YamlBlock $lines 'on' 0
-    if ($null -eq $triggers -or (Get-YamlDirectKeys $triggers 2).Count -eq 0) {
-        throw "Workflow $name has no structurally declared event triggers."
-    }
+    if ($null -eq $triggers) { throw "Workflow $name has no structurally declared event triggers." }
+    $triggerKeys = Get-YamlDirectKeys $triggers 2
+    if ($triggerKeys.Count -eq 0) { throw "Workflow $name has no structurally declared event triggers." }
+    Assert-UniqueKeys $triggerKeys "$name event triggers"
     $permissions = Get-YamlBlock $lines 'permissions' 0
-    if ($null -eq $permissions -or (Get-YamlDirectKeys $permissions 2).Count -eq 0) {
-        throw "Workflow $name has no explicit permission mapping."
-    }
+    if ($null -eq $permissions) { throw "Workflow $name has no explicit permission mapping." }
+    $permissionKeys = Get-YamlDirectKeys $permissions 2
+    if ($permissionKeys.Count -eq 0) { throw "Workflow $name has no explicit permission mapping." }
+    Assert-UniqueKeys $permissionKeys "$name permissions"
 
     $jobs = Get-YamlBlock $lines 'jobs' 0
     $jobNames = Get-YamlDirectKeys $jobs 2
@@ -68,6 +70,8 @@ function Test-WorkflowDocument([string[]] $lines, [string] $name) {
 
     foreach ($jobName in $jobNames) {
         $job = Get-YamlBlock $jobs $jobName 2
+        $jobKeys = Get-YamlDirectKeys $job 4
+        Assert-UniqueKeys $jobKeys "$name job $jobName"
         $runner = Get-YamlScalar $job 'runs-on' 4
         if ([string]::IsNullOrWhiteSpace($runner)) { throw "Workflow $name job $jobName has no direct runs-on mapping." }
         $steps = Get-YamlBlock $job 'steps' 4
@@ -87,6 +91,7 @@ function Test-WorkflowDocument([string[]] $lines, [string] $name) {
             $end = if ($i + 1 -lt $stepIndexes.Count) { $stepIndexes[$i + 1].Index } else { $steps.Count }
             $stepLines = @($steps[$start..($end - 1)])
             $stepKeys = Get-YamlDirectKeys $stepLines 8
+            Assert-UniqueKeys $stepKeys "$name job $jobName step $($stepIndexes[$i].Name)"
             if (($stepKeys -notcontains 'run') -and ($stepKeys -notcontains 'uses')) {
                 throw "Workflow $name job $jobName step '$($stepIndexes[$i].Name)' has neither a direct run nor uses key."
             }
