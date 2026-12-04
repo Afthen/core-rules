@@ -201,7 +201,7 @@ foreach ($phrase in @(
     Require-Contains $core $phrase "Core candidate-plan contract missing: $phrase"
 }
 foreach ($phrase in @(
-    'Exactly one body-only `[MASTER PLAN]` GitHub Issue',
+    'Each independently managed merge candidate has exactly one body-only `[MASTER PLAN]` GitHub Issue',
     'flat, read-only index',
     'No permanent repository-wide parent plan is required'
 )) {
