@@ -1,5 +1,5 @@
 # Format: owner/repo
-# Each entry is one private project repository eligible for one manual sync dispatch.
+# Each entry is one explicitly registered project repository eligible for one manual sync dispatch; visibility is governed separately.
 # Every sync opens or preserves a reviewable PR; downstream merging remains owner-approved.
 Afthen/bsme-reviewer
 Afthen/PS1-Research
