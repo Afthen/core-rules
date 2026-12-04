@@ -39,7 +39,7 @@ jobs:
           & (Join-Path $source 'scripts/validate_governance.ps1')
 
       - name: Test explicit rule override metadata
-        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
+        shell: pwsh -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
         working-directory: ${{ runner.temp }}/core-rules-source
         run: ./scripts/test-rule-overrides.ps1
 
@@ -49,7 +49,7 @@ jobs:
         run: bash scripts/test-sync-pr-recovery.sh
 
       - name: Test governance assertion helpers
-        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
+        shell: pwsh -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
         working-directory: ${{ runner.temp }}/core-rules-source
         run: ./scripts/test-governance-assertions.ps1
 
@@ -69,12 +69,12 @@ jobs:
         run: bash scripts/test-dashboard-retry.sh
 
       - name: Validate workflow and Markdown structure
-        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
+        shell: pwsh -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
         working-directory: ${{ runner.temp }}/core-rules-source
         run: ./scripts/validate-structure.ps1
 
       - name: Test structural validation fixtures
-        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
+        shell: pwsh -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
         working-directory: ${{ runner.temp }}/core-rules-source
         run: ./scripts/test-structure-validation.ps1
 
