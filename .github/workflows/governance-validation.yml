@@ -44,7 +44,17 @@ jobs:
         working-directory: ${{ runner.temp }}/core-rules-source
         run: bash scripts/test-sync-pr-recovery.sh
 
-      - name: Test dashboard shell quoting
+      - name: Test dashboard notice shell quoting
         shell: bash
         working-directory: ${{ runner.temp }}/core-rules-source
-        run: bash scripts/test-dashboard-render.sh
+        run: bash scripts/test-dashboard-notice.sh
+
+      - name: Test dashboard Markdown escaping and identifiers
+        shell: bash
+        working-directory: ${{ runner.temp }}/core-rules-source
+        run: bash scripts/test-dashboard-escaping.sh
+
+      - name: Test dashboard bounded retries
+        shell: bash
+        working-directory: ${{ runner.temp }}/core-rules-source
+        run: bash scripts/test-dashboard-retry.sh
