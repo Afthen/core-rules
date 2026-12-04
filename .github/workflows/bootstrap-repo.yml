@@ -47,6 +47,7 @@ jobs:
           fetch_file repos.txt "$GITHUB_WORKSPACE/repos.txt"
           mkdir -p "$GITHUB_WORKSPACE/templates"
           fetch_file templates/AGENTS.md "$GITHUB_WORKSPACE/templates/AGENTS.md"
+          fetch_file templates/AGENTS.index.json "$GITHUB_WORKSPACE/templates/AGENTS.index.json"
           fetch_file templates/DASHBOARD_README.md "$GITHUB_WORKSPACE/templates/DASHBOARD_README.md"
           fetch_file templates/update-dashboard.yml "$GITHUB_WORKSPACE/templates/update-dashboard.yml"
           RULES_COMMIT=$(gh api "repos/$GITHUB_REPOSITORY/commits?path=CORE_RULES.md&per_page=1&sha=$GITHUB_SHA" --jq '.[0].sha // empty')
@@ -97,6 +98,7 @@ jobs:
             git -C tmp_target remote add origin "https://github.com/$TARGET_REPO.git"
             write_core_rules tmp_target/CORE_RULES.md
             render_template "$GITHUB_WORKSPACE/templates/AGENTS.md" tmp_target/AGENTS.md
+            cp "$GITHUB_WORKSPACE/templates/AGENTS.index.json" tmp_target/AGENTS.index.json
             render_template "$GITHUB_WORKSPACE/templates/DASHBOARD_README.md" tmp_target/README.md
             if [ "$CREATE_OPS" = "true" ]; then install_ops_workflow tmp_target; fi
             git -C tmp_target config user.name "core-rules-sync[bot]"
@@ -112,6 +114,7 @@ jobs:
             git -C tmp_target checkout -B "bootstrap-work" "origin/$default_branch"
             write_core_rules tmp_target/CORE_RULES.md
             [ -f tmp_target/AGENTS.md ] || render_template "$GITHUB_WORKSPACE/templates/AGENTS.md" tmp_target/AGENTS.md
+            [ -f tmp_target/AGENTS.index.json ] || cp "$GITHUB_WORKSPACE/templates/AGENTS.index.json" tmp_target/AGENTS.index.json
             [ -f tmp_target/README.md ] || render_template "$GITHUB_WORKSPACE/templates/DASHBOARD_README.md" tmp_target/README.md
             if [ "$CREATE_OPS" = "true" ] && [ ! -f tmp_target/.github/workflows/update-dashboard.yml ]; then
               install_ops_workflow tmp_target

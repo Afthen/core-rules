@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "contracts": [
+    {
+      "path": "scripts/AGENTS.md",
+      "scope": "scripts/**",
+      "inherits": "AGENTS.md"
+    },
+    {
+      "path": "docs/AGENTS.md",
+      "scope": "docs/**",
+      "inherits": "AGENTS.md"
+    },
+    {
+      "path": "evals/AGENTS.md",
+      "scope": "evals/**",
+      "inherits": "AGENTS.md"
+    }
+  ]
+}
