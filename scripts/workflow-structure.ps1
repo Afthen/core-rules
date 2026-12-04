@@ -57,6 +57,11 @@ function Assert-UniqueKeys([string[]] $keys, [string] $context) {
 }
 
 function Test-WorkflowDocument([string[]] $lines, [string] $name) {
+    for ($lineNumber = 0; $lineNumber -lt $lines.Count; $lineNumber++) {
+        if ($lines[$lineNumber] -match '^ *\t') {
+            throw "Workflow $name contains a tab in YAML indentation at line $($lineNumber + 1)."
+        }
+    }
     $topKeys = Get-YamlDirectKeys $lines 0
     Assert-UniqueKeys $topKeys "$name top level"
     foreach ($required in @('name', 'on', 'permissions', 'jobs')) {
@@ -96,8 +101,64 @@ function Test-WorkflowDocument([string[]] $lines, [string] $name) {
         if ($null -eq $steps) { throw "Workflow $name job $jobName has no steps mapping." }
 
         $stepIndexes = @()
+        $stepItemCount = 0
         for ($i = 0; $i -lt $steps.Count; $i++) {
-            if ($steps[$i] -match '^ {6}-\s+name:\s*(.+?)\s*$') {
+            if ($steps[$i] -match '^ {6}-\s+') { $stepItemCount++ }
+            if ($steps[$i] -match '^ {6}-\s+name:\s*(.+?)\s*
+                $stepIndexes += [pscustomobject]@{ Index = $i; Name = $Matches[1] }
+            }
+        }
+        if ($stepIndexes.Count -eq 0) { throw "Workflow $name job $jobName has no named steps." }
+        if ($stepItemCount -ne $stepIndexes.Count) { throw "Workflow $name job $jobName contains an unnamed or malformed step item." }
+        Assert-UniqueKeys @($stepIndexes | ForEach-Object { $_.Name }) "$name job $jobName steps"
+
+        for ($i = 0; $i -lt $stepIndexes.Count; $i++) {
+            $start = $stepIndexes[$i].Index
+            $end = if ($i + 1 -lt $stepIndexes.Count) { $stepIndexes[$i + 1].Index } else { $steps.Count }
+            $stepLines = @($steps[$start..($end - 1)])
+            $stepKeys = Get-YamlDirectKeys $stepLines 8
+            Assert-UniqueKeys $stepKeys "$name job $jobName step $($stepIndexes[$i].Name)"
+            $hasRun = $stepKeys -contains 'run'
+            $hasUses = $stepKeys -contains 'uses'
+            if ($hasRun -eq $hasUses) {
+                throw "Workflow $name job $jobName step '$($stepIndexes[$i].Name)' must contain exactly one direct run or uses key."
+            }
+        }
+    }
+}
+
+function Get-MarkdownHeadings([string] $content) {
+    $headings = @()
+    $fenceChar = $null
+    $fenceLength = 0
+    foreach ($line in ($content -split '\r?\n')) {
+        if ($null -eq $fenceChar) {
+            if ($line -match '^ {0,3}(`{3,}|~{3,})(.*)$') {
+                $marker = $Matches[1]
+                $info = $Matches[2]
+                if ($marker[0] -eq '`' -and $info.Contains('`')) { continue }
+                $fenceChar = $marker[0]
+                $fenceLength = $marker.Length
+                continue
+            }
+        } else {
+            if ($line -match '^ {0,3}(`+|~+)([ \t]*)$') {
+                $closing = $Matches[1]
+                if ($closing[0] -eq $fenceChar -and $closing.Length -ge $fenceLength) {
+                    $fenceChar = $null
+                    $fenceLength = 0
+                    continue
+                }
+            }
+            continue
+        }
+        if ($line -match '^ {0,3}(#{1,6})\s+(.+?)\s*#*\s*$') {
+            $headings += $Matches[2].Trim()
+        }
+    }
+    return ,$headings
+}
+) {
                 $stepIndexes += [pscustomobject]@{ Index = $i; Name = $Matches[1] }
             }
         }
