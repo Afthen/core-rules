@@ -135,6 +135,8 @@ foreach ($needle in @('I-09', 'I-10', 'Blocked:', 'Failed:', 'READ_ONLY')) {
     Require ($evals.Contains($needle)) "Eval cases must cover: $needle"
 }
 Require (-not $core.Contains('EV-0')) 'Eval case content must stay out of CORE_RULES.md.'
+Require ($core.Contains('latest commit on canonical `main` that changed `CORE_RULES.md`')) 'Core must define the stable rules-specific source SHA semantics.'
+Require ($readme.Contains('latest commit that changed `CORE_RULES.md`')) 'README must explain stable rules-specific source identity.'
 
 Require ($agents.Contains('<!-- authored-by:assistant')) 'AGENTS template must define the agent marker.'
 Require ($agents.Contains('Standing Approvals')) 'AGENTS template must define owner-managed standing approvals.'
