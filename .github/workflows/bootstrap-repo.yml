@@ -45,6 +45,8 @@ jobs:
           fetch_file templates/AGENTS.md "$GITHUB_WORKSPACE/templates/AGENTS.md"
           fetch_file templates/DASHBOARD_README.md "$GITHUB_WORKSPACE/templates/DASHBOARD_README.md"
           fetch_file templates/update-dashboard.yml "$GITHUB_WORKSPACE/templates/update-dashboard.yml"
+          RULES_COMMIT=$(gh api "repos/$GITHUB_REPOSITORY/commits?path=CORE_RULES.md&per_page=1&sha=$GITHUB_SHA" --jq '.[0].sha // empty')
+          test -n "$RULES_COMMIT" || { echo "::error::Could not resolve the latest commit that changed CORE_RULES.md"; exit 1; }
 
       - name: Scaffold the explicitly selected target repository
         env:
