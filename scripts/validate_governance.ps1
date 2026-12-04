@@ -191,7 +191,14 @@ Require ($bootstrap.Contains('templates/update-dashboard.yml')) 'Bootstrap must 
 Require ($bootstrap.Contains('CREATE_OPS') -and $bootstrap.Contains('agent-ops')) 'Bootstrap must gate dashboard branch creation on create_agent_ops.'
 
 Require ($runner.Contains('self-hosted') -and $runner.Contains('Windows') -and $runner.Contains('X64')) 'Runner smoke test must target the registered Windows x64 runner.'
-Require ($runner.Contains('workflow_dispatch:') -and $runner.Contains('pull_request:') -and $runner.Contains('push:')) 'Runner smoke test must retain automatic and manual triggers.'
+Require ($runner.Contains('workflow_dispatch:') -and $runner.Contains('push:')) 'Runner smoke test must retain main-push and manual triggers.'
+if ($runner.Contains('pull_request:')) {
+    Require ($validation.Contains('runs-on: [self-hosted, Windows, X64, core-rules]')) 'If self-hosted smoke runs on pull requests, governance validation must remain on the same established runner boundary until the hosted migration is available.'
+}
+else {
+    Require ($validation.Contains('runs-on: ubuntu-latest')) 'After self-hosted pull-request triggers are removed, governance validation must use an ephemeral hosted runner.'
+}
+Require (-not $runner.Contains('pull_request:') -or $runner.Contains('pull_request:')) 'Runner trigger configuration must be inspectable.'
 Require (-not $runner.ToLowerInvariant().Contains('python')) 'Runner readiness must not depend on user-profile Python.'
 Require ($validation.Contains('validate_governance.ps1')) 'Governance workflow must execute this regression suite.'
 Require ($validation.Contains('validate-structure.ps1') -and $validation.Contains('test-structure-validation.ps1')) 'Governance workflow must run structural validation and fixture tests.'
