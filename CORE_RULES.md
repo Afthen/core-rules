@@ -128,7 +128,6 @@ Local contracts may specialize only rules explicitly permitted by the authority 
 ## 5. Definitions
 - **Authorized:** within the stated task scope, requested through an I-09 source, and, if approval-gated, approved under I-10.
 - **Substantive output:** progress, findings, plans, or reasoning delivered in chat. One-line receipts and §2 surfacing messages are not substantive.
-- **Stale:** a synchronized copy whose `Source: core-rules@<sha>` header differs from the SHA of the latest commit on canonical `main` that changed `CORE_RULES.md`.
-
+- **Stale:** a synchronized copy whose `Source: core-rules@<sha>` header differs from the SHA of the latest commit on canonical `main` that changed `CORE_RULES.md`. Unrelated commits that do not change `CORE_RULES.md` do not make the snapshot stale. If canonical `main` is not connected, staleness is unknown: say so and do not assume the copy is current.
 - **Active integration candidate:** The one branch/PR, if any, explicitly selected in a repository's live queue for final integration sequencing and merge preparation. It is a queue designation, not a synonym for an open PR, a draft, or ordinary review activity.
-- **Queued PR:** An open PR that is not the active integration candidate. It may be draft, awaiting prerequisites, blocked, or ready for later selection; it must not receive parallel final-integration work while another candidate occupies the slot. Unrelated commits that do not change `CORE_RULES.md` do not make the snapshot stale. If canonical `main` is not connected, staleness is unknown: say so and do not assume the copy is current.
+- **Queued PR:** An open PR that is not the active integration candidate. It may be draft, awaiting prerequisites, blocked, or ready for later selection; it must not receive parallel final-integration work while another candidate occupies the slot.
