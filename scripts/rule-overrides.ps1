@@ -2,7 +2,7 @@ function Get-OverrideTableRows([string] $agentsContent) {
     $lines = $agentsContent -split '\r?\n'
     $header = -1
     for ($i = 0; $i -lt $lines.Count; $i++) {
-        if ($lines[$i] -match '^\|\s*Rule ID\s*\|\s*Scope') { $header = $i; break }
+        if ($lines[$i] -match '^\|\s*Rule ID\s*\|\s*Authority tier\s*\|\s*Scope') { $header = $i; break }
     }
     if ($header -lt 0) { throw 'AGENTS override metadata table is missing its header.' }
     $rows = @()
