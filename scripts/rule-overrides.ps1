@@ -13,7 +13,7 @@ function Get-OverrideTableRows([string] $agentsContent) {
         if ($cells.Count -ne 6) { throw "Override metadata row must contain six columns: $line" }
         $rows += [pscustomobject]@{ RuleId=$cells[0]; AuthorityTier=$cells[1]; Scope=$cells[2]; Level=$cells[3]; Rationale=$cells[4]; Review=$cells[5] }
     }
-    return ,$rows
+    return $rows
 }
 
 function Test-RuleOverrideTable([string] $coreContent, [string] $agentsContent) {
