@@ -23,6 +23,20 @@ The hierarchy is a graph of issue references with a single-owner, acyclic struct
 
 For a bounded single-PR candidate, this root issue may be a single leaf with no child issues. Do not invent phases or children merely to fill the template. When decomposition is warranted, create one child issue per independently bounded scope and link it here; deeper decomposition belongs in that child's body, not copied into this root.
 
+## 2. Child Planning Issue Body Starter
+Use this starter for each child planning issue. The child body must link back to its one canonical structural parent; the parent must also list the child. Keep dependency/reference links separate from structural ownership.
+
+- **Canonical structural parent:** [#<parent-issue-number> — <parent-title>](<parent-issue-url>)
+- **Scope:** `<This node's bounded responsibility and outcome>`
+- **Governing invariants:** `<Inherited rules plus local invariants>`
+- **Dependencies / Interfaces:** `<Prerequisites, affected interfaces, and explicitly non-owning dependency/reference links>`
+- **Exit Criteria & Evidence:** `<Observable evidence that this node is complete>`
+
+### Recursive children
+- [ ] [#<child-issue-number> — <child-title>](<child-issue-url>) — `<bounded child scope>`
+
+If this node is a leaf, omit the recursive children list. If it has children, reconcile each child's evidence against this node's own exit criteria before marking this node complete.
+
 ## 2. Dead Ends / Do Not Repeat (O(1) Ledger)
 - `<Attempt -> Failed because X (ref #issue / commit)>`
 
