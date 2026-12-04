@@ -99,7 +99,7 @@
 
 ### Stable rule identifiers
 
-The stable namespaces are I-xx (Level-1 invariants), A-xx (authority and precedence), M-xx (runtime and durable-memory protocol), E-xx (execution discipline), and G-xx (rule governance). An identifier belongs to the rule, not its heading, section number, or current position. IDs are never silently reused; a retired ID remains reserved and its disposition must be recorded. References to a rule use its ID even if headings are renamed or sections reordered.
+The stable namespaces are I-xx (Level-1 invariants), A-xx (authority and precedence), M-xx (runtime and durable-memory protocol), E-xx (execution discipline), G-xx (rule governance), and D-xx (local/domain invariants declared by a scoped AGENTS.md). A D-xx reference is scoped to its owning contract path (for example, `docs/AGENTS.md#D-01`); IDs need only be unique within that contract and its inherited scope. An identifier belongs to the rule, not its heading, section number, or current position. IDs are never silently reused; a retired ID remains reserved and its disposition must be recorded. References to a rule use its ID even if headings are renamed or sections reordered.
 
 ### Local override eligibility
 
