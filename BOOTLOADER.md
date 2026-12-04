@@ -9,13 +9,13 @@ The bootloader is an invocation interface, not another ruleset. `CORE_RULES.md` 
 Use when the target repository already contains the current synchronized `CORE_RULES.md`.
 
 **Parameters**
-- `TARGET`: `<owner/repository>`
+- `TARGET`: `<Afthen/repository>`
 - `MODE`: `<WRITE or READ_ONLY>`
 - `TASK`: `<issue number, URL, or concise objective>`
 
 **Prompt**
 ```text
-Operate on TARGET=<owner/repository>. MODE=<WRITE|READ_ONLY>. TASK=<issue/URL/objective>.
+Operate on TARGET=<Afthen/repository>. MODE=<WRITE|READ_ONLY>. TASK=<issue/URL/objective>.
 Use the connected GitHub repository; do not switch repositories. Follow CORE_RULES.md §3.1 boot order: dashboard/Master Plan and open-issue index, AGENTS.md, CORE_RULES.md, then the target issue and directly implicated files.
 Treat CORE_RULES.md as the governing contract. Inspect the exact current state, diagnose before acting, and follow repository-local instructions without weakening Level-1 invariants I-01 through I-10.
 WRITE: make only authorized, isolated changes; keep all correspondence and evidence in GitHub Issues/commits/PRs, update the canonical agent reply in place, and verify the exact final commit/PR head. Emit no substantive chat output; provide only a one-line receipt if this UI requires a response, otherwise remain silent.
@@ -26,8 +26,8 @@ EXCEPTION: if blocked, if a write/check/sync fails, if approval is needed, or if
 ## Variant B — Unsynced Target / Dual-Repository Connector Boot
 
 Use only when the target repository does not yet contain a current synchronized `CORE_RULES.md`. Connect both repositories:
-- `CORE`: `<owner/core-rules>` — canonical rules source
-- `TARGET`: `<owner/project-repository>` — project being inspected or changed
+- `CORE`: `<Afthen/core-rules>` — canonical rules source
+- `TARGET`: `<Afthen/project-repository>` — project being inspected or changed
 
 **Parameters**
 - `MODE`: `<WRITE or READ_ONLY>`
@@ -35,7 +35,7 @@ Use only when the target repository does not yet contain a current synchronized 
 
 **Prompt**
 ```text
-CORE=<owner/core-rules> is the sole canonical rules repository; TARGET=<owner/project-repository> is the project repository. MODE=<WRITE|READ_ONLY>. TASK=<issue/URL/objective>.
+CORE=<Afthen/core-rules> is the sole canonical rules repository; TARGET=<Afthen/project-repository> is the project repository. MODE=<WRITE|READ_ONLY>. TASK=<issue/URL/objective>.
 Read CORE/README.md and CORE/CORE_RULES.md first; inspect CORE's Master Plan/open-issue index if present. Then inspect TARGET's dashboard/open issues, TARGET/AGENTS.md, and TARGET/CORE_RULES.md if present. Apply the canonical CORE rules even if TARGET's copy is absent or stale.
 If TARGET/CORE_RULES.md is absent or stale, record that fact in the appropriate correspondence issue and use CORE's documented sync mechanism; do not invent or manually fork a competing rules copy. For a read-only audit, continue under CORE's rules and report the sync gap. For project writes, do not begin until the governing rules are available and the required sync/authorization boundary is satisfied.
 WRITE: keep correspondence and evidence in GitHub Issues/commits/PRs, update the canonical agent reply in place, and verify exact final heads. No substantive chat output; only a one-line receipt if the UI requires it, otherwise silence.
