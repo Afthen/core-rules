@@ -63,6 +63,7 @@ jobs:
           gh auth setup-git
           gh repo view "$TARGET_REPO" >/dev/null
           LAST_SHA="$GITHUB_SHA"
+          bootstrap_branch="bot/bootstrap-core-rules-${GITHUB_SHA:0:12}"
 
           render_template() {
             escaped_project_name=$(printf '%s' "$PROJECT_NAME" | sed 's/[\\&|]/\\&/g')
@@ -94,14 +95,13 @@ jobs:
             git -C tmp_target config user.email "noreply@github.com"
             git -C tmp_target add -A
             git -C tmp_target commit -m "chore: bootstrap core-rules governance ($LAST_SHA)"
-            # This direct default-branch initialization is an explicit consequence of
-            # the owner-dispatched bootstrap of an empty repository.
+            # The owner explicitly dispatched bootstrap for this named empty repository.
             git -C tmp_target push -u origin main
           else
             git clone --depth 1 "https://github.com/$TARGET_REPO.git" tmp_target
             default_branch=$(gh repo view "$TARGET_REPO" --json defaultBranchRef --jq '.defaultBranchRef.name')
             git -C tmp_target fetch origin "$default_branch"
-            git -C tmp_target checkout -B bot/bootstrap-core-rules "origin/$default_branch"
+            git -C tmp_target checkout -B "bootstrap-work" "origin/$default_branch"
             write_core_rules tmp_target/CORE_RULES.md
             [ -f tmp_target/AGENTS.md ] || render_template "$GITHUB_WORKSPACE/templates/AGENTS.md" tmp_target/AGENTS.md
             [ -f tmp_target/README.md ] || render_template "$GITHUB_WORKSPACE/templates/DASHBOARD_README.md" tmp_target/README.md
@@ -114,18 +114,20 @@ jobs:
               git -C tmp_target config user.email "noreply@github.com"
               git -C tmp_target add -A
               git -C tmp_target commit -m "chore: bootstrap core-rules governance ($LAST_SHA)"
-              remote_sha=$(git -C tmp_target ls-remote origin "refs/heads/bot/bootstrap-core-rules" | awk 'NR==1 {print $1}')
+              remote_sha=$(git -C tmp_target ls-remote origin "refs/heads/$bootstrap_branch" | awk 'NR==1 {print $1}')
               if [ -n "$remote_sha" ]; then
-                git -C tmp_target push --force-with-lease="refs/heads/bot/bootstrap-core-rules:$remote_sha" origin HEAD:refs/heads/bot/bootstrap-core-rules
-              else
-                git -C tmp_target push --force-with-lease="refs/heads/bot/bootstrap-core-rules:" origin HEAD:refs/heads/bot/bootstrap-core-rules
+                existing_pr=$(gh pr list --repo "$TARGET_REPO" --head "$bootstrap_branch" --state open --json url --jq '.[0].url // empty')
+                if [ -n "$existing_pr" ]; then
+                  echo "A bootstrap PR already exists: $existing_pr"
+                  exit 0
+                fi
+                echo "::error::The source-specific bootstrap branch exists without an open PR; refusing to rewrite or delete it."
+                exit 1
               fi
-              pr_number=$(gh pr list --repo "$TARGET_REPO" --head bot/bootstrap-core-rules --state open --json number --jq '.[0].number // empty')
-              if [ -z "$pr_number" ]; then
-                pr_body=$(printf '<!-- authored-by:assistant -->\nBootstraps CORE_RULES.md and starter governance files from core-rules (%s).' "$LAST_SHA")
-                gh pr create --repo "$TARGET_REPO" --head bot/bootstrap-core-rules \
-                  --title "chore: bootstrap core-rules governance ($LAST_SHA)" --body "$pr_body"
-              fi
+              git -C tmp_target push origin HEAD:"refs/heads/$bootstrap_branch"
+              pr_body=$(printf '<!-- authored-by:assistant -->\nBootstraps CORE_RULES.md and starter governance files from core-rules (%s).' "$LAST_SHA")
+              gh pr create --repo "$TARGET_REPO" --head "$bootstrap_branch" \
+                --title "chore: bootstrap core-rules governance ($LAST_SHA)" --body "$pr_body"
             fi
           fi
 
