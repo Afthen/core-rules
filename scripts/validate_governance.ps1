@@ -107,7 +107,12 @@ foreach ($match in [regex]::Matches($core, '(?m)^\s*(?:\d+\.\s+|[-*]\s+)\*\*((?:
 }
 Require ($declaredIds.Count -eq @($declaredIds | Select-Object -Unique).Count) 'Stable rule IDs must be unique.'
 foreach ($prefix in @('A', 'M', 'E', 'G')) {
-    Require (@($declaredIds | Where-Object { $_ -match ('^' + $prefix + '-\d{2}
+    $namespaceIds = @($declaredIds | Where-Object { $_.StartsWith($prefix + '-') })
+    Require ($namespaceIds.Count -gt 0) "Stable rule namespace missing: $prefix."
+}
+Require ($core.Contains('IDs are never silently reused')) 'Core must define stable rule ID lifecycle.'
+Require ($agents.Contains('## 3b. Explicit Procedural Overrides')) 'AGENTS template must define explicit procedural override metadata.'
+Require ($agents.Contains('Level-1 invariant IDs I-01 through I-10 are forbidden targets.')) 'Local override metadata must forbid Level-1 invariant targets.'
 
 $highest = 0
 foreach ($match in [regex]::Matches($core, '\*\*I-(\d\d) ')) {
