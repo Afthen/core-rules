@@ -28,6 +28,50 @@ $valid = @(
 )
 Test-WorkflowDocument $valid 'valid fixture'
 
+$tabIndentation = @(
+'name: invalid',
+'on:',
+"`tpush:",
+'permissions:',
+'  contents: read',
+'jobs:',
+'  validate:',
+'    runs-on: ubuntu-latest',
+'    steps:',
+'      - name: validate',
+'        run: echo ok'
+)
+Expect-Failure { Test-WorkflowDocument $tabIndentation 'tab indentation fixture' } 'tab in YAML indentation'
+
+$unnamedStep = @(
+'name: invalid',
+'on:',
+'  push:',
+'permissions:',
+'  contents: read',
+'jobs:',
+'  validate:',
+'    runs-on: ubuntu-latest',
+'    steps:',
+'      - uses: actions/checkout@v4'
+)
+Expect-Failure { Test-WorkflowDocument $unnamedStep 'unnamed step fixture' } 'unnamed or malformed step item'
+
+$missingTopLevelColon = @(
+'name: invalid',
+'on:',
+'  push:',
+'permissions:',
+'  contents: read',
+'jobs',
+'  validate:',
+'    runs-on: ubuntu-latest',
+'    steps:',
+'      - name: validate',
+'        run: echo ok'
+)
+Expect-Failure { Test-WorkflowDocument $missingTopLevelColon 'malformed mapping fixture' } 'missing top-level mapping: jobs'
+
 $commentOnlyRunner = @(
 'name: invalid',
 'on:',
