@@ -41,4 +41,5 @@ jobs:
 
       - name: Test existing sync-PR recovery state machine
         shell: bash
+        working-directory: ${{ runner.temp }}/core-rules-source
         run: bash scripts/test-sync-pr-recovery.sh
