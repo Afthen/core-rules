@@ -6,8 +6,12 @@ $core = [System.IO.File]::ReadAllText((Join-Path $root 'CORE_RULES.md'), [System
 $template = [System.IO.File]::ReadAllText((Join-Path $root 'templates/AGENTS.md'), [System.Text.Encoding]::UTF8)
 
 function Expect-Failure([scriptblock] $action, [string] $message) {
-    try { & $action; throw "Expected override validation failure: $message" }
-    catch { if ($_.Exception.Message -notlike "*$message*") { throw } }
+    try { & $action }
+    catch {
+        if ($_.Exception.Message -like "*$message*") { return }
+        throw
+    }
+    throw "Expected override validation failure: $message"
 }
 
 Test-RuleOverrideTable $core $template
