@@ -6,7 +6,7 @@
 
 ## 0. Scope & Authoritative Contract
 - **Objective:** `<Bounded project goal>`
-- **Governing Invariants:** `CORE_RULES.md` (`I-01`–`I-08`) + `AGENTS.md` (`D-01`..)
+- **Governing Invariants:** `CORE_RULES.md` (`I-01`–`I-10`) + `AGENTS.md` (`D-01`..)
 - **Exit Criteria:** `<Evidence required for full completion>`
 
 ## 1. Hierarchical Breakdown (4-Field Fractal Nodes)
