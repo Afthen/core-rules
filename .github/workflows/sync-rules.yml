@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   sync:
-    # A manual, target-specific dispatch is the explicit I-10 approval boundary.
+    # Manual, target-specific dispatch is the explicit I-10 approval boundary.
     # Configure required reviewers on this environment for an additional release gate.
     environment: rules-release
     runs-on: [self-hosted, Windows, X64, core-rules]
@@ -33,7 +33,7 @@ jobs:
           fetch_file CORE_RULES.md "$GITHUB_WORKSPACE/CORE_RULES.md"
           fetch_file repos.txt "$GITHUB_WORKSPACE/repos.txt"
 
-      - name: Create or update one target sync PR
+      - name: Create one target sync PR without rewriting history
         env:
           GH_TOKEN: ${{ secrets.CORE_SYNC_TOKEN }}
           TARGET_REPO: ${{ inputs.target_repo }}
@@ -64,13 +64,14 @@ jobs:
 
           gh auth setup-git
           LAST_SHA="$GITHUB_SHA"
+          sync_branch="bot/core-rules-sync-${GITHUB_SHA:0:12}"
           echo "Sync source: core-rules@$LAST_SHA; target: $TARGET_REPO"
 
           rm -rf tmp_target
           git clone --depth 1 "https://github.com/$TARGET_REPO.git" tmp_target
           default_branch=$(gh repo view "$TARGET_REPO" --json defaultBranchRef --jq '.defaultBranchRef.name')
           git -C tmp_target fetch origin "$default_branch"
-          git -C tmp_target checkout -B bot/core-rules-sync "origin/$default_branch"
+          git -C tmp_target checkout -B "sync-work" "origin/$default_branch"
 
           {
             echo "<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@$LAST_SHA -->"
@@ -88,20 +89,19 @@ jobs:
           git -C tmp_target add CORE_RULES.md
           git -C tmp_target commit -m "chore: sync CORE_RULES.md ($LAST_SHA)"
 
-          remote_sha=$(git -C tmp_target ls-remote origin "refs/heads/bot/core-rules-sync" | awk 'NR==1 {print $1}')
+          remote_sha=$(git -C tmp_target ls-remote origin "refs/heads/$sync_branch" | awk 'NR==1 {print $1}')
           if [ -n "$remote_sha" ]; then
-            git -C tmp_target push --force-with-lease="refs/heads/bot/core-rules-sync:$remote_sha" origin HEAD:refs/heads/bot/core-rules-sync
-          else
-            git -C tmp_target push --force-with-lease="refs/heads/bot/core-rules-sync:" origin HEAD:refs/heads/bot/core-rules-sync
+            existing_pr=$(gh pr list --repo "$TARGET_REPO" --head "$sync_branch" --state open --json number,url --jq '.[0].url // empty')
+            if [ -n "$existing_pr" ]; then
+              echo "A PR for this exact source snapshot already exists: $existing_pr"
+              exit 0
+            fi
+            echo "::error::The source-specific sync branch already exists without an open PR; refusing to rewrite or delete it."
+            exit 1
           fi
 
+          git -C tmp_target push origin HEAD:"refs/heads/$sync_branch"
           change_summary=$(git -C tmp_target diff --shortstat "origin/$default_branch" HEAD -- CORE_RULES.md)
           pr_title="chore: sync CORE_RULES.md ($LAST_SHA)"
           pr_body=$(printf '<!-- authored-by:assistant -->\nDerived snapshot from core-rules at commit %s.\n\nBehavior-governing file: review this diff before merging.\nChange summary: %s' "$LAST_SHA" "$change_summary")
-
-          pr_number=$(gh pr list --repo "$TARGET_REPO" --head bot/core-rules-sync --state open --json number --jq '.[0].number // empty')
-          if [ -z "$pr_number" ]; then
-            gh pr create --repo "$TARGET_REPO" --head bot/core-rules-sync --title "$pr_title" --body "$pr_body"
-          else
-            gh pr edit "$pr_number" --repo "$TARGET_REPO" --title "$pr_title" --body "$pr_body"
-          fi
+          gh pr create --repo "$TARGET_REPO" --head "$sync_branch" --title "$pr_title" --body "$pr_body"
