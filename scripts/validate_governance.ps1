@@ -243,7 +243,7 @@ Require-Contains $bootstrap 'templates/update-dashboard.yml' 'Bootstrap must cop
 Require-Condition ($bootstrap.Contains('CREATE_OPS') -and $bootstrap.Contains('agent-ops')) 'Bootstrap must gate dashboard branch creation on create_agent_ops.'
 
 Require-Condition ($runner.Contains('self-hosted') -and $runner.Contains('Windows') -and $runner.Contains('X64')) 'Runner smoke test must target the registered Windows x64 runner.'
-Require-Condition ($runner.Contains('workflow_dispatch:') -and $runner.Contains('pull_request:') -and $runner.Contains('push:')) 'Runner smoke test must retain automatic and manual triggers.'
+Require-Condition ($runner.Contains('workflow_dispatch:') -and $runner.Contains('push:') -and -not $runner.Contains('pull_request:')) 'Runner smoke test must retain trusted-main push and manual triggers only.'
 Require-Condition (-not $runner.ToLowerInvariant().Contains('python')) 'Runner readiness must not depend on user-profile Python.'
 Require-Contains $validation 'validate_governance.ps1' 'Governance workflow must execute this regression suite.'
 Require-Condition ($validation.Contains('pull_request:') -and $validation.Contains('push:')) 'Governance validation must run automatically on PRs and pushes.'
