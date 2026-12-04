@@ -7,7 +7,7 @@ expected='Authoritative rules and project contract live on the default branch (`
 
 # Execute the exact printf command embedded in the workflow, rather than a copied
 # approximation, so shell command-substitution regressions are caught.
-command_line=$(grep -F "printf '%s\\n' 'Authoritative rules and project contract live on the default branch" "$workflow" | sed 's/^[[:space:]]*//')
+command_line=$(grep -F "printf '%s\n' 'Authoritative rules and project contract live on the default branch" "$workflow" | sed 's/^[[:space:]]*//')
 [ -n "$command_line" ] || { echo "Dashboard notice printf command is missing." >&2; exit 1; }
 actual=$(bash -c "$command_line")
 [ "$actual" = "$expected" ] || {
