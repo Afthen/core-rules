@@ -2,13 +2,15 @@
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 workflow="$root/templates/update-dashboard.yml"
+# Execute the exact dashboard helper functions embedded in the workflow template.
 helper_source=$(awk '
   /# BEGIN DASHBOARD HELPERS/ { capture = 1; next }
   /# END DASHBOARD HELPERS/ { capture = 0; exit }
-  capture { sub(/\\r$/, ""); sub(/^          /, ""); print }
+  capture { sub(/\r$/, ""); sub(/^          /, ""); print }
 ' "$workflow")
 [ -n "$helper_source" ] || { echo "Dashboard helper block is missing." >&2; exit 1; }
 eval "$helper_source"
+
 attempts=0
 gh() { attempts=$((attempts + 1)); return 1; }
 sleep() { :; }
@@ -17,4 +19,5 @@ if gh_retry issue list >/dev/null 2>&1; then
   exit 1
 fi
 [ "$attempts" -eq 3 ] || { echo "Dashboard retry bound was not three attempts." >&2; exit 1; }
+
 echo "Dashboard bounded-retry test passed."
