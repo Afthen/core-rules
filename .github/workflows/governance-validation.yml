@@ -27,7 +27,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $archive = Join-Path $env:RUNNER_TEMP 'core-rules-source.tar.gz'
           $source = Join-Path $env:RUNNER_TEMP 'core-rules-source'
-          curl.exe --fail --location --silent --show-error `
+          curl --fail --location --silent --show-error `
             -H "Authorization: Bearer $env:GITHUB_TOKEN" `
             -H "Accept: application/vnd.github+json" `
             "https://api.github.com/repos/$env:GITHUB_REPOSITORY/tarball/$env:GITHUB_SHA" `
