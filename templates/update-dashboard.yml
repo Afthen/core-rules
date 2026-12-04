@@ -61,7 +61,7 @@ jobs:
             echo "<!-- AUTO-GENERATED FROM GITHUB ISSUES & PRS — DO NOT EDIT MANUALLY -->"
             echo "# ${GITHUB_REPOSITORY#*/} — Live Mission Dashboard"
             echo ""
-            echo "Authoritative rules and project contract live on the default branch (`AGENTS.md`, `CORE_RULES.md`)."
+            printf '%s\n' 'Authoritative rules and project contract live on the default branch (`AGENTS.md`, `CORE_RULES.md`).'
             echo ""
             echo "## Master Plan"
             [ -n "$master_plan" ] && echo "$master_plan" || echo "_None (single-scope repository)_"
