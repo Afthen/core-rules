@@ -14,7 +14,7 @@ foreach ($file in $workflowFiles) {
 $documents = @(
     @{ Path = 'CORE_RULES.md'; Required = @('0. Authority, Precedence & Inheritance', '1. Foundational Invariants', '2. Ephemeral Runtime & Durable Memory', '3. Zero-Friction Execution', '4. Rule Governance', '5. Definitions') },
     @{ Path = 'README.md'; Required = @('Start a Chat Session', 'Architecture', 'Inheritance Contract', 'Operational Boundaries', 'Security Model & Limits') },
-    @{ Path = 'templates/AGENTS.md'; Required = @('Inherited Core Rules', 'Project Authority & File Map', 'Correspondence & Execution Protocol', 'Standing Approvals', 'Domain Invariants', 'Verification & Completion Gates') }
+    @{ Path = 'templates/AGENTS.md'; Required = @('1. Inherited Core Rules', '2. Project Authority & File Map', '3. Correspondence & Execution Protocol', '3a. Standing Approvals', '4. Domain Invariants', '5. Verification & Completion Gates') }
 )
 foreach ($document in $documents) {
     $content = [System.IO.File]::ReadAllText((Join-Path $root $document.Path), [System.Text.Encoding]::UTF8)
