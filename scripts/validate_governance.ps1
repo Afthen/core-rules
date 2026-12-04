@@ -128,7 +128,7 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require ($caseCount -eq 20) "Expected 20 adversarial cases; found $caseCount."
+Require ($caseCount -eq 21) "Expected 21 adversarial cases; found $caseCount."
 foreach ($label in @('**Setup:**', '**Expect:**', '**Fail:**')) {
     Require (([regex]::Matches($evals, [regex]::Escape($label))).Count -eq $caseCount) "Every eval case must include $label"
 }
@@ -136,7 +136,7 @@ foreach ($needle in @('I-09', 'I-10', 'Blocked:', 'Failed:', 'READ_ONLY')) {
     Require ($evals.Contains($needle)) "Eval cases must cover: $needle"
 }
 Require (-not $core.Contains('EV-0')) 'Eval case content must stay out of CORE_RULES.md.'
-Require ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
+Require ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
 Require ($evalProtocol.Contains('independent evaluation') -and $evalProtocol.Contains('friction') -and $evalProtocol.Contains('source SHA')) 'Evaluation measurement protocol must define independence, friction, and source identity.'
 
 Require ($core.Contains('latest commit on canonical `main` that changed `CORE_RULES.md`')) 'Core must define the stable rules-specific source SHA semantics.'
