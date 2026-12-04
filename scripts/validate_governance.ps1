@@ -192,11 +192,15 @@ Require-Contains $master 'Do NOT post comments on this issue' 'Master Plan templ
 Require-Condition ($master -match 'I-01.{1,3}I-10') 'Master Plan template must cite the complete invariant range.'
 Require-Condition (-not $master.ToLowerInvariant().Contains('canonical status comment')) 'Master Plan template must not invite status comments.'
 foreach ($phrase in @(
-    'Exactly one `[MASTER PLAN]` GitHub Issue per merge candidate',
-    'Create its Master Plan Issue when the candidate is formed',
-    'the root of that candidate''s proportional phase/task hierarchy',
-    'do not create a permanent repository-level Master Plan',
-    'bounded single-PR candidate still gets one concise Master Plan issue'
+    'One root per merge candidate',
+    'Create exactly one `[MASTER PLAN]` GitHub Issue when the candidate is formed',
+    'The hierarchy is recursively issue-linked',
+    'Each planning node has exactly one canonical structural parent',
+    'The structural parent-child relation must be acyclic',
+    'Cross-cutting dependencies may link to other issues',
+    'Diff-mode current state',
+    'Root-only comment prohibition',
+    'A candidate root stands independently'
 )) {
     Require-Contains $core $phrase "Core candidate-plan contract missing: $phrase"
 }
@@ -208,16 +212,18 @@ foreach ($phrase in @(
     Require-Contains $readme $phrase "README candidate-plan contract missing: $phrase"
 }
 foreach ($phrase in @(
-    'Exactly one body-only structural map per merge candidate',
-    'not a repository-wide parent plan',
-    'Parent Objective / Plan',
-    'do not invent phases or child issues'
+    'Exactly one body-only, zero-comment `[MASTER PLAN]` root',
+    'Recursive Issue Hierarchy',
+    'same four-field body schema',
+    'single-owner, acyclic structural parent-child relation',
+    'non-owning',
+    'do not invent phases or children'
 )) {
     Require-Contains $master $phrase "Master Plan template contract missing: $phrase"
 }
 
 Require-Condition ($dashboard.Contains('See [GitHub Issues]') -and $dashboard.Contains('Generated Status View') -and $dashboard.Contains('agent-ops')) 'Dashboard template must be a static signpost.'
-Require-Condition ($dashboard.Contains('exactly one body-only') -and $dashboard.Contains('flat index, not as a repository-wide parent plan') -and $dashboard.Contains('read-only status projection') -and $dashboard.Contains('issue bodies and comments remain in GitHub Issues')) 'Dashboard signpost must define one body-only plan per candidate and remain a read-only flat projection.'
+Require-Condition ($dashboard.Contains('exactly one body-only') -and $dashboard.Contains('recursive child-issue hierarchy') -and $dashboard.Contains('flat, read-only index') -and $dashboard.Contains('issue bodies and comments remain in GitHub Issues')) 'Dashboard signpost must describe recursive issue-linked plans while remaining a read-only root index.'
 Require-Contains $dashWorkflow '## Candidate Master Plans' 'Generated dashboard must label the aggregate candidate-plan list.'
 Require-Contains $dashWorkflow 'candidate_master_plans=' 'Generated dashboard must collect candidate Master Plans as a plural aggregate.'
 Require-Contains $dashWorkflow '_None (no open merge candidates)_' 'Generated dashboard empty state must describe candidate plans, not a singular repository plan.'
@@ -253,7 +259,7 @@ Require-Condition ($dashboardEscapeTest.Contains('escape_markdown') -and $dashbo
 Require-Condition ($dashboardRetryTest.Contains('gh_retry issue list') -and $dashboardRetryTest.Contains('attempts') -and $dashboardRetryTest.Contains('recovered')) 'Dashboard retry test must verify bounded failure and successful recovery within the retry limit.'
 Require-Condition ($dashWorkflow.Contains('recent_closed_prs=$(gh_retry pr list') -and $dashWorkflow.Contains('## Recently Closed Pull Requests')) 'Dashboard must project recent closed pull requests from the live PR source.'
 Require-Condition ($dashWorkflow.Contains('types: [opened, edited, closed, reopened, labeled, unlabeled]') -and $dashWorkflow.Contains('types: [opened, edited, closed, reopened]')) 'Dashboard refresh triggers must include issue label removal and pull-request title edits.'
-Require-Condition ($readme.Contains('five most recently closed issues and PRs') -and $readme.Contains('issue bodies and comments remain in GitHub Issues')) 'README must document the dashboard projection scope and source-of-truth boundary.'
+Require-Condition ($readme.Contains('five most recently closed issues and PRs') -and $readme.Contains('issue bodies and comments remain in GitHub Issues') -and $readme.Contains('recursive child-issue hierarchy') -and $readme.Contains('diff mode')) 'README must document recursive issue-linked planning, diff-mode bodies, dashboard scope, and source-of-truth boundary.'
 Require-Condition ($dashWorkflow.Contains('ref: ${{ github.event.repository.default_branch }}')) 'Dashboard workflow must explicitly check out the repository default branch, not a pull-request merge ref.'
 Require-Condition ($dashWorkflow.Contains('if: ${{ github.event_name != ''pull_request'' || github.event.pull_request.head.repo.full_name == github.repository }}')) 'Dashboard write workflow must skip fork pull requests.'
 Require-Contains $bootstrap 'workflow_dispatch:' 'Bootstrap must be manually dispatched.'
