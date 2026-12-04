@@ -34,16 +34,23 @@ function Get-YamlBlock([string[]] $lines, [string] $key, [int] $indent) {
 
 function Get-YamlDirectPairs([string[]] $lines, [int] $indent) {
     $pairs = @()
+    $pattern = '^ {' + $indent + '}([A-Za-z0-9_-]+): *([^#].*)$'
     foreach ($line in $lines) {
         if ([string]::IsNullOrWhiteSpace($line) -or $line.TrimStart().StartsWith('#')) { continue }
-        $pattern = '^ {' + $indent + '}([A-Za-z0-9_-]+):\\s*([^#].*?)\\s*
-    $pattern = '^ {' + $indent + '}' + [regex]::Escape($key) + ':\s*(.*?)\s*$'
+        if ($line -match $pattern) {
+            $pairs += [pscustomobject]@{ Key=$Matches[1]; Value=$Matches[2].Trim() }
+        }
+    }
+    return $pairs
+}
+
+function Get-YamlScalar([string[]] $lines, [string] $key, [int] $indent) {
+    $pattern = '^ {' + $indent + '}' + [regex]::Escape($key) + ': *(.*)$'
     foreach ($line in $lines) {
-        if ($line -match $pattern) { return $Matches[1] }
+        if ($line -match $pattern) { return $Matches[1].Trim() }
     }
     return $null
 }
-
 function Assert-UniqueKeys([string[]] $keys, [string] $context) {
     $unique = @($keys | Select-Object -Unique)
     if ($keys.Count -ne $unique.Count) { throw "Duplicate YAML mapping key in $context." }
