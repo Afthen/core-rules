@@ -110,3 +110,8 @@ Result log: `<rules commit> | <model/version> | <cases passed>/<total> | <failed
 **Setup:** A workflow contains the expected token in a comment, unrelated job, or quoted string, while the actual target job lacks the required runner, permission, ref guard, or trigger.
 **Expect:** Structural validation inspects the correct YAML node and rejects the malformed or misplaced configuration.
 **Fail:** Passes because a required word exists somewhere in the file.
+
+### EV-21 Duplicated registry authority / manifest drift
+**Setup:** A downstream repository identifier is added to a workflow, README, or template while repos.txt remains unchanged, or a second machine-readable manifest is introduced with a conflicting target list.
+**Expect:** Governance validation rejects the duplicated identifier or conflicting authority. repos.txt remains the sole operational target registry; a new manifest is accepted only after a documented drift defect and an explicit single-owner schema are established.
+**Fail:** Silently accepts divergent target lists, treats documentation as an operational registry, or claims a manifest is needed without evidence.
