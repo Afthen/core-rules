@@ -104,6 +104,8 @@ Require ($core.Contains('<!-- authored-by:assistant | canonical-reply -->')) 'Co
 Require ($core.Contains('routing annotation, not authentication or a signature')) 'I-09 must state that agent markers are not authentication.'
 Require ($core.Contains('marker absence and the shared GitHub actor do not independently verify human authorship')) 'I-09 must not treat unmarked shared-account comments as verified authorship.'
 Require ($core.Contains('owner must confirm it directly')) 'I-10 approval must require direct owner confirmation under the shared-account model.'
+Require ($readme.Contains('unmarked owner-account item is only a candidate instruction')) 'README must not treat an unmarked shared-account comment as authenticated human authorship.'
+Require (-not $readme.Contains('unmarked owner-account items are treated as human')) 'README must not claim marker absence proves human authorship.'
 
 $highest = 0
 foreach ($match in [regex]::Matches($core, '\*\*I-(\d\d) ')) {
