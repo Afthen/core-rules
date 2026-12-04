@@ -155,9 +155,11 @@ $duplicateTriggers = @(
 )
 Expect-Failure { Test-WorkflowDocument $duplicateTriggers 'duplicate trigger fixture' } 'Duplicate YAML mapping key'
 
-$markdown = "# Real heading" + [Environment]::NewLine + "~~~md" + [Environment]::NewLine + "# Fake heading" + [Environment]::NewLine + "~~~"
+$fence4 = [string]::new([char]96, 4)
+$fence3 = [string]::new([char]96, 3)
+$markdown = "# Real heading" + [Environment]::NewLine + $fence4 + "md" + [Environment]::NewLine + $fence3 + [Environment]::NewLine + "# Still code" + [Environment]::NewLine + $fence4 + [Environment]::NewLine + "~~~md" + [Environment]::NewLine + "# Fake heading" + [Environment]::NewLine + "~~~" + [Environment]::NewLine + "# After fence"
 $headings = Get-MarkdownHeadings $markdown
-if ($headings -notcontains 'Real heading' -or $headings -contains 'Fake heading' -or $headings -contains 'Still code') {
+if ($headings -notcontains 'Real heading' -or $headings -contains 'Fake heading' -or $headings -contains 'Still code' -or $headings -notcontains 'After fence') {
     throw 'Markdown heading parser included a fenced-code heading or missed a real heading.'
 }
 
