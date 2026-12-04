@@ -43,7 +43,7 @@ jobs:
         shell: bash
         working-directory: ${{ runner.temp }}/core-rules-source
         run: bash scripts/test-sync-pr-recovery.sh
- 
+
       - name: Test dashboard shell quoting
         shell: bash
         working-directory: ${{ runner.temp }}/core-rules-source
