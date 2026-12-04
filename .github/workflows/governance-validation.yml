@@ -44,6 +44,11 @@ jobs:
         working-directory: ${{ runner.temp }}/core-rules-source
         run: bash scripts/test-sync-pr-recovery.sh
 
+      - name: Test governance assertion helpers
+        shell: powershell
+        working-directory: ${{ runner.temp }}/core-rules-source
+        run: ./scripts/test-governance-assertions.ps1
+
       - name: Test dashboard shell quoting
         shell: bash
         working-directory: ${{ runner.temp }}/core-rules-source
