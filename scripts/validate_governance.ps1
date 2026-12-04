@@ -14,6 +14,7 @@ function Read-RequiredFile([string] $relativePath) {
 . (Join-Path $PSScriptRoot 'governance-assertions.ps1')
 
 $core = Read-RequiredFile 'CORE_RULES.md'
+. (Join-Path $PSScriptRoot 'rule-overrides.ps1')
 $readme = Read-RequiredFile 'README.md'
 $bootloader = Read-RequiredFile 'BOOTLOADER.md'
 $agents = Read-RequiredFile 'templates/AGENTS.md'
@@ -106,6 +107,20 @@ Require-Condition ($core.Contains('not verified agent-authored and never edit it
 Require-Condition ($core.Contains('owner must confirm it directly')) 'I-10 approval must require direct owner confirmation under the shared-account model.'
 Require-Condition ($readme.Contains('unmarked owner-account content is only a candidate instruction')) 'README must not treat an unmarked shared-account comment as authenticated human authorship.'
 Require-Condition (-not $readme.Contains('unmarked owner-account items are treated as human')) 'README must not claim marker absence proves human authorship.'
+$declaredIds = @()
+foreach ($match in [regex]::Matches($core, '(?m)^\s*(?:\d+\.\s+|[-*]\s+)\*\*((?:[A-Z]-\d{2})|I-\d{2})\s+')) {
+    $declaredIds += $match.Groups[1].Value
+}
+Require-Condition ($declaredIds.Count -eq @($declaredIds | Select-Object -Unique).Count) 'Stable rule IDs must be unique.'
+foreach ($prefix in @('A', 'M', 'E', 'G')) {
+    $namespaceIds = @($declaredIds | Where-Object { $_.StartsWith($prefix + '-') })
+    Require-Condition ($namespaceIds.Count -gt 0) "Stable rule namespace missing: $prefix."
+}
+Require-Condition ($core.Contains('IDs are never silently reused')) 'Core must define stable rule ID lifecycle.'
+Require-Condition ($agents.Contains('## 3b. Explicit Procedural Overrides')) 'AGENTS template must define explicit procedural override metadata.'
+Require-Condition ($agents.Contains('Level-1 invariant IDs I-01 through I-10 are forbidden targets.')) 'Local override metadata must forbid Level-1 invariant targets.'
+Test-RuleOverrideTable $core $agents
+Test-DomainRuleIdentifiers $agents
 
 $highest = 0
 foreach ($match in [regex]::Matches($core, '\*\*I-(\d\d) ')) {

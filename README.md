@@ -15,7 +15,7 @@ Canonical source of universal operating invariants and agent execution disciplin
 - **`.github/workflows/governance-validation.yml`** — Automatically validates governance contracts and workflow/template integration on pushes and pull requests.
 - **`templates/`** — Starter `AGENTS.md`, static dashboard signpost, body-only Master Plan issue, and live dashboard workflow.
 - **`evals/adversarial-cases.md`** — Behavioral test cases for the rules (instruction injection, approval gates, blocked/failure surfacing, and check-weakening). Kept out of `CORE_RULES.md`, synced snapshots, and normal agent context; run against a scratch repository whenever the rules change.
-- **`scripts/validate_governance.ps1`** — Dependency-free structural regression checks for this repository's governance contract.
+- **`scripts/validate_governance.ps1`** — Dependency-free governance checks, including stable rule-ID and local-override validation.
 
 ## External Target Identifier Boundary
 Concrete external project owner/name identifiers belong only in `repos.txt`, because it is the operational synchronization registry. Documentation, templates, workflows, and correspondence use generic target terminology instead of repeating those identifiers. Automated governance checks enforce this boundary.
