@@ -101,6 +101,9 @@ foreach ($phrase in @(
     Require ($core.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) "Core security/surfacing contract missing: $phrase"
 }
 Require ($core.Contains('<!-- authored-by:assistant | canonical-reply -->')) 'Core must define the canonical-reply marker.'
+Require ($core.Contains('routing annotation, not authentication or a signature')) 'I-09 must state that agent markers are not authentication.'
+Require ($core.Contains('marker absence and the shared GitHub actor do not independently verify human authorship')) 'I-09 must not treat unmarked shared-account comments as verified authorship.'
+Require ($core.Contains('owner must confirm it directly')) 'I-10 approval must require direct owner confirmation under the shared-account model.'
 
 $highest = 0
 foreach ($match in [regex]::Matches($core, '\*\*I-(\d\d) ')) {
