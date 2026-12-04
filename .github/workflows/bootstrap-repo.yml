@@ -33,6 +33,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Bootstrap must be dispatched from the canonical main branch."
+            exit 1
+          fi
           fetch_file() {
             local path="$1"
             local output="$2"
@@ -47,6 +51,7 @@ jobs:
           fetch_file templates/update-dashboard.yml "$GITHUB_WORKSPACE/templates/update-dashboard.yml"
           RULES_COMMIT=$(gh api "repos/$GITHUB_REPOSITORY/commits?path=CORE_RULES.md&per_page=1&sha=$GITHUB_SHA" --jq '.[0].sha // empty')
           test -n "$RULES_COMMIT" || { echo "::error::Could not resolve the latest commit that changed CORE_RULES.md"; exit 1; }
+          echo "RULES_COMMIT=$RULES_COMMIT" >> "$GITHUB_ENV"
 
       - name: Scaffold the explicitly selected target repository
         env:
@@ -57,10 +62,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
-            echo "::error::Bootstrap must be dispatched from the canonical main branch."
-            exit 1
-          fi
           command -v gh >/dev/null || { echo "::error::GitHub CLI (gh) is required on the self-hosted runner"; exit 1; }
           command -v git >/dev/null || { echo "::error::Git is required on the self-hosted runner"; exit 1; }
           test -n "${GH_TOKEN}" || { echo "::error::CORE_SYNC_TOKEN is not configured"; exit 1; }
@@ -132,8 +133,8 @@ jobs:
                 exit 1
               fi
               git -C tmp_target push origin HEAD:"refs/heads/$bootstrap_branch"
-              source_subject=$(gh api "repos/$GITHUB_REPOSITORY/commits/$LAST_SHA" --jq '.commit.message | split("\\n")[0]')
-              pr_body=$(printf '<!-- authored-by:assistant -->\\nBootstraps CORE_RULES.md and starter governance files from core-rules (%s).\\nSource commit subject: %s.' "$LAST_SHA" "$source_subject")
+              source_subject=$(gh api "repos/$GITHUB_REPOSITORY/commits/$LAST_SHA" --jq '.commit.message | split("\n")[0]')
+              pr_body=$(printf '<!-- authored-by:assistant -->\nBootstraps CORE_RULES.md and starter governance files from core-rules (%s).\nSource commit subject: %s.' "$LAST_SHA" "$source_subject")
               gh pr create --repo "$TARGET_REPO" --head "$bootstrap_branch" \
                 --title "chore: bootstrap core-rules governance ($LAST_SHA)" --body "$pr_body"
             fi
