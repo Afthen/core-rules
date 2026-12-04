@@ -26,7 +26,7 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 - **Two-tier Issue memory:** `[MASTER PLAN]` issues are body-only and receive zero comments. Task and `[INBOX]` issues carry correspondence; the latest canonical agent reply is updated in place.
 
 ## One-Time Setup
-1. Configure `CORE_SYNC_TOKEN` as a fine-grained token limited to the registered private project repositories, with only `Contents: Read & Write` and `Pull Requests: Read & Write`.
+1. Configure `CORE_SYNC_TOKEN` as a fine-grained token limited to exactly the repositories registered in `repos.txt` (whether public or private), with only `Contents: Read & Write` and `Pull Requests: Read & Write`.
 2. Add the token under `Settings -> Secrets and variables -> Actions`.
 3. Allow **Read and write permissions** under `Settings -> Actions -> General -> Workflow permissions` for workflows using `GITHUB_TOKEN`.
 4. Optionally configure required reviewers for the `rules-release` environment as an additional human gate. The workflow's manual dispatch remains the explicit authorization step; an environment name alone does not enforce reviewer approval.
@@ -46,6 +46,6 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 ## Security Model & Limits
 - **Shared identity.** The agent acts through the owner's account, so GitHub authorship cannot tell owner from agent. The agent marker (`<!-- authored-by:assistant`) is therefore load-bearing: unmarked owner-account items are treated as human, marked items as data (`I-09`).
 - **Behavioral rules are not technical controls.** `I-09`/`I-10` shape agent behavior; they do not stop it. On every default branch, enable branch protection that blocks force-pushes and deletions and requires status checks. Those are platform controls the agent's rules cannot override.
-- **Keep every repository private**, including this one. The self-hosted runner executes workflow code with repository credentials and must never run code from untrusted contributors or forks.
+- **Choose repository visibility deliberately.** Keep `core-rules` and any repository containing private research, sensitive data, or credentials private. A project may be public when intentionally published, as BSME Reviewer is; public visibility does not weaken the requirement to keep secrets out of source and to isolate privileged workflows. Never run untrusted fork or public-contributor code on a privileged self-hosted runner with repository credentials.
 - **Scope `CORE_SYNC_TOKEN`** to the registered repositories, with only the permissions listed above and a short expiry. It can write to every registered repository, so rotate it regularly.
 - **Rule changes are behavior changes.** A merged change to `CORE_RULES.md` alters agent behavior in every registered repository. Review each downstream sync PR before merging; do not use automated merge for behavior-governing rules.

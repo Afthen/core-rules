@@ -32,6 +32,8 @@ jobs:
           }
           fetch_file CORE_RULES.md "$GITHUB_WORKSPACE/CORE_RULES.md"
           fetch_file repos.txt "$GITHUB_WORKSPACE/repos.txt"
+          mkdir -p "$GITHUB_WORKSPACE/scripts"
+          fetch_file scripts/reopen-existing-sync-pr.sh "$GITHUB_WORKSPACE/scripts/reopen-existing-sync-pr.sh"
 
       - name: Create one target sync PR without rewriting history
         env:
@@ -91,13 +93,8 @@ jobs:
 
           remote_sha=$(git -C tmp_target ls-remote origin "refs/heads/$sync_branch" | awk 'NR==1 {print $1}')
           if [ -n "$remote_sha" ]; then
-            existing_pr=$(gh pr list --repo "$TARGET_REPO" --head "$sync_branch" --state open --json number,url --jq '.[0].url // empty')
-            if [ -n "$existing_pr" ]; then
-              echo "A PR for this exact source snapshot already exists: $existing_pr"
-              exit 0
-            fi
-            echo "::error::The source-specific sync branch already exists without an open PR; refusing to rewrite or delete it."
-            exit 1
+            bash "$GITHUB_WORKSPACE/scripts/reopen-existing-sync-pr.sh" "$TARGET_REPO" "$sync_branch"
+            exit 0
           fi
 
           git -C tmp_target push origin HEAD:"refs/heads/$sync_branch"

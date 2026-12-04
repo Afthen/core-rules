@@ -1,5 +1,5 @@
-# Format: owner/repo [auto-merge]
-# Omit "auto-merge" to open a standard PR for manual review.
-# Add "auto-merge" to automatically squash-merge derived CORE_RULES.md sync PRs.
+# Format: owner/repo
+# Each entry is one explicitly registered project repository eligible for one manual sync dispatch; visibility is governed separately.
+# Every sync opens or preserves a reviewable PR; downstream merging remains owner-approved.
 Afthen/bsme-reviewer
 Afthen/PS1-Research

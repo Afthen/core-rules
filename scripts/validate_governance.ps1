@@ -28,9 +28,13 @@ $runner = Read-RequiredFile '.github/workflows/runner-smoke-test.yml'
 $validation = Read-RequiredFile '.github/workflows/governance-validation.yml'
 $repos = Read-RequiredFile 'repos.txt'
 $evals = Read-RequiredFile 'evals/adversarial-cases.md'
+$syncRecovery = Read-RequiredFile 'scripts/reopen-existing-sync-pr.sh'
+$syncRecoveryTests = Read-RequiredFile 'scripts/test-sync-pr-recovery.sh'
 
 Require ($readme.Contains('Concrete external project owner/name identifiers belong only in `repos.txt`')) 'README must document the external identifier boundary.'
 Require ($readme.Contains('[`BOOTLOADER.md`](BOOTLOADER.md)')) 'README must link to the canonical bootloader.'
+Require ($readme.Contains('Choose repository visibility deliberately.')) 'README must distinguish intentionally public projects from repositories that must remain private.'
+Require (-not $readme.Contains('Keep every repository private')) 'README must not impose a universal private-visibility rule that conflicts with registered public projects.'
 Require ($readme.Contains('only the target repository connection is needed')) 'README must explain the standard boot path.'
 
 foreach ($phrase in @(
@@ -63,6 +67,7 @@ foreach ($raw in ($repos -split '\r?\n')) {
 }
 Require ($registeredTargets.Count -gt 0) 'repos.txt must register at least one project repository.'
 Require (@($registeredTargets | Select-Object -Unique).Count -eq $registeredTargets.Count) 'repos.txt must not contain duplicate targets.'
+Require (-not $repos.Contains('auto-merge')) 'Registry documentation must not advertise the retired auto-merge syntax.'
 
 $trackedFiles = Get-ChildItem -LiteralPath $root -File -Recurse -Force
 foreach ($file in $trackedFiles) {
@@ -151,7 +156,14 @@ Require (-not $sync.Contains('push:')) 'Sync must not run automatically on a can
 Require (-not $sync.Contains('gh pr merge')) 'Sync must never merge downstream rule PRs.'
 Require (-not $sync.Contains('--auto')) 'Sync must never enable downstream auto-merge.'
 Require (-not $sync.Contains('--force')) 'Sync must never force-push a downstream branch.'
+Require ($syncRecovery.Contains('--state all')) 'Recovery helper must inspect closed as well as open PRs for an existing source-specific branch.'
 Require ($sync.Contains('environment: rules-release')) 'Sync must declare the release environment.'
+Require ($sync.Contains('fetch_file scripts/reopen-existing-sync-pr.sh')) 'Sync must fetch the tested PR-recovery helper from the exact canonical revision.'
+Require ($sync.Contains('reopen-existing-sync-pr.sh') -and $sync.Contains('"$TARGET_REPO" "$sync_branch"')) 'Sync must call the tested PR-recovery helper for an existing source-specific branch.'
+Require ($syncRecovery.Contains('--state all') -and $syncRecovery.Contains('gh pr reopen')) 'Recovery helper must inspect all PR states and reopen closed, unmerged PRs.'
+Require ($syncRecovery.Contains('mergedAt') -and $syncRecovery.Contains('already merged')) 'Recovery helper must refuse to reuse a merged PR branch when the target file diverges.'
+Require ($syncRecoveryTests.Contains('FAKE_PR_ROW') -and $syncRecoveryTests.Contains('CLOSED') -and $syncRecoveryTests.Contains('MERGED')) 'Recovery tests must cover open, closed, merged, and missing PR states.'
+Require ($validation.Contains('test-sync-pr-recovery.sh')) 'Governance workflow must execute the sync recovery state-machine tests.'
 Require ($bootstrap.Contains('workflow_dispatch:')) 'Bootstrap must be manually dispatched.'
 Require ($bootstrap.Contains('fetch_file repos.txt')) 'Bootstrap must fetch the repository registry before attempting registration.'
 Require ($bootstrap.Contains('environment: rules-release')) 'Bootstrap must declare the release environment.'

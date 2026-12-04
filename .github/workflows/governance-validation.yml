@@ -38,3 +38,8 @@ jobs:
           tar.exe -xzf $archive -C $source --strip-components=1
           if ($LASTEXITCODE -ne 0) { throw 'Could not extract the exact source snapshot.' }
           & (Join-Path $source 'scripts/validate_governance.ps1')
+
+      - name: Test existing sync-PR recovery state machine
+        shell: bash
+        working-directory: ${{ runner.temp }}/core-rules-source
+        run: bash scripts/test-sync-pr-recovery.sh
