@@ -74,7 +74,7 @@ function Test-WorkflowDocument([string[]] $lines, [string] $name) {
     if ($permissionKeys.Count -eq 0) { throw "Workflow $name has no explicit permission mapping." }
     Assert-UniqueKeys $permissionKeys "$name permissions"
     $permissionPairs = @(Get-YamlDirectPairs $permissions 2)
-    if ($permissionPairs.Count -ne $permissionKeys.Count) { throw "Workflow $name has a malformed permission mapping value." }
+    if ($permissionPairs.Count -ne $permissionKeys.Count) { throw "Workflow $name has an invalid permission value or malformed mapping." }
     foreach ($permission in $permissionPairs) {
         if ($permission.Value -notin @('read', 'write', 'none')) {
             throw "Workflow $name has invalid permission value '$($permission.Value)' for '$($permission.Key)'."
