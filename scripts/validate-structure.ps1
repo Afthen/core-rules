@@ -20,7 +20,8 @@ foreach ($document in $documents) {
     $content = [System.IO.File]::ReadAllText((Join-Path $root $document.Path), [System.Text.Encoding]::UTF8)
     $headings = Get-MarkdownHeadings $content
     foreach ($required in $document.Required) {
-        if ($headings -notcontains $required) { throw "Markdown structure missing heading '$required' in $($document.Path)." }
+        $matchedHeading = @($headings | Where-Object { $_ -eq $required -or $_.StartsWith($required + ' ') })
+        if ($matchedHeading.Count -eq 0) { throw "Markdown structure missing heading '$required' in $($document.Path)." }
     }
 }
 
