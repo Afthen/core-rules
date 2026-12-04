@@ -208,7 +208,7 @@ foreach ($phrase in @(
     'Each merge candidate has exactly one body-only, zero-comment `[MASTER PLAN]` root issue',
     'flat, read-only index',
     'No permanent repository-wide parent plan is required',
-    'recursive child-issue hierarchy',
+    'hierarchy is recursively linked through child GitHub Issues',
     'diff mode'
 )) {
     Require-Contains $readme $phrase "README candidate-plan contract missing: $phrase"
