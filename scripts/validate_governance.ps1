@@ -31,6 +31,9 @@ $evals = Read-RequiredFile 'evals/adversarial-cases.md'
 $syncRecovery = Read-RequiredFile 'scripts/reopen-existing-sync-pr.sh'
 $syncRecoveryTests = Read-RequiredFile 'scripts/test-sync-pr-recovery.sh'
 $dashboardTest = Read-RequiredFile 'scripts/test-dashboard-render.sh'
+$structureValidator = Read-RequiredFile 'scripts/validate-structure.ps1'
+$structureTests = Read-RequiredFile 'scripts/test-structure-validation.ps1'
+$structureLibrary = Read-RequiredFile 'scripts/workflow-structure.ps1'
 
 Require ($readme.Contains('Concrete external project owner/name identifiers belong only in `repos.txt`')) 'README must document the external identifier boundary.'
 Require ($readme.Contains('[`BOOTLOADER.md`](BOOTLOADER.md)')) 'README must link to the canonical bootloader.'
@@ -191,6 +194,10 @@ Require ($runner.Contains('self-hosted') -and $runner.Contains('Windows') -and $
 Require ($runner.Contains('workflow_dispatch:') -and $runner.Contains('pull_request:') -and $runner.Contains('push:')) 'Runner smoke test must retain automatic and manual triggers.'
 Require (-not $runner.ToLowerInvariant().Contains('python')) 'Runner readiness must not depend on user-profile Python.'
 Require ($validation.Contains('validate_governance.ps1')) 'Governance workflow must execute this regression suite.'
+Require ($validation.Contains('validate-structure.ps1') -and $validation.Contains('test-structure-validation.ps1')) 'Governance workflow must run structural validation and fixture tests.'
+Require ($structureLibrary.Contains('function Test-WorkflowDocument') -and $structureLibrary.Contains('function Get-MarkdownHeadings')) 'Structural validation must inspect workflow and Markdown structure.'
+Require ($structureValidator.Contains('Test-WorkflowDocument') -and $structureValidator.Contains('Get-MarkdownHeadings')) 'Structural validator must apply both structural checks.'
+Require ($structureTests.Contains('comment fixture') -and $structureTests.Contains('misplaced fixture') -and $structureTests.Contains('duplicate fixture')) 'Structural fixtures must reject misplaced and duplicate YAML keys.'
 Require ($validation.Contains('pull_request:') -and $validation.Contains('push:')) 'Governance validation must run automatically on PRs and pushes.'
 
 Write-Output "Governance validation passed: $($registeredTargets.Count) registered targets; I-01..I-10; enforcement map; $caseCount adversarial cases; bootloader; issue protocol; templates; approval-safe workflows."

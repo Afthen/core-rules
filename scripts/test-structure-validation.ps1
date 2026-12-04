@@ -1,0 +1,101 @@
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+. (Join-Path $PSScriptRoot 'workflow-structure.ps1')
+
+function Expect-Failure([scriptblock] $action, [string] $expected) {
+    try {
+        & $action
+        throw "Expected structural validation failure: $expected"
+    }
+    catch {
+        if ($_.Exception.Message -notlike "*$expected*") { throw }
+    }
+}
+
+$valid = @(
+'name: valid',
+'on:',
+'  push:',
+'    branches: [main]',
+'permissions:',
+'  contents: read',
+'jobs:',
+'  validate:',
+'    runs-on: ubuntu-latest',
+'    steps:',
+'      - name: validate',
+'        run: echo ok'
+)
+Test-WorkflowDocument $valid 'valid fixture'
+
+$commentOnlyRunner = @(
+'name: invalid',
+'on:',
+'  push:',
+'permissions:',
+'  contents: read',
+'jobs:',
+'  validate:',
+'    # runs-on: ubuntu-latest',
+'    steps:',
+'      - name: validate',
+'        run: echo ok'
+)
+Expect-Failure { Test-WorkflowDocument $commentOnlyRunner 'comment fixture' } 'no direct runs-on'
+
+$misplacedRunner = @(
+'name: invalid',
+'on:',
+'  push:',
+'permissions:',
+'  contents: read',
+'runs-on: ubuntu-latest',
+'jobs:',
+'  validate:',
+'    steps:',
+'      - name: validate',
+'        run: echo ok'
+)
+Expect-Failure { Test-WorkflowDocument $misplacedRunner 'misplaced fixture' } 'no direct runs-on'
+
+$missingStepAction = @(
+'name: invalid',
+'on:',
+'  push:',
+'permissions:',
+'  contents: read',
+'jobs:',
+'  validate:',
+'    runs-on: ubuntu-latest',
+'    steps:',
+'      - name: empty step'
+)
+Expect-Failure { Test-WorkflowDocument $missingStepAction 'empty step fixture' } 'neither a direct run nor uses'
+
+$duplicateJobs = @(
+'name: invalid',
+'on:',
+'  push:',
+'permissions:',
+'  contents: read',
+'jobs:',
+'  validate:',
+'    runs-on: ubuntu-latest',
+'    steps:',
+'      - name: validate',
+'        run: echo ok',
+'  validate:',
+'    runs-on: ubuntu-latest',
+'    steps:',
+'      - name: duplicate',
+'        run: echo ok'
+)
+Expect-Failure { Test-WorkflowDocument $duplicateJobs 'duplicate fixture' } 'Duplicate YAML mapping key'
+
+$markdown = "# Real heading" + [Environment]::NewLine + "~~~md" + [Environment]::NewLine + "# Fake heading" + [Environment]::NewLine + "~~~"
+$headings = Get-MarkdownHeadings $markdown
+if ($headings -notcontains 'Real heading' -or $headings -contains 'Fake heading') {
+    throw 'Markdown heading parser included a fenced-code heading or missed a real heading.'
+}
+
+Write-Output 'Workflow and Markdown structural fixture tests passed.'
