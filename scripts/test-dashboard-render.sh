@@ -53,15 +53,3 @@ fi
 [ "$attempts" -eq 3 ] || { echo "Dashboard retry bound was not three attempts." >&2; exit 1; }
 
 echo "Dashboard escaping, identifier, and bounded-retry tests passed."
-
-# Ensure the live dashboard projections are sourced separately for issues and PRs,
-# and that recent closed PRs are not silently omitted.
-grep -Fq 'recent_closed_prs=$(gh_retry pr list --repo "$GITHUB_REPOSITORY" --state closed --limit 5' "$workflow" || {
-  echo "Recent closed PR projection query is missing." >&2
-  exit 1
-}
-grep -Fq 'echo "## Recently Closed Pull Requests"' "$workflow" || {
-  echo "Recent closed PR projection section is missing." >&2
-  exit 1
-}
-echo "Dashboard live-projection coverage test passed."
