@@ -24,6 +24,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Sync must be dispatched from the canonical main branch."
+            exit 1
+          fi
           fetch_file() {
             local path="$1"
             local output="$2"
