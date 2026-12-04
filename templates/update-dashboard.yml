@@ -94,7 +94,7 @@ jobs:
           }
           # END DASHBOARD HELPERS
 
-          master_plan=$(gh_retry issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
+          candidate_master_plans=$(gh_retry issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
             --json number,title,url \
             --jq '.[] | select(.title | test("\\[MASTER PLAN\\]"; "i")) | [.number, .url, .title] | @tsv' |
             while IFS=$'\t' read -r number url title; do
@@ -135,8 +135,8 @@ jobs:
             echo ""
             printf '%s\n' 'Authoritative rules and project contract live on the default branch (`AGENTS.md`, `CORE_RULES.md`).'
             echo ""
-            echo "## Master Plan"
-            [ -n "$master_plan" ] && echo "$master_plan" || echo "_None (single-scope repository)_"
+            echo "## Candidate Master Plans"
+            [ -n "$candidate_master_plans" ] && echo "$candidate_master_plans" || echo "_None (no open merge candidates)_"
             echo ""
             echo "## Open Task and Correspondence Issues"
             [ -n "$open_issues" ] && echo "$open_issues" || echo "_None_"
