@@ -13,9 +13,18 @@ This repository inherits `CORE_RULES.md` (a derived snapshot synchronized from `
 | `README.md` / `agent-ops README.md` | Static signpost or generated projection; never a competing source of truth |
 | `src/` / `tests/` / domain specs | Deliverables, executable constraints, and verification |
 
+## 2a. Bounded Nested Contract Discovery
+This repository uses bounded nested-contract discovery through an explicit index.
+
+- Nested AGENTS.md files are authoritative only when registered in the repository's explicit AGENTS.index.json.
+- Load only registered contracts whose declared directory scope contains the target path, from root to leaf; never perform an unbounded recursive scan.
+- A nested contract must inherit this root contract and CORE_RULES.md. It may specialize only its declared scope.
+- Nested contracts cannot define Standing Approvals, change authority precedence, or weaken I-01 through I-10.
+- An unindexed AGENTS.md on the target's ancestor chain, malformed index, missing indexed file, or contradictory scope is an error that must be surfaced rather than guessed.
+
 ## 3. Correspondence & Execution Protocol (Specializes Core §2–3)
 - **Master Plan:** Never comment on a `[MASTER PLAN]` issue. Re-fetch its latest body immediately before a minimal structural edit.
-- **Task / inbox threads:** Put all correspondence in the active task or `[INBOX]` issue. Update the latest canonical agent-authored comment in place; edit only comments carrying the agent marker and never edit unmarked (human-authored) comments.
+- **Task / inbox threads:** Put all correspondence in the active task or `[INBOX]` issue. Update the latest canonical agent-authored comment in place; edit only comments carrying the agent marker and never edit unmarked comments.
 - **Issue polling cadence:** Default is at boot, between increments, and before finalizing (`CORE_RULES.md` §3.1/3.5). *(Override here—e.g., "after every micro-step" for high-touch research repos.)*
 - **Cross-cutting plan changes:** Discuss in a separate `[INBOX]` or `[PLAN]` issue, then patch the Master Plan body and close the correspondence issue when resolved.
 - **Agent marker (I-09):** every agent-authored issue body, comment, and PR description starts with `<!-- authored-by:assistant`; the canonical reply uses the full marker `<!-- authored-by:assistant | canonical-reply -->`.
