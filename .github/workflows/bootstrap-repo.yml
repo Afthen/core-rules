@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       repo:
-        description: "Target GitHub repository (owner/repo)"
+        description: "One target GitHub repository (owner/repo)"
         required: true
         type: string
       project_name:
@@ -16,20 +16,15 @@ on:
         required: false
         default: false
         type: boolean
-      sync_mode:
-        description: "How future CORE_RULES.md syncs should apply"
-        required: false
-        default: "pr"
-        type: choice
-        options:
-          - pr
-          - auto-merge
 
 permissions:
   contents: write
 
 jobs:
   bootstrap:
+    # Manual dispatch names the single target repository; configure reviewers on this
+    # environment for an additional human gate where supported.
+    environment: rules-release
     runs-on: [self-hosted, Windows, X64, core-rules]
     steps:
       - name: Fetch canonical rules and templates through the GitHub API
@@ -45,13 +40,12 @@ jobs:
               tr -d '\r\n' | base64 -d > "$output"
           }
           fetch_file CORE_RULES.md "$GITHUB_WORKSPACE/CORE_RULES.md"
-          fetch_file repos.txt "$GITHUB_WORKSPACE/repos.txt"
           mkdir -p "$GITHUB_WORKSPACE/templates"
           fetch_file templates/AGENTS.md "$GITHUB_WORKSPACE/templates/AGENTS.md"
           fetch_file templates/DASHBOARD_README.md "$GITHUB_WORKSPACE/templates/DASHBOARD_README.md"
           fetch_file templates/update-dashboard.yml "$GITHUB_WORKSPACE/templates/update-dashboard.yml"
 
-      - name: Scaffold target repository
+      - name: Scaffold the explicitly selected target repository
         env:
           GH_TOKEN: ${{ secrets.CORE_SYNC_TOKEN }}
           TARGET_REPO: ${{ inputs.repo }}
@@ -63,13 +57,12 @@ jobs:
           command -v gh >/dev/null || { echo "::error::GitHub CLI (gh) is required on the self-hosted runner"; exit 1; }
           command -v git >/dev/null || { echo "::error::Git is required on the self-hosted runner"; exit 1; }
           test -n "${GH_TOKEN}" || { echo "::error::CORE_SYNC_TOKEN is not configured"; exit 1; }
-          if [[ ! "$TARGET_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
-            echo "::error::repo must be owner/repo"
-            exit 1
-          fi
+          [[ "$TARGET_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || {
+            echo "::error::repo must be owner/repo"; exit 1;
+          }
           gh auth setup-git
           gh repo view "$TARGET_REPO" >/dev/null
-          LAST_SHA="${GITHUB_SHA:0:7}"
+          LAST_SHA="$GITHUB_SHA"
 
           render_template() {
             escaped_project_name=$(printf '%s' "$PROJECT_NAME" | sed 's/[\\&|]/\\&/g')
@@ -78,40 +71,40 @@ jobs:
 
           install_ops_workflow() {
             mkdir -p "$1/.github/workflows"
-            cp "${GITHUB_WORKSPACE}/templates/update-dashboard.yml" "$1/.github/workflows/update-dashboard.yml"
+            cp "$GITHUB_WORKSPACE/templates/update-dashboard.yml" "$1/.github/workflows/update-dashboard.yml"
           }
 
           write_core_rules() {
             {
               echo "<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@$LAST_SHA -->"
               echo ""
-              cat "${GITHUB_WORKSPACE}/CORE_RULES.md"
+              cat "$GITHUB_WORKSPACE/CORE_RULES.md"
             } > "$1"
           }
 
           rm -rf tmp_target tmp_ops
           if [ -z "$(git ls-remote --heads "https://github.com/$TARGET_REPO.git")" ]; then
-            # Brand-new empty repository: initialize main directly.
             git init -b main tmp_target
             git -C tmp_target remote add origin "https://github.com/$TARGET_REPO.git"
             write_core_rules tmp_target/CORE_RULES.md
-            render_template "${GITHUB_WORKSPACE}/templates/AGENTS.md" tmp_target/AGENTS.md
-            render_template "${GITHUB_WORKSPACE}/templates/DASHBOARD_README.md" tmp_target/README.md
+            render_template "$GITHUB_WORKSPACE/templates/AGENTS.md" tmp_target/AGENTS.md
+            render_template "$GITHUB_WORKSPACE/templates/DASHBOARD_README.md" tmp_target/README.md
             if [ "$CREATE_OPS" = "true" ]; then install_ops_workflow tmp_target; fi
             git -C tmp_target config user.name "core-rules-sync[bot]"
             git -C tmp_target config user.email "noreply@github.com"
             git -C tmp_target add -A
             git -C tmp_target commit -m "chore: bootstrap core-rules governance ($LAST_SHA)"
+            # This direct default-branch initialization is an explicit consequence of
+            # the owner-dispatched bootstrap of an empty repository.
             git -C tmp_target push -u origin main
           else
-            # Existing repository: create/update a dedicated bootstrap PR branch safely.
             git clone --depth 1 "https://github.com/$TARGET_REPO.git" tmp_target
             default_branch=$(gh repo view "$TARGET_REPO" --json defaultBranchRef --jq '.defaultBranchRef.name')
             git -C tmp_target fetch origin "$default_branch"
             git -C tmp_target checkout -B bot/bootstrap-core-rules "origin/$default_branch"
             write_core_rules tmp_target/CORE_RULES.md
-            [ -f tmp_target/AGENTS.md ] || render_template "${GITHUB_WORKSPACE}/templates/AGENTS.md" tmp_target/AGENTS.md
-            [ -f tmp_target/README.md ] || render_template "${GITHUB_WORKSPACE}/templates/DASHBOARD_README.md" tmp_target/README.md
+            [ -f tmp_target/AGENTS.md ] || render_template "$GITHUB_WORKSPACE/templates/AGENTS.md" tmp_target/AGENTS.md
+            [ -f tmp_target/README.md ] || render_template "$GITHUB_WORKSPACE/templates/DASHBOARD_README.md" tmp_target/README.md
             if [ "$CREATE_OPS" = "true" ] && [ ! -f tmp_target/.github/workflows/update-dashboard.yml ]; then
               install_ops_workflow tmp_target
             fi
@@ -129,9 +122,9 @@ jobs:
               fi
               pr_number=$(gh pr list --repo "$TARGET_REPO" --head bot/bootstrap-core-rules --state open --json number --jq '.[0].number // empty')
               if [ -z "$pr_number" ]; then
+                pr_body=$(printf '<!-- authored-by:assistant -->\nBootstraps CORE_RULES.md and starter governance files from core-rules (%s).' "$LAST_SHA")
                 gh pr create --repo "$TARGET_REPO" --head bot/bootstrap-core-rules \
-                  --title "chore: bootstrap core-rules governance ($LAST_SHA)" \
-                  --body "Bootstraps CORE_RULES.md and starter governance files from core-rules ($LAST_SHA)."
+                  --title "chore: bootstrap core-rules governance ($LAST_SHA)" --body "$pr_body"
               fi
             fi
           fi
@@ -139,7 +132,7 @@ jobs:
           if [ "$CREATE_OPS" = "true" ] && ! git ls-remote --exit-code --heads "https://github.com/$TARGET_REPO.git" agent-ops >/dev/null 2>&1; then
             git init -b agent-ops tmp_ops
             git -C tmp_ops remote add origin "https://github.com/$TARGET_REPO.git"
-            render_template "${GITHUB_WORKSPACE}/templates/DASHBOARD_README.md" tmp_ops/README.md
+            render_template "$GITHUB_WORKSPACE/templates/DASHBOARD_README.md" tmp_ops/README.md
             git -C tmp_ops config user.name "core-rules-sync[bot]"
             git -C tmp_ops config user.email "noreply@github.com"
             git -C tmp_ops add README.md
@@ -147,31 +140,22 @@ jobs:
             git -C tmp_ops push -u origin agent-ops
           fi
 
-      - name: Register repository for future syncs
+      - name: Register the target for future manual syncs
         env:
           GH_TOKEN: ${{ github.token }}
           TARGET_REPO: ${{ inputs.repo }}
-          SYNC_MODE: ${{ inputs.sync_mode }}
         shell: bash
         run: |
           set -euo pipefail
-          changed=false
-          if ! grep -Fqx "$TARGET_REPO" repos.txt && ! grep -Fqx "$TARGET_REPO auto-merge" repos.txt; then
-            entry="$TARGET_REPO"
-            [ "$SYNC_MODE" = "auto-merge" ] && entry="$TARGET_REPO auto-merge"
-            printf '%s\n' "$entry" >> repos.txt
-            changed=true
-          elif [ "$SYNC_MODE" = "auto-merge" ] && ! grep -Fqx "$TARGET_REPO auto-merge" repos.txt; then
-            sed -i "s|^$TARGET_REPO$|$TARGET_REPO auto-merge|" repos.txt
-            changed=true
+          if grep -Fqx "$TARGET_REPO" repos.txt; then
+            echo "Target is already registered."
+            exit 0
           fi
-
-          if [ "$changed" = "true" ]; then
-            content=$(base64 repos.txt | tr -d '\r\n')
-            current_sha=$(gh api "repos/$GITHUB_REPOSITORY/contents/repos.txt" --jq .sha)
-            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/repos.txt" \
-              --field message="chore: register $TARGET_REPO" \
-              --field content="$content" \
-              --field sha="$current_sha" \
-              --field branch=main >/dev/null
-          fi
+          printf '%s\n' "$TARGET_REPO" >> repos.txt
+          content=$(base64 repos.txt | tr -d '\r\n')
+          current_sha=$(gh api "repos/$GITHUB_REPOSITORY/contents/repos.txt" --jq .sha)
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/repos.txt" \
+            --field message="chore: register target repository" \
+            --field content="$content" \
+            --field sha="$current_sha" \
+            --field branch=main >/dev/null
