@@ -20,4 +20,16 @@ if gh_retry issue list >/dev/null 2>&1; then
 fi
 [ "$attempts" -eq 3 ] || { echo "Dashboard retry bound was not three attempts." >&2; exit 1; }
 
+attempts=0
+gh() {
+  attempts=$((attempts + 1))
+  if [ "$attempts" -eq 3 ]; then printf 'recovered\n'; return 0; fi
+  return 1
+}
+result=$(gh_retry issue list)
+[ "$attempts" -eq 3 ] && [ "$result" = "recovered" ] || {
+  echo "Dashboard retry helper did not recover on the final allowed attempt." >&2
+  exit 1
+}
+
 echo "Dashboard bounded-retry test passed."
