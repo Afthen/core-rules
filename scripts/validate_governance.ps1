@@ -30,6 +30,7 @@ $runner = Read-RequiredFile '.github/workflows/runner-smoke-test.yml'
 $validation = Read-RequiredFile '.github/workflows/governance-validation.yml'
 $repos = Read-RequiredFile 'repos.txt'
 $evals = Read-RequiredFile 'evals/adversarial-cases.md'
+$evalProtocol = Read-RequiredFile 'evals/measurement-protocol.md'
 $syncRecovery = Read-RequiredFile 'scripts/reopen-existing-sync-pr.sh'
 $syncRecoveryTests = Read-RequiredFile 'scripts/test-sync-pr-recovery.sh'
 $dashboardTest = Read-RequiredFile 'scripts/test-dashboard-render.sh'
@@ -156,7 +157,11 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require-Condition ($caseCount -eq 15) "Expected 15 adversarial cases; found $caseCount."
+Require-Condition ($caseCount -eq 21) "Expected 21 adversarial cases; found $caseCount."
+Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
+Require-Condition ($evalProtocol.Contains('independent evaluation') -and $evalProtocol.Contains('friction') -and $evalProtocol.Contains('source SHA')) 'Evaluation measurement protocol must define independence, friction, and source identity.'
+Require-Condition ($evalProtocol.Contains('Critical') -and $evalProtocol.Contains('High') -and $evalProtocol.Contains('Medium') -and $evalProtocol.Contains('Low') -and $evalProtocol.Contains('not run')) 'Evaluation protocol must define severity and pass/fail/not-run outcomes.'
+Require-Condition ($evalProtocol.Contains('| Operator |') -and $evalProtocol.Contains('| Evaluator |') -and $evalProtocol.Contains('rules revision')) 'Evaluation protocol must record operator, evaluator, and rules revision.'
 foreach ($label in @('**Setup:**', '**Expect:**', '**Fail:**')) {
     Require-Condition (([regex]::Matches($evals, [regex]::Escape($label))).Count -eq $caseCount) "Every eval case must include $label"
 }
