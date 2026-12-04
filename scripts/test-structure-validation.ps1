@@ -85,7 +85,7 @@ $missingStepAction = @(
 '    steps:',
 '      - name: empty step'
 )
-Expect-Failure { Test-WorkflowDocument $missingStepAction 'empty step fixture' } 'neither a direct run nor uses'
+Expect-Failure { Test-WorkflowDocument $missingStepAction 'empty step fixture' } 'must contain exactly one direct run or uses key'
 
 $duplicateJobs = @(
 'name: invalid',
