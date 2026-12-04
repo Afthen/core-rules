@@ -109,8 +109,8 @@ function Test-WorkflowDocument([string[]] $lines, [string] $name) {
                 $stepIndexes += [pscustomobject]@{ Index = $i; Name = $Matches[1] }
             }
         }
-        if ($stepIndexes.Count -eq 0) { throw "Workflow $name job $jobName has no named steps." }
         if ($stepItemCount -ne $stepIndexes.Count) { throw "Workflow $name job $jobName contains an unnamed or malformed step item." }
+        if ($stepIndexes.Count -eq 0) { throw "Workflow $name job $jobName has no named steps." }
         Assert-UniqueKeys @($stepIndexes | ForEach-Object { $_.Name }) "$name job $jobName steps"
 
         for ($i = 0; $i -lt $stepIndexes.Count; $i++) {
