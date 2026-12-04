@@ -92,6 +92,54 @@ $duplicateJobs = @(
 )
 Expect-Failure { Test-WorkflowDocument $duplicateJobs 'duplicate fixture' } 'Duplicate YAML mapping key'
 
+$duplicateJobKeys = @(
+'name: invalid',
+'on:',
+'  push:',
+'permissions:',
+'  contents: read',
+'jobs:',
+'  validate:',
+'    runs-on: ubuntu-latest',
+'    runs-on: windows-latest',
+'    steps:',
+'      - name: validate',
+'        run: echo ok'
+)
+Expect-Failure { Test-WorkflowDocument $duplicateJobKeys 'duplicate job-key fixture' } 'Duplicate YAML mapping key'
+
+$duplicateStepKeys = @(
+'name: invalid',
+'on:',
+'  push:',
+'permissions:',
+'  contents: read',
+'jobs:',
+'  validate:',
+'    runs-on: ubuntu-latest',
+'    steps:',
+'      - name: validate',
+'        run: echo ok',
+'        uses: actions/checkout@v4'
+)
+Expect-Failure { Test-WorkflowDocument $duplicateStepKeys 'duplicate step-key fixture' } 'Duplicate YAML mapping key'
+
+$duplicateTriggers = @(
+'name: invalid',
+'on:',
+'  push:',
+'  push:',
+'permissions:',
+'  contents: read',
+'jobs:',
+'  validate:',
+'    runs-on: ubuntu-latest',
+'    steps:',
+'      - name: validate',
+'        run: echo ok'
+)
+Expect-Failure { Test-WorkflowDocument $duplicateTriggers 'duplicate trigger fixture' } 'Duplicate YAML mapping key'
+
 $markdown = "# Real heading" + [Environment]::NewLine + "~~~md" + [Environment]::NewLine + "# Fake heading" + [Environment]::NewLine + "~~~"
 $headings = Get-MarkdownHeadings $markdown
 if ($headings -notcontains 'Real heading' -or $headings -contains 'Fake heading') {
