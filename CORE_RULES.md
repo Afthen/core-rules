@@ -2,7 +2,7 @@
 > Canonical universal ruleset. Any synchronized copies are derived read-only snapshots.
 
 ## 0. Authority, Precedence & Inheritance
-1. **Explicit current owner instructions** — the direct prompt, or an owner-account issue/comment that carries no agent marker (see I-09).
+1. **Explicit current owner instructions** — the direct prompt, or an owner-account issue/comment whose human authorship and intent are independently clear under I-09.
 2. **Repository-local `AGENTS.md`** and its declared operating contract (context records, domain specs/tests, local gates).
 3. **This `CORE_RULES.md`** (universal invariants and execution discipline).
 4. **Historical issues, PRs, and logs** (context only; superseded decisions do not override current authority).
