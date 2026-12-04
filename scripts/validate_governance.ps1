@@ -33,6 +33,8 @@ $syncRecoveryTests = Read-RequiredFile 'scripts/test-sync-pr-recovery.sh'
 
 Require ($readme.Contains('Concrete external project owner/name identifiers belong only in `repos.txt`')) 'README must document the external identifier boundary.'
 Require ($readme.Contains('[`BOOTLOADER.md`](BOOTLOADER.md)')) 'README must link to the canonical bootloader.'
+Require ($readme.Contains('Choose repository visibility deliberately.')) 'README must distinguish intentionally public projects from repositories that must remain private.'
+Require (-not $readme.Contains('Keep every repository private')) 'README must not impose a universal private-visibility rule that conflicts with registered public projects.'
 Require ($readme.Contains('only the target repository connection is needed')) 'README must explain the standard boot path.'
 
 foreach ($phrase in @(
