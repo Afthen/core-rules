@@ -71,8 +71,8 @@ jobs:
           }
 
           gh auth setup-git
-          LAST_SHA="$GITHUB_SHA"
-          sync_branch="bot/core-rules-sync-${GITHUB_SHA:0:12}"
+          LAST_SHA="$RULES_COMMIT"
+          sync_branch="bot/core-rules-sync-${LAST_SHA:0:12}"
           echo "Sync source: core-rules@$LAST_SHA; target: $TARGET_REPO"
 
           rm -rf tmp_target
