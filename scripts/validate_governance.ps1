@@ -219,7 +219,7 @@ foreach ($phrase in @(
     'same four-field body schema',
     'single-owner, acyclic structural parent-child relation',
     'non-owning',
-    'do not invent phases or children'
+    'Do not invent phases or children'
 )) {
     Require-Contains $master $phrase "Master Plan template contract missing: $phrase"
 }
