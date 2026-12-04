@@ -18,6 +18,9 @@ $core = Read-RequiredFile 'CORE_RULES.md'
 $readme = Read-RequiredFile 'README.md'
 $bootloader = Read-RequiredFile 'BOOTLOADER.md'
 $agents = Read-RequiredFile 'templates/AGENTS.md'
+$agentsIndexTemplate = Read-RequiredFile 'templates/AGENTS.index.json'
+$agentsIndex = Read-RequiredFile 'AGENTS.index.json'
+$agentContractTests = Read-RequiredFile 'scripts/test-agent-contract-discovery.ps1'
 $dashboard = Read-RequiredFile 'templates/DASHBOARD_README.md'
 $master = Read-RequiredFile 'templates/MASTER_PLAN_ISSUE.md'
 $dashWorkflow = Read-RequiredFile 'templates/update-dashboard.yml'
@@ -153,6 +156,16 @@ Require-Condition ($readme.Contains('latest commit that changed `CORE_RULES.md`'
 
 Require-Condition ($agents.Contains('<!-- authored-by:assistant')) 'AGENTS template must define the agent marker.'
 Require-Condition ($agents.Contains('Standing Approvals')) 'AGENTS template must define owner-managed standing approvals.'
+$indexTemplateObject = $agentsIndexTemplate | ConvertFrom-Json
+$indexObject = $agentsIndex | ConvertFrom-Json
+Require-Condition ($indexTemplateObject.schemaVersion -eq 1 -and $indexTemplateObject.contracts -is [array] -and $indexTemplateObject.contracts.Count -eq 0) 'Starter AGENTS index must be a valid empty schema-v1 registry.'
+Require-Condition ($indexObject.schemaVersion -eq 1 -and $indexObject.contracts -is [array]) 'Repository AGENTS index must be a schema-v1 contract array.'
+Require-Condition ($bootstrap.Contains('templates/AGENTS.index.json') -and $bootstrap.Contains('tmp_target/AGENTS.index.json')) 'Bootstrap must install the starter nested-contract index.'
+Require-Condition ($agentContractTests.Contains('Duplicate nested contract scope') -and $agentContractTests.Contains('Non-root inheritance') -and $agentContractTests.Contains('Multi-level nested discovery') -and $agentContractTests.Contains('Unindexed nested AGENTS.md')) 'Nested-contract fixtures must cover duplicate, inheritance, multi-level, and unindexed cases.'
+Require-Condition (Test-Path -LiteralPath (Join-Path $root 'AGENTS.md') -PathType Leaf) 'Repository root AGENTS.md is required.'
+Require-Condition (Test-Path -LiteralPath (Join-Path $root 'AGENTS.index.json') -PathType Leaf) 'Explicit nested AGENTS index is required.'
+Require-Contains $agents 'bounded nested-contract discovery' 'AGENTS template must define bounded nested contract discovery.'
+Require-Contains $agents 'cannot define Standing Approvals' 'Nested contracts must not define standing approvals.'
 Require-Condition ($agents.Contains('Never comment on a `[MASTER PLAN]` issue')) 'AGENTS template must prohibit Master Plan comments.'
 Require-Condition ($agents.Contains('edit only comments carrying the agent marker')) 'AGENTS template must define marker-safe edits.'
 Require-Condition ($master.Contains('<!-- MASTER PLAN INVARIANT:')) 'Master Plan template must carry its body-only warning.'
@@ -205,5 +218,8 @@ Require-Condition ($runner.Contains('workflow_dispatch:') -and $runner.Contains(
 Require-Condition (-not $runner.ToLowerInvariant().Contains('python')) 'Runner readiness must not depend on user-profile Python.'
 Require-Condition ($validation.Contains('validate_governance.ps1')) 'Governance workflow must execute this regression suite.'
 Require-Condition ($validation.Contains('pull_request:') -and $validation.Contains('push:')) 'Governance validation must run automatically on PRs and pushes.'
+
+& (Join-Path $PSScriptRoot 'test-rule-overrides.ps1')
+& (Join-Path $PSScriptRoot 'test-agent-contract-discovery.ps1')
 
 Write-Output "Governance validation passed: $($registeredTargets.Count) registered targets; I-01..I-10; enforcement map; $caseCount adversarial cases; bootloader; issue protocol; templates; approval-safe workflows."
