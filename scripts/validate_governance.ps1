@@ -214,7 +214,7 @@ foreach ($phrase in @(
     Require-Contains $readme $phrase "README candidate-plan contract missing: $phrase"
 }
 foreach ($phrase in @(
-    'Exactly one body-only, zero-comment root per merge candidate',
+    'Exactly one body-only root per merge candidate',
     'Recursive Issue Hierarchy',
     'same four-field body schema',
     'single-owner, acyclic structural parent-child relation',
@@ -261,7 +261,7 @@ Require-Condition ($dashboardEscapeTest.Contains('escape_markdown') -and $dashbo
 Require-Condition ($dashboardRetryTest.Contains('gh_retry issue list') -and $dashboardRetryTest.Contains('attempts') -and $dashboardRetryTest.Contains('recovered')) 'Dashboard retry test must verify bounded failure and successful recovery within the retry limit.'
 Require-Condition ($dashWorkflow.Contains('recent_closed_prs=$(gh_retry pr list') -and $dashWorkflow.Contains('## Recently Closed Pull Requests')) 'Dashboard must project recent closed pull requests from the live PR source.'
 Require-Condition ($dashWorkflow.Contains('types: [opened, edited, closed, reopened, labeled, unlabeled]') -and $dashWorkflow.Contains('types: [opened, edited, closed, reopened]')) 'Dashboard refresh triggers must include issue label removal and pull-request title edits.'
-Require-Condition ($readme.Contains('five most recently closed issues and PRs') -and $readme.Contains('issue bodies and comments remain in GitHub Issues') -and $readme.Contains('recursive child-issue hierarchy') -and $readme.Contains('diff mode')) 'README must document recursive issue-linked planning, diff-mode bodies, dashboard scope, and source-of-truth boundary.'
+Require-Condition ($readme.Contains('five most recently closed issues and PRs') -and $readme.Contains('issue bodies and comments remain in GitHub Issues') -and $readme.Contains('hierarchy is recursively linked through child GitHub Issues') -and $readme.Contains('diff mode')) 'README must document recursive issue-linked planning, diff-mode bodies, dashboard scope, and source-of-truth boundary.'
 Require-Condition ($dashWorkflow.Contains('ref: ${{ github.event.repository.default_branch }}')) 'Dashboard workflow must explicitly check out the repository default branch, not a pull-request merge ref.'
 Require-Condition ($dashWorkflow.Contains('if: ${{ github.event_name != ''pull_request'' || github.event.pull_request.head.repo.full_name == github.repository }}')) 'Dashboard write workflow must skip fork pull requests.'
 Require-Contains $bootstrap 'workflow_dispatch:' 'Bootstrap must be manually dispatched.'
