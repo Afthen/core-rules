@@ -11,6 +11,7 @@ function Expect-Failure([scriptblock] $action, [string] $message) {
 }
 
 Test-RuleOverrideTable $core $template
+Test-DomainRuleIdentifiers $template
 $valid = $template.Replace('| <None> | <None> | <None> | <None> | No procedural overrides are currently declared. | <None> |','| E-03 | L3/L4 | planning depth | L3 | Scale down planning for bounded single-team tasks while preserving multi-PR gates | Review at phase end |')
 Test-RuleOverrideTable $core $valid
 
@@ -34,5 +35,8 @@ Expect-Failure { Test-RuleOverrideTable $core $wrongTier } 'does not match the r
 
 $missingRationale = $valid.Replace('| E-03 | L3/L4 | planning depth | L3 | Scale down planning for bounded single-team tasks while preserving multi-PR gates |','| E-03 | L3/L4 | planning depth | L3 | <Rationale> | Review at phase end |')
 Expect-Failure { Test-RuleOverrideTable $core $missingRationale } 'missing required metadata'
+
+$duplicateDomainIds = $template.Replace('**D-02:**','**D-01:**')
+Expect-Failure { Test-DomainRuleIdentifiers $duplicateDomainIds } 'Domain rule identifiers must be unique'
 
 Write-Output 'Stable rule-ID and explicit override metadata tests passed.'
