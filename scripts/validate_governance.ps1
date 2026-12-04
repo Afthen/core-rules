@@ -198,7 +198,6 @@ if ($runner.Contains('pull_request:')) {
 else {
     Require ($validation.Contains('runs-on: ubuntu-latest')) 'After self-hosted pull-request triggers are removed, governance validation must use an ephemeral hosted runner.'
 }
-Require (-not $runner.Contains('pull_request:') -or $runner.Contains('pull_request:')) 'Runner trigger configuration must be inspectable.'
 Require (-not $runner.ToLowerInvariant().Contains('python')) 'Runner readiness must not depend on user-profile Python.'
 Require ($validation.Contains('validate_governance.ps1')) 'Governance workflow must execute this regression suite.'
 Require ($validation.Contains('validate-structure.ps1') -and $validation.Contains('test-structure-validation.ps1')) 'Governance workflow must run structural validation and fixture tests.'
