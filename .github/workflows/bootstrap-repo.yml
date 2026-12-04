@@ -69,8 +69,8 @@ jobs:
           }
           gh auth setup-git
           gh repo view "$TARGET_REPO" >/dev/null
-          LAST_SHA="$GITHUB_SHA"
-          bootstrap_branch="bot/bootstrap-core-rules-${GITHUB_SHA:0:12}"
+          LAST_SHA="$RULES_COMMIT"
+          bootstrap_branch="bot/bootstrap-core-rules-${LAST_SHA:0:12}"
 
           render_template() {
             escaped_project_name=$(printf '%s' "$PROJECT_NAME" | sed 's/[\\&|]/\\&/g')
