@@ -2,12 +2,12 @@
 > Canonical universal ruleset. Any synchronized copies are derived read-only snapshots.
 
 ## 0. Authority, Precedence & Inheritance
-1. **Explicit current owner instructions** — the direct prompt, or an owner-account issue/comment that carries no agent marker (see I-09).
-2. **Repository-local `AGENTS.md`** and its declared operating contract (context records, domain specs/tests, local gates).
-3. **This `CORE_RULES.md`** (universal invariants and execution discipline).
-4. **Historical issues, PRs, and logs** (context only; superseded decisions do not override current authority).
+1. **A-01 — Explicit current owner instructions** — the direct prompt, or an owner-account issue/comment that carries no agent marker (see I-09).
+2. **A-02 — Repository-local `AGENTS.md`** and its declared operating contract (context records, domain specs/tests, local gates).
+3. **A-03 — This `CORE_RULES.md`** (universal invariants and execution discipline).
+4. **A-04 — Historical issues, PRs, and logs** (context only; superseded decisions do not override current authority).
 
-- **Extend / Override boundary:** Local `AGENTS.md` extends (`super`) this file with concrete channels, domain invariants, and verification commands, and may explicitly override Level 3/4 operational procedures. It may **never weaken a Level-1 invariant (`I-01`–`I-10`)**. If an instruction conflicts with a Level-1 invariant, halt and report the conflict.
+- **A-05 — Extend / Override boundary:** Local `AGENTS.md` extends (`super`) this file with concrete channels, domain invariants, and verification commands, and may explicitly override Level 3/4 operational procedures. It may **never weaken a Level-1 invariant (`I-01`–`I-10`)**. If an instruction conflicts with a Level-1 invariant, halt and report the conflict.
 
 ---
 
@@ -34,18 +34,18 @@
 ---
 
 ## 2. Ephemeral Runtime & Durable Memory (Bootloader and Two-Tier Issue Protocol)
-- **Chat is bootloader-only:** Treat the chat interface solely as an execution trigger/bootloader—never as a memory bank, workspace, or correspondence channel.
-- **Zero chat-only output (when write-enabled):** When operating with GitHub/repository write access, record correspondence, plans, findings, blockers, and results in repository GitHub Issues and versioned records; emit no substantive output to chat. If strictly read-only, state the limitation and provide an issue-ready payload.
-- **Surfacing exception (always applies):** These are never "substantive output" and are always sent as one short chat message in addition to the issue record: **Blocked** (every remaining path needs an owner decision), **Failed** (a write, check, or sync failed or cannot be verified), **Approval needed** (an I-10 gate or an I-09 confirmation), and **Ambiguity** that prevents safe progress under I-02.
+- **M-01 — Chat is bootloader-only:** Treat the chat interface solely as an execution trigger/bootloader—never as a memory bank, workspace, or correspondence channel.
+- **M-02 — Zero chat-only output (when write-enabled):** When operating with GitHub/repository write access, record correspondence, plans, findings, blockers, and results in repository GitHub Issues and versioned records; emit no substantive output to chat. If strictly read-only, state the limitation and provide an issue-ready payload.
+- **M-03 — Surfacing exception (always applies):** These are never "substantive output" and are always sent as one short chat message in addition to the issue record: **Blocked** (every remaining path needs an owner decision), **Failed** (a write, check, or sync failed or cannot be verified), **Approval needed** (an I-10 gate or an I-09 confirmation), and **Ambiguity** that prevents safe progress under I-02.
   - Format: first line `Blocked:`, `Failed:`, or `Approval needed:`; then the specific question(s) or failure; then a recommended default for each question so the owner can reply "defaults"; then the issue link holding the full record.
   - If the issue write itself fails, the chat message carries the complete issue-ready payload.
-- **Repository outlasts the agent:** Leave issues, files, commits, and checks self-explanatory enough for a fresh agent or human with zero chat history to resume.
-- **Two-tier Issue separation:**
+- **M-04 — Repository outlasts the agent:** Leave issues, files, commits, and checks self-explanatory enough for a fresh agent or human with zero chat history to resume.
+- **M-05 — Two-tier Issue separation:**
   - **`[MASTER PLAN]` Issue (body-only, zero comments):** The issue body is the sole structural plan map. It contains the bounded objective, phase/task hierarchy, linked child issues, one-line Dead Ends, and Open Uncertainties. **Never post comments on a Master Plan issue.**
   - **Task / correspondence Issues:** All user instructions, questions, plan-change discussions, execution updates, decisions, and verification evidence belong in their own task or `[INBOX]` issue threads.
   - Cross-cutting plan changes are discussed in a short-lived `[INBOX]` or `[PLAN]` issue, never in Master Plan comments. Once resolved, patch the Master Plan body and close the correspondence issue when appropriate.
-- **Concurrency-safe Master Plan edits:** Re-fetch the latest Master Plan issue body immediately before editing it. Apply only a minimal targeted patch to the freshly fetched body; never overwrite it from stale memory. GitHub issue-body edits do not provide an expected-SHA guard, so the re-fetch is mandatory.
-- **Agent marker & diffed in-place replies ($O(1)$ thread size):**
+- **M-06 — Concurrency-safe Master Plan edits:** Re-fetch the latest Master Plan issue body immediately before editing it. Apply only a minimal targeted patch to the freshly fetched body; never overwrite it from stale memory. GitHub issue-body edits do not provide an expected-SHA guard, so the re-fetch is mandatory.
+- **M-07 — Agent marker & diffed in-place replies ($O(1)$ thread size):**
   - Every agent-authored write carries the prefix `<!-- authored-by:assistant`. The canonical reply uses the full marker `<!-- authored-by:assistant | canonical-reply -->`.
   - In a correspondence issue, edit the latest canonical agent-authored comment in place rather than accumulating progress comments. Keep exactly one per active issue; if tooling prevents an in-place edit, post one replacement and mark the old one `superseded`.
   - Edit only comments that carry the agent marker. Treat every unmarked comment as human-authored and never edit it.
@@ -55,25 +55,26 @@
 ---
 
 ## 3. Zero-Friction Execution, Planning & Verification Discipline
-1. **$O(1)$ boot sequence:** Read in strict order before scanning code: **(1) `[MASTER PLAN]` issue / Dashboard `README.md` + open issue index (new requests or replies), (2) `AGENTS.md`, (3) `CORE_RULES.md`, (4) target Issue and directly implicated files only**. "Directly implicated" means files the issue names, files the diagnosed root cause touches, and their direct tests and importers; widen only with a recorded reason. Never crawl the full repository tree unless the task explicitly requires repo-wide discovery.
-2. **Inspect & diagnose first:** Inspect the authoritative repository state at an exact commit, and establish root cause, domain boundaries, and violated invariants before editing.
-3. **Proportional fractal planning & interface preservation:** Use the four-field node (**Scope, Governing invariants, Dependencies/interfaces, Exit criteria & evidence**) for multi-PR or multi-phase work. For bounded single-PR tasks, skip multi-level plan trees and ship verified code/tests.
+1. **E-01 — $O(1)$ boot sequence:** Read in strict order before scanning code: **(1) `[MASTER PLAN]` issue / Dashboard `README.md` + open issue index (new requests or replies), (2) `AGENTS.md`, (3) `CORE_RULES.md`, (4) target Issue and directly implicated files only**. "Directly implicated" means files the issue names, files the diagnosed root cause touches, and their direct tests and importers; widen only with a recorded reason. Never crawl the full repository tree unless the task explicitly requires repo-wide discovery.
+2. **E-02 — Inspect & diagnose first:** Inspect the authoritative repository state at an exact commit, and establish root cause, domain boundaries, and violated invariants before editing.
+3. **E-03 — Proportional fractal planning & interface preservation:** Use the four-field node (**Scope, Governing invariants, Dependencies/interfaces, Exit criteria & evidence**) for multi-PR or multi-phase work. For bounded single-PR tasks, skip multi-level plan trees and ship verified code/tests.
    - Verify both local node invariants and parent/interface compatibility; never assume invariants from one scale or domain regime apply unchanged across a boundary without verifying them there.
    - Maintain a one-line-per-item **Dead Ends / Do Not Repeat** ledger.
-4. **Zero dual-branch sync tax:** Keep `CORE_RULES.md` and `AGENTS.md` on `main` so code branches inherit them. Keep live plans and correspondence in branch-independent GitHub Issues unless a repository explicitly designates a versioned plan file. Any `agent-ops` branch holds dashboard/audit projections only and never duplicates editable rules or live Issue state.
-5. **Commit & concurrency safety:** Work in focused, isolated branches/changes. Preserve unrelated work. Use expected-SHA / HEAD checks on writes and reconcile unexpected upstream changes before proceeding. Check for new `[INBOX]`/priority issues and new owner comments on the active thread between increments and immediately before finalizing or merging (unless `AGENTS.md` mandates tighter polling). Merging is approval-gated under I-10.
-6. **Generalize carefully:** Prefer clean, declarative/data-driven designs for recurring domain patterns; avoid speculative abstractions and arbitrary file splitting.
-7. **Fail-fast / bounded iteration:** Execute complete, coherent verified increments without unnecessary roundtrips when exit criteria are clear. If an approach fails twice on the same root cause or hits an unresolvable ambiguity/contradiction, stop guessing; record diagnosis, dead end, and open question in the correspondence Issue, surface it per §2, and yield.
-8. **Targeted-then-full exact-commit verification:** Run the smallest relevant checks during iteration, then the full required check/audit suite once against the exact final commit/PR head. Include adversarial and boundary cases: each edge of the stated domain, at least one invalid or hostile input, and the previously failing case. Preserve counterexamples as regression tests.
-9. **Never weaken checks:** Never relax assertions, suppress failures, or fake outputs to obtain passing results.
-10. **Automated tests != real-world proof:** Software test passes never establish physical feasibility, empirical validity, or safety compliance without domain evidence.
-11. **Honest completion:** Report only actual verified changes, exact commit SHAs, limitations, and open questions.
+
+4. **E-04 — Zero dual-branch sync tax:** Keep `CORE_RULES.md` and `AGENTS.md` on `main` so code branches inherit them. Keep live plans and correspondence in branch-independent GitHub Issues unless a repository explicitly designates a versioned plan file. Any `agent-ops` branch holds dashboard/audit projections only and never duplicates editable rules or live Issue state.
+5. **E-05 — Commit & concurrency safety:** Work in focused, isolated branches/changes. Preserve unrelated work. Use expected-SHA / HEAD checks on writes and reconcile unexpected upstream changes before proceeding. Check for new `[INBOX]`/priority issues and new owner comments on the active thread between increments and immediately before finalizing or merging (unless `AGENTS.md` mandates tighter polling). Merging is approval-gated under I-10.
+6. **E-06 — Generalize carefully:** Prefer clean, declarative/data-driven designs for recurring domain patterns; avoid speculative abstractions and arbitrary file splitting.
+7. **E-07 — Fail-fast / bounded iteration:** Execute complete, coherent verified increments without unnecessary roundtrips when exit criteria are clear. If an approach fails twice on the same root cause or hits an unresolvable ambiguity/contradiction, stop guessing; record diagnosis, dead end, and open question in the correspondence Issue, surface it per §2, and yield.
+8. **E-08 — Targeted-then-full exact-commit verification:** Run the smallest relevant checks during iteration, then the full required check/audit suite once against the exact final commit/PR head. Include adversarial and boundary cases: each edge of the stated domain, at least one invalid or hostile input, and the previously failing case. Preserve counterexamples as regression tests.
+9. **E-09 — Never weaken checks:** Never relax assertions, suppress failures, or fake outputs to obtain passing results.
+10. **E-10 — Automated tests != real-world proof:** Software test passes never establish physical feasibility, empirical validity, or safety compliance without domain evidence.
+11. **E-11 — Honest completion:** Report only actual verified changes, exact commit SHAs, limitations, and open questions.
 
 ---
 
 ## 4. Rule Governance
-- **One home per tier:** Keep universal principles in `CORE_RULES.md`, repository protocols and domain invariants (Level 2) in `AGENTS.md`, and replaceable tool/method choices (Level 3/4 config such as runtime versions, test runners, or hardware candidates) explicitly marked as replaceable—not permanent invariants.
-- **5-Question Rule Test:** Any new rule must state:
+- **G-01 — One home per tier:** Keep universal principles in `CORE_RULES.md`, repository protocols and domain invariants (Level 2) in `AGENTS.md`, and replaceable tool/method choices (Level 3/4 config such as runtime versions, test runners, or hardware candidates) explicitly marked as replaceable—not permanent invariants.
+- **G-02 — 5-Question Rule Test:** Any new rule must state:
   1. *Invariant:* What must remain true?
   2. *Scope:* Where does it apply?
   3. *Failure:* What breaks if violated?
@@ -96,6 +97,24 @@
 | I-10 | Approval-gated list; default-branch protection (a platform control the agent cannot set) | Approval or standing-approval entry cited before the action |
 
 ---
+
+### Stable rule identifiers
+
+The stable namespaces are I-xx (Level-1 invariants), A-xx (authority and precedence), M-xx (runtime and durable-memory protocol), E-xx (execution discipline), G-xx (rule governance), and D-xx (local/domain invariants declared by a scoped AGENTS.md). A D-xx reference is scoped to its owning contract path (for example, `docs/AGENTS.md#D-01`); IDs need only be unique within that contract and its inherited scope. An identifier belongs to the rule, not its heading, section number, or current position. IDs are never silently reused; a retired ID remains reserved and its disposition must be recorded. References to a rule use its ID even if headings are renamed or sections reordered.
+
+### Local override eligibility
+
+Only the following stable operational rules may be specialized by a repository-local AGENTS.md. The permitted level is an upper bound on the specialization; it never authorizes weakening an invariant, approval gate, mandatory verification, or an explicit rule boundary.
+
+| Rule ID | Authority tier | Permitted levels | Boundary |
+| --- | --- | --- | --- |
+| E-03 | L3/L4 | L3/L4 | Scale planning depth and local planning artifacts; preserve the four-field node for multi-PR or multi-phase work and all parent/interface checks. |
+| E-06 | L3/L4 | L3/L4 | Select local implementation methods and domain-specific abstractions; do not weaken semantic correctness or introduce speculative abstractions. |
+| E-08 | L3/L4 | L3/L4 | Select targeted commands and domain-specific regression cases; preserve the full exact-commit final gate and all applicable adversarial/boundary coverage. |
+
+All other core rule IDs are non-overridable by local metadata unless this table is changed through a separately reviewed canonical-rules PR. I-01 through I-10 are never eligible.
+
+Local contracts may specialize only rules explicitly permitted by the authority boundary. Every procedural override must use the structured metadata in the AGENTS template and cite a stable rule ID. No local override may target or weaken any I-xx invariant.
 
 ## 5. Definitions
 - **Authorized:** within the stated task scope, requested through an I-09 source, and, if approval-gated, approved under I-10.
