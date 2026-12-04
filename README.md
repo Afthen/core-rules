@@ -9,6 +9,7 @@ Canonical source of universal operating invariants and agent execution disciplin
 
 ## Architecture
 - **`CORE_RULES.md`** — Single writable source of universal rules and execution discipline.
+- **Shared-account authorship boundary:** An absent agent marker is not proof of human authorship; unmarked owner-account content is only a candidate instruction when human authorship and intent are independently clear. I-10 approvals require the owner's direct prompt.
 - **`.github/workflows/sync-rules.yml`** — Manually publishes a derived `CORE_RULES.md` snapshot to one explicitly selected repository per dispatch. It opens or updates a PR; it never merges it.
 - **`.github/workflows/bootstrap-repo.yml`** — One-click scaffolding for a specifically named new or existing project repository; optionally installs issue/PR dashboard automation and creates a dashboard-only `agent-ops` branch.
 - **`.github/workflows/governance-validation.yml`** — Automatically validates governance contracts and workflow/template integration on pushes and pull requests.
@@ -45,7 +46,7 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 - Secrets are not inspectable by workflow source; a missing/under-scoped `CORE_SYNC_TOKEN` will cause sync/bootstrap jobs to fail visibly.
 
 ## Security Model & Limits
-- **Shared identity.** The agent acts through the owner's account, so GitHub authorship cannot tell owner from agent. The agent marker (`<!-- authored-by:assistant`) is therefore load-bearing: unmarked owner-account items are treated as human, marked items as data (`I-09`).
+- **Shared identity.** The agent acts through the owner's account, so GitHub authorship cannot tell owner from agent. The agent marker (`<!-- authored-by:assistant`) is a conservative routing annotation, not authentication. Marked items are data; an absent marker does not prove human authorship. Unmarked owner-account content is only a candidate instruction when human authorship and intent are independently clear; ambiguous approval requests require direct owner confirmation (`I-09`, `I-10`).
 - **Behavioral rules are not technical controls.** `I-09`/`I-10` shape agent behavior; they do not stop it. On every default branch, enable branch protection that blocks force-pushes and deletions and requires status checks. Those are platform controls the agent's rules cannot override.
 - **Choose repository visibility deliberately.** Keep `core-rules` and any repository containing private research, sensitive data, or credentials private. A project may be public when intentionally published, as BSME Reviewer is; public visibility does not weaken the requirement to keep secrets out of source and to isolate privileged workflows. Never run untrusted fork or public-contributor code on a privileged self-hosted runner with repository credentials.
 - **Scope `CORE_SYNC_TOKEN`** to the registered repositories, with only the permissions listed above and a short expiry. It can write to every registered repository, so rotate it regularly.
