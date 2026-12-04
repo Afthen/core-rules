@@ -16,6 +16,7 @@ function Require([bool] $condition, [string] $message) {
 }
 
 $core = Read-RequiredFile 'CORE_RULES.md'
+. (Join-Path $PSScriptRoot 'rule-overrides.ps1')
 $readme = Read-RequiredFile 'README.md'
 $bootloader = Read-RequiredFile 'BOOTLOADER.md'
 $agents = Read-RequiredFile 'templates/AGENTS.md'
@@ -113,6 +114,7 @@ foreach ($prefix in @('A', 'M', 'E', 'G')) {
 Require ($core.Contains('IDs are never silently reused')) 'Core must define stable rule ID lifecycle.'
 Require ($agents.Contains('## 3b. Explicit Procedural Overrides')) 'AGENTS template must define explicit procedural override metadata.'
 Require ($agents.Contains('Level-1 invariant IDs I-01 through I-10 are forbidden targets.')) 'Local override metadata must forbid Level-1 invariant targets.'
+Test-RuleOverrideTable $core $agents
 
 $highest = 0
 foreach ($match in [regex]::Matches($core, '\*\*I-(\d\d) ')) {
