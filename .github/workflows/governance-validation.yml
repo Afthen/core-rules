@@ -45,7 +45,7 @@ jobs:
         run: bash scripts/test-sync-pr-recovery.sh
 
       - name: Test governance assertion helpers
-        shell: powershell
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
         working-directory: ${{ runner.temp }}/core-rules-source
         run: ./scripts/test-governance-assertions.ps1
 
