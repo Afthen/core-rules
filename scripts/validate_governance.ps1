@@ -156,7 +156,7 @@ Require (-not $sync.Contains('push:')) 'Sync must not run automatically on a can
 Require (-not $sync.Contains('gh pr merge')) 'Sync must never merge downstream rule PRs.'
 Require (-not $sync.Contains('--auto')) 'Sync must never enable downstream auto-merge.'
 Require (-not $sync.Contains('--force')) 'Sync must never force-push a downstream branch.'
-Require ($sync.Contains('--state all')) 'Sync must inspect closed as well as open PRs for an existing source-specific branch.'
+Require ($syncRecovery.Contains('--state all')) 'Recovery helper must inspect closed as well as open PRs for an existing source-specific branch.'
 Require ($sync.Contains('gh pr reopen')) 'Sync must reopen a closed, unmerged source-specific PR instead of becoming stranded.'
 Require ($sync.Contains('mergedAt')) 'Sync must distinguish a closed unmerged PR from a merged PR before reusing a branch.'
 Require ($sync.Contains('environment: rules-release')) 'Sync must declare the release environment.'
