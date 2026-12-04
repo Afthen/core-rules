@@ -13,6 +13,7 @@ Canonical source of universal operating invariants and agent execution disciplin
 - **`.github/workflows/sync-rules.yml`** — Manually publishes a derived `CORE_RULES.md` snapshot to one explicitly selected repository per dispatch. It opens or updates a PR; it never merges it.
 - **`.github/workflows/bootstrap-repo.yml`** — One-click scaffolding for a specifically named new or existing project repository; optionally installs issue/PR dashboard automation and creates a dashboard-only `agent-ops` branch.
 - **`.github/workflows/governance-validation.yml`** — Automatically validates governance contracts and workflow/template integration on pushes and pull requests.
+- **`docs/runner-boundary.md`** — Records runner suitability, triggers, token/secret boundaries, and why privileged release operations remain on the trusted Windows runner.
 - **`templates/`** — Starter `AGENTS.md` and empty `AGENTS.index.json`, static dashboard signpost, body-only Master Plan issue, and live dashboard workflow.
 - **Dashboard projection** — The generated `agent-ops` README shows the live Master Plan, open issues and PRs, plus the five most recently closed issues and PRs. It projects identifiers, titles, labels, branch names, and links only; issue bodies and comments remain in GitHub Issues.
 - **Nested `AGENTS.md` contracts** — Explicitly registered in `AGENTS.index.json` and resolved root-to-leaf for a target path by `scripts/resolve-agent-contracts.ps1`; discovery never recursively scans the repository.
