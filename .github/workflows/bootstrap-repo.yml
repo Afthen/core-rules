@@ -40,6 +40,7 @@ jobs:
               tr -d '\r\n' | base64 -d > "$output"
           }
           fetch_file CORE_RULES.md "$GITHUB_WORKSPACE/CORE_RULES.md"
+          fetch_file repos.txt "$GITHUB_WORKSPACE/repos.txt"
           mkdir -p "$GITHUB_WORKSPACE/templates"
           fetch_file templates/AGENTS.md "$GITHUB_WORKSPACE/templates/AGENTS.md"
           fetch_file templates/DASHBOARD_README.md "$GITHUB_WORKSPACE/templates/DASHBOARD_README.md"
