@@ -39,6 +39,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not extract the exact source snapshot.' }
           & (Join-Path $source 'scripts/validate_governance.ps1')
 
+      - name: Test explicit rule override metadata
+        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
+        working-directory: ${{ runner.temp }}/core-rules-source
+        run: ./scripts/test-rule-overrides.ps1
+
       - name: Test existing sync-PR recovery state machine
         shell: bash
         working-directory: ${{ runner.temp }}/core-rules-source
