@@ -148,6 +148,7 @@ Require ($master -match 'I-01.{1,3}I-10') 'Master Plan template must cite the co
 Require (-not $master.ToLowerInvariant().Contains('canonical status comment')) 'Master Plan template must not invite status comments.'
 
 Require ($dashboard.Contains('See [GitHub Issues]') -and $dashboard.Contains('Live Mission Dashboard')) 'Dashboard template must be a static signpost.'
+Require ($dashboard.Contains('body-only structural plan and receives no comments') -and $dashboard.Contains('read-only status projection') -and $dashboard.Contains('issue bodies and comments remain in GitHub Issues')) 'Dashboard signpost must distinguish the body-only Master Plan, task correspondence, and generated status projection.'
 Require (-not $dashboard.Contains('Current State') -and -not $dashboard.Contains('Active Plan Tree')) 'Static signpost must not duplicate live issue state.'
 foreach ($token in @('issues:', 'pull_request:', 'workflow_dispatch:', 'agent-ops', 'gh_retry issue list', 'gh_retry pr list')) {
     Require ($dashWorkflow.Contains($token)) "Dashboard workflow template missing $token."
