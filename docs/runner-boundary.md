@@ -8,7 +8,7 @@ This document classifies the current workflow jobs by privilege, trust boundary,
 | Self-hosted Runner Smoke Test / smoke-test | Persistent self-hosted Windows x64 runner | default-branch push and manual dispatch guarded to refs/heads/main; no pull_request trigger | contents:read only; no repository secret | Trusted-main-only infrastructure check. It verifies runner identity and required tools, not PR code. |
 | Sync CORE_RULES.md / sync | Persistent self-hosted Windows x64 runner | manually dispatched from canonical main for one registered target | CORE_SYNC_TOKEN through rules-release environment | Privileged release operation; keep on trusted self-hosted runner. |
 | Bootstrap Project Repo / bootstrap | Persistent self-hosted Windows x64 runner | manually dispatched from canonical main for one named target | CORE_SYNC_TOKEN through rules-release environment | Privileged repository mutation; keep on trusted self-hosted runner. |
-| Installed agent-ops dashboard | GitHub-hosted ubuntu-latest | issue and pull-request events; dashboard projects GitHub metadata into agent-ops | GITHUB_TOKEN with contents:write, issues:read, pull-requests:read; no repository secret | Hosted write workflow, limited to dashboard projection. It does not publish CORE_RULES.md or receive CORE_SYNC_TOKEN. |
+| Installed agent-ops dashboard | GitHub-hosted ubuntu-latest | issue and pull-request events; dashboard projects GitHub metadata into agent-ops | GITHUB_TOKEN with contents:write, issues:read, pull-requests:read; no repository secret | Hosted write workflow whose script writes only the dashboard branch. The GITHUB_TOKEN contents:write permission is repository-wide, not branch-scoped; the workflow does not publish CORE_RULES.md or receive CORE_SYNC_TOKEN. |
 
 ## Threat model and controls
 
@@ -16,7 +16,7 @@ This document classifies the current workflow jobs by privilege, trust boundary,
 - Fork pull requests are excluded from the validation job. Same-repository PR code is still treated as untrusted input; it is executed only in the ephemeral hosted environment with read-only permissions.
 - The persistent Windows runner is not a fallback for untrusted PR execution. Its smoke test is limited to trusted default-branch pushes and owner-dispatched main-ref runs.
 - Sync and bootstrap remain separate, manual, target-specific, protected-environment operations. They retain the self-hosted runner and CORE_SYNC_TOKEN boundary.
-- The dashboard is a distinct projection workflow. Its write permission is limited to the dashboard branch; issue/PR titles, labels, and branch names are data and must be escaped. It does not receive the sync token.
+- The dashboard is a distinct projection workflow. Its script writes only to agent-ops, but its GITHUB_TOKEN contents:write grant is repository-wide rather than branch-scoped; issue/PR titles, labels, and branch names are untrusted data and must be escaped. It does not receive the sync token.
 - If hosted-runner allocation fails, validation remains blocked. Do not silently route PR-controlled code to the persistent Windows runner or report an unexecuted check as passed.
 
 ## Reusable-workflow decision
