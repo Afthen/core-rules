@@ -43,6 +43,21 @@ $commentOnlyRunner = @(
 )
 Expect-Failure { Test-WorkflowDocument $commentOnlyRunner 'comment fixture' } 'no direct runs-on'
 
+$invalidPermission = @(
+'name: invalid',
+'on:',
+'  push:',
+'permissions:',
+'  contents: admin',
+'jobs:',
+'  validate:',
+'    runs-on: ubuntu-latest',
+'    steps:',
+'      - name: validate',
+'        run: echo ok'
+)
+Expect-Failure { Test-WorkflowDocument $invalidPermission 'invalid permission fixture' } 'invalid permission value'
+
 $misplacedRunner = @(
 'name: invalid',
 'on:',
@@ -142,7 +157,7 @@ Expect-Failure { Test-WorkflowDocument $duplicateTriggers 'duplicate trigger fix
 
 $markdown = "# Real heading" + [Environment]::NewLine + "~~~md" + [Environment]::NewLine + "# Fake heading" + [Environment]::NewLine + "~~~"
 $headings = Get-MarkdownHeadings $markdown
-if ($headings -notcontains 'Real heading' -or $headings -contains 'Fake heading') {
+if ($headings -notcontains 'Real heading' -or $headings -contains 'Fake heading' -or $headings -contains 'Still code') {
     throw 'Markdown heading parser included a fenced-code heading or missed a real heading.'
 }
 
