@@ -33,7 +33,7 @@ Expect-Failure { Test-RuleOverrideTable $core $wrongLevel } 'not permitted'
 $wrongTier = $valid.Replace('| E-03 | L3/L4 | planning depth |','| E-03 | L2 | planning depth |')
 Expect-Failure { Test-RuleOverrideTable $core $wrongTier } 'does not match the rule''s declared tier'
 
-$missingRationale = $valid.Replace('| E-03 | L3/L4 | planning depth | L3 | Scale down planning for bounded single-team tasks while preserving multi-PR gates |','| E-03 | L3/L4 | planning depth | L3 | <Rationale> | Review at phase end |')
+$missingRationale = $valid.Replace('Scale down planning for bounded single-team tasks while preserving multi-PR gates', '<Rationale>')
 Expect-Failure { Test-RuleOverrideTable $core $missingRationale } 'missing required metadata'
 
 $duplicateDomainIds = $template.Replace('**D-02:**','**D-01:**')
