@@ -27,7 +27,18 @@ This repository inherits `CORE_RULES.md` (a derived snapshot synchronized from `
 *Owner-edited only; the agent never adds or changes entries here. Never covers settings, secrets, workflows, or rule files.*
 - `<None | action class — scope — date granted>` (e.g., "merge own PRs after exact-head checks pass — this repository — 2026-01-01")
 
+## 3b. Explicit Procedural Overrides
+
+This section records local specializations of stable core rule IDs. It is not a standing-approval section and cannot grant approval for any I-10 action. Only rules whose authority boundary permits Level 2/3/4 specialization may appear here. Level-1 invariant IDs I-01 through I-10 are forbidden targets.
+
+| Rule ID | Authority tier | Scope (paths / operation) | Permitted override level | Rationale and local behavior | Expiry / review condition |
+| --- | --- | --- | --- | --- | --- |
+| <None> | <None> | <None> | <None> | No procedural overrides are currently declared. | <None> |
+
+Each non-empty row must cite one defined stable rule ID, name a bounded scope, state the local behavior and rationale, and include an expiry or review condition. Example of a permitted specialization (illustrative only; do not activate unless needed): `E-03 | L3/L4 | planning depth | L3 | Use a one-level plan for a bounded single-team task; keep all multi-PR gates | Review at project phase end`. The target and level must also be allowed by CORE_RULES.md. Missing, duplicate, dangling, or Level-1 targets are invalid. If no override is needed, retain the explicit <None> row.
+
 ## 4. Domain Invariants (Level 2 — Strengthens Core §1)
+D-xx identifiers are stable within this AGENTS.md contract scope. References from outside this scope must include the contract path; retired IDs remain reserved and are never silently reused.
 - **D-01:** `<Domain invariant: physical/mathematical/pedagogical/experimental/safety>`
 - **D-02:** `<...>`
 
