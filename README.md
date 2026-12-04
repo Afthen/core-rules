@@ -43,6 +43,7 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 - The Windows self-hosted runner smoke test verifies runner identity, Git, and GitHub CLI only. It is not a substitute for each project's own test suite.
 - Dashboard automation requires the bootstrap workflow to install `update-dashboard.yml` in the target repository's default branch and the requested `agent-ops` branch to exist.
 - Dashboard titles, labels, and branch names are escaped before Markdown rendering; issue/PR URLs are checked against their displayed identifiers. GitHub CLI list operations retry at most three times and fail visibly.
+- The generated `agent-ops` dashboard projects the live Master Plan, open issues, open PRs, and the five most recently closed issues and PRs. It displays identifiers, titles, labels/branch names, and links only; issue bodies and comments remain in GitHub Issues and are not copied into the dashboard.
 - Secrets are not inspectable by workflow source; a missing/under-scoped `CORE_SYNC_TOKEN` will cause sync/bootstrap jobs to fail visibly.
 
 ## Security Model & Limits

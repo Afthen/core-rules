@@ -176,6 +176,8 @@ Require ($dashWorkflow.Contains('printf ') -and $dashWorkflow.Contains('Authorit
 Require ($dashboardTest.Contains('bash -c "$command_line"') -and $dashboardTest.Contains('Dashboard renderer shell-quoting test passed.')) 'Dashboard regression must execute the exact command embedded in the workflow.'
 Require ($dashWorkflow.Contains('# BEGIN DASHBOARD HELPERS') -and $dashWorkflow.Contains('attempt <= 3') -and $dashWorkflow.Contains('render_issue_line') -and $dashWorkflow.Contains('render_pr_line')) 'Dashboard template must use escaping, identifier checks, and bounded retries.'
 Require ($dashboardTest.Contains('Dashboard escaping, identifier, and bounded-retry tests passed.')) 'Dashboard regression must exercise the exact workflow helper functions.'
+Require ($dashWorkflow.Contains('recent_closed_prs=$(gh_retry pr list') -and $dashWorkflow.Contains('## Recently Closed Pull Requests')) 'Dashboard must project recent closed pull requests from the live PR source.'
+Require ($readme.Contains('five most recently closed issues and PRs') -and $readme.Contains('issue bodies and comments remain in GitHub Issues')) 'README must document the dashboard projection scope and source-of-truth boundary.'
 Require ($bootstrap.Contains('workflow_dispatch:')) 'Bootstrap must be manually dispatched.'
 Require ($bootstrap.Contains('GITHUB_REF') -and $bootstrap.Contains('refs/heads/main')) 'Bootstrap must reject dispatches from non-canonical refs.'
 Require ($bootstrap.Contains('commits?path=CORE_RULES.md') -and $bootstrap.Contains('RULES_COMMIT')) 'Bootstrap source identity must follow the latest commit that changed CORE_RULES.md.'

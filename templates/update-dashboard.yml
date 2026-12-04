@@ -116,8 +116,74 @@ jobs:
           recent_closed=$(gh_retry issue list --repo "$GITHUB_REPOSITORY" --state closed --limit 5 \
             --json number,title,url \
             --jq '.[] | [.number, .url, .title] | @tsv' |
-            while IFS=$'\t' read -r number url title; do
+            while IFS=
+
+          {
+            echo "<!-- AUTO-GENERATED FROM GITHUB ISSUES & PRS — DO NOT EDIT MANUALLY -->"
+            echo "# ${GITHUB_REPOSITORY#*/} — Live Mission Dashboard"
+            echo ""
+            printf '%s\n' 'Authoritative rules and project contract live on the default branch (`AGENTS.md`, `CORE_RULES.md`).'
+            echo ""
+            echo "## Master Plan"
+            [ -n "$master_plan" ] && echo "$master_plan" || echo "_None (single-scope repository)_"
+            echo ""
+            echo "## Open Task and Correspondence Issues"
+            [ -n "$open_issues" ] && echo "$open_issues" || echo "_None_"
+            echo ""
+            echo "## Open Pull Requests"
+            [ -n "$open_prs" ] && echo "$open_prs" || echo "_None_"
+            echo ""
+            echo "## Recently Closed Issues"
+            [ -n "$recent_closed" ] && echo "$recent_closed" || echo "_None_"
+            echo ""
+            echo "## Recently Closed Pull Requests"
+            [ -n "$recent_closed_prs" ] && echo "$recent_closed_prs" || echo "_None_"
+          } > README.md
+
+          if [ -n "$(git status --porcelain -- README.md)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "chore: refresh mission dashboard"
+            git push origin HEAD:agent-ops
+          fi
+\t' read -r number url title; do
               render_issue_line "$number" "$url" "$title"
+            done)
+
+          recent_closed_prs=$(gh_retry pr list --repo "$GITHUB_REPOSITORY" --state closed --limit 5 \
+            --json number,title,headRefName,url \
+            --jq '.[] | [.number, .url, .title, .headRefName] | @tsv' |
+            while IFS=
+
+          {
+            echo "<!-- AUTO-GENERATED FROM GITHUB ISSUES & PRS — DO NOT EDIT MANUALLY -->"
+            echo "# ${GITHUB_REPOSITORY#*/} — Live Mission Dashboard"
+            echo ""
+            printf '%s\n' 'Authoritative rules and project contract live on the default branch (`AGENTS.md`, `CORE_RULES.md`).'
+            echo ""
+            echo "## Master Plan"
+            [ -n "$master_plan" ] && echo "$master_plan" || echo "_None (single-scope repository)_"
+            echo ""
+            echo "## Open Task and Correspondence Issues"
+            [ -n "$open_issues" ] && echo "$open_issues" || echo "_None_"
+            echo ""
+            echo "## Open Pull Requests"
+            [ -n "$open_prs" ] && echo "$open_prs" || echo "_None_"
+            echo ""
+            echo "## Recently Closed Issues"
+            [ -n "$recent_closed" ] && echo "$recent_closed" || echo "_None_"
+          } > README.md
+
+          if [ -n "$(git status --porcelain -- README.md)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add README.md
+            git commit -m "chore: refresh mission dashboard"
+            git push origin HEAD:agent-ops
+          fi
+\t' read -r number url title head_ref; do
+              render_pr_line "$number" "$url" "$title" "$head_ref"
             done)
 
           {
