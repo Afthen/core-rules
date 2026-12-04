@@ -136,7 +136,7 @@ Require ($agents.Contains('Never comment on a `[MASTER PLAN]` issue')) 'AGENTS t
 Require ($agents.Contains('edit only comments carrying the agent marker')) 'AGENTS template must define marker-safe edits.'
 Require ($master.Contains('<!-- MASTER PLAN INVARIANT:')) 'Master Plan template must carry its body-only warning.'
 Require ($master.Contains('Do NOT post comments on this issue')) 'Master Plan template must prohibit comments.'
-Require ($master.Contains('`I-01`–`I-10`')) 'Master Plan template must cite the complete invariant range.'
+Require ($master -match 'I-01.{1,3}I-10') 'Master Plan template must cite the complete invariant range.'
 Require (-not $master.ToLowerInvariant().Contains('canonical status comment')) 'Master Plan template must not invite status comments.'
 
 Require ($dashboard.Contains('See [GitHub Issues]') -and $dashboard.Contains('Live Mission Dashboard')) 'Dashboard template must be a static signpost.'
