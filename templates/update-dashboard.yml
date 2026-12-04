@@ -2,9 +2,9 @@ name: Update agent-ops Dashboard
 
 on:
   issues:
-    types: [opened, edited, closed, reopened, labeled]
+    types: [opened, edited, closed, reopened, labeled, unlabeled]
   pull_request:
-    types: [opened, closed, reopened]
+    types: [opened, edited, closed, reopened]
   workflow_dispatch:
 
 permissions:
