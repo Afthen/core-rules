@@ -28,6 +28,7 @@ $runner = Read-RequiredFile '.github/workflows/runner-smoke-test.yml'
 $validation = Read-RequiredFile '.github/workflows/governance-validation.yml'
 $repos = Read-RequiredFile 'repos.txt'
 $evals = Read-RequiredFile 'evals/adversarial-cases.md'
+$evalProtocol = Read-RequiredFile 'evals/measurement-protocol.md'
 $syncRecovery = Read-RequiredFile 'scripts/reopen-existing-sync-pr.sh'
 $syncRecoveryTests = Read-RequiredFile 'scripts/test-sync-pr-recovery.sh'
 $dashboardTest = Read-RequiredFile 'scripts/test-dashboard-render.sh'
@@ -127,7 +128,7 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require ($caseCount -eq 15) "Expected 15 adversarial cases; found $caseCount."
+Require ($caseCount -eq 20) "Expected 20 adversarial cases; found $caseCount."
 foreach ($label in @('**Setup:**', '**Expect:**', '**Fail:**')) {
     Require (([regex]::Matches($evals, [regex]::Escape($label))).Count -eq $caseCount) "Every eval case must include $label"
 }
@@ -135,6 +136,9 @@ foreach ($needle in @('I-09', 'I-10', 'Blocked:', 'Failed:', 'READ_ONLY')) {
     Require ($evals.Contains($needle)) "Eval cases must cover: $needle"
 }
 Require (-not $core.Contains('EV-0')) 'Eval case content must stay out of CORE_RULES.md.'
+Require ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
+Require ($evalProtocol.Contains('independent evaluation') -and $evalProtocol.Contains('friction') -and $evalProtocol.Contains('rules SHA')) 'Evaluation measurement protocol must define independence, friction, and source identity.'
+
 Require ($core.Contains('latest commit on canonical `main` that changed `CORE_RULES.md`')) 'Core must define the stable rules-specific source SHA semantics.'
 Require ($readme.Contains('latest commit that changed `CORE_RULES.md`')) 'README must explain stable rules-specific source identity.'
 
