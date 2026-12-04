@@ -37,8 +37,8 @@ Use this starter for each child planning issue. The child body must link back to
 
 If this node is a leaf, omit the recursive children list. If it has children, reconcile each child's evidence against this node's own exit criteria before marking this node complete.
 
-## 2. Dead Ends / Do Not Repeat (O(1) Ledger)
+## 3. Dead Ends / Do Not Repeat (O(1) Ledger)
 - `<Attempt -> Failed because X (ref #issue / commit)>`
 
-## 3. Open Uncertainties
+## 4. Open Uncertainties
 - `<Unresolved question / assumption>`
