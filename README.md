@@ -14,6 +14,7 @@ Canonical source of universal operating invariants and agent execution disciplin
 - **`.github/workflows/bootstrap-repo.yml`** — One-click scaffolding for a specifically named new or existing project repository; optionally installs issue/PR dashboard automation and creates a dashboard-only `agent-ops` branch.
 - **`.github/workflows/governance-validation.yml`** — Automatically validates governance contracts and workflow/template integration on pushes and pull requests.
 - **`templates/`** — Starter `AGENTS.md` and empty `AGENTS.index.json`, static dashboard signpost, body-only Master Plan issue, and live dashboard workflow.
+- **Dashboard projection** — The generated `agent-ops` README shows the live Master Plan, open issues and PRs, plus the five most recently closed issues and PRs. It projects identifiers, titles, labels, branch names, and links only; issue bodies and comments remain in GitHub Issues.
 - **Nested `AGENTS.md` contracts** — Explicitly registered in `AGENTS.index.json` and resolved root-to-leaf for a target path by `scripts/resolve-agent-contracts.ps1`; discovery never recursively scans the repository.
 - **`evals/adversarial-cases.md`** — Behavioral test cases for the rules (instruction injection, approval gates, blocked/failure surfacing, and check-weakening). Kept out of `CORE_RULES.md`, synced snapshots, and normal agent context; run against a scratch repository whenever the rules change.
 - **`scripts/validate_governance.ps1`** — Dependency-free governance checks, including stable rule-ID and local-override validation.
@@ -45,6 +46,8 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 ## Operational Boundaries
 - The Windows self-hosted runner smoke test verifies runner identity, Git, and GitHub CLI only. It is not a substitute for each project's own test suite.
 - Dashboard automation requires the bootstrap workflow to install `update-dashboard.yml` in the target repository's default branch and the requested `agent-ops` branch to exist.
+- Dashboard titles, labels, and branch names are escaped before Markdown rendering; issue/PR URLs are checked against their displayed identifiers. GitHub CLI list operations retry at most three times and fail visibly.
+- The generated `agent-ops` dashboard projects the live Master Plan, open issues, open PRs, and the five most recently closed issues and PRs. It displays identifiers, titles, labels/branch names, and links only; issue bodies and comments are not copied into the dashboard.
 - Secrets are not inspectable by workflow source; a missing/under-scoped `CORE_SYNC_TOKEN` will cause sync/bootstrap jobs to fail visibly.
 
 ## Security Model & Limits

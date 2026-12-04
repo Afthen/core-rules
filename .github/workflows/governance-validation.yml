@@ -54,10 +54,20 @@ jobs:
         working-directory: ${{ runner.temp }}/core-rules-source
         run: ./scripts/test-governance-assertions.ps1
 
-      - name: Test dashboard shell quoting
+      - name: Test dashboard notice shell quoting
         shell: bash
         working-directory: ${{ runner.temp }}/core-rules-source
-        run: bash scripts/test-dashboard-render.sh
+        run: bash scripts/test-dashboard-notice.sh
+
+      - name: Test dashboard Markdown escaping and identifiers
+        shell: bash
+        working-directory: ${{ runner.temp }}/core-rules-source
+        run: bash scripts/test-dashboard-escaping.sh
+
+      - name: Test dashboard bounded retries
+        shell: bash
+        working-directory: ${{ runner.temp }}/core-rules-source
+        run: bash scripts/test-dashboard-retry.sh
 
       - name: Validate workflow and Markdown structure
         shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
