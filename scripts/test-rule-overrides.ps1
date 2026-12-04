@@ -11,7 +11,7 @@ function Expect-Failure([scriptblock] $action, [string] $message) {
 }
 
 Test-RuleOverrideTable $core $template
-$valid = $template.Replace('| <None> | <None> | <None> | No procedural overrides are currently declared. | <None> |','| E-03 | L3/L4 | planning depth | L3 | Scale down planning for bounded single-team tasks while preserving multi-PR gates | Review at phase end |')
+$valid = $template.Replace('| <None> | <None> | <None> | <None> | No procedural overrides are currently declared. | <None> |','| E-03 | L3/L4 | planning depth | L3 | Scale down planning for bounded single-team tasks while preserving multi-PR gates | Review at phase end |')
 Test-RuleOverrideTable $core $valid
 
 $duplicate = $valid.Replace('| E-03 | L3/L4 | planning depth | L3 | Scale down planning for bounded single-team tasks while preserving multi-PR gates | Review at phase end |','| E-03 | L3/L4 | planning depth | L3 | Scale down planning for bounded single-team tasks while preserving multi-PR gates | Review at phase end |' + [Environment]::NewLine + '| E-03 | L3/L4 | second scope | L3 | Duplicate target | Review at phase end |')
@@ -32,7 +32,7 @@ Expect-Failure { Test-RuleOverrideTable $core $wrongLevel } 'not permitted'
 $wrongTier = $valid.Replace('| E-03 | L3/L4 | planning depth |','| E-03 | L2 | planning depth |')
 Expect-Failure { Test-RuleOverrideTable $core $wrongTier } 'does not match the rule''s declared tier'
 
-$missingRationale = $valid.Replace('| E-03 | planning depth | L3 | Scale down planning for bounded single-team tasks while preserving multi-PR gates |','| E-03 | L3/L4 | planning depth | L3 | <Rationale> |')
+$missingRationale = $valid.Replace('| E-03 | L3/L4 | planning depth | L3 | Scale down planning for bounded single-team tasks while preserving multi-PR gates |','| E-03 | L3/L4 | planning depth | L3 | <Rationale> |')
 Expect-Failure { Test-RuleOverrideTable $core $missingRationale } 'missing required metadata'
 
 Write-Output 'Stable rule-ID and explicit override metadata tests passed.'
