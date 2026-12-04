@@ -100,4 +100,4 @@
 ## 5. Definitions
 - **Authorized:** within the stated task scope, requested through an I-09 source, and, if approval-gated, approved under I-10.
 - **Substantive output:** progress, findings, plans, or reasoning delivered in chat. One-line receipts and §2 surfacing messages are not substantive.
-- **Stale:** a synchronized copy whose `Source: core-rules@<sha>` header differs from canonical `main`. If canonical `main` is not connected, staleness is unknown: say so and do not assume the copy is current.
+- **Stale:** a synchronized copy whose `Source: core-rules@<sha>` header differs from the SHA of the latest commit on canonical `main` that changed `CORE_RULES.md`. Unrelated commits that do not change `CORE_RULES.md` do not make the snapshot stale. If canonical `main` is not connected, staleness is unknown: say so and do not assume the copy is current.
