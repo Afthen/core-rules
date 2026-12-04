@@ -58,3 +58,14 @@ function Test-RuleOverrideTable([string] $coreContent, [string] $agentsContent) 
         }
     }
 }
+
+function Test-DomainRuleIdentifiers([string] $agentsContent) {
+    $ids = @()
+    foreach ($match in [regex]::Matches($agentsContent, '\*\*(D-\d{2})\b')) {
+        $ids += $match.Groups[1].Value
+    }
+    if ($ids.Count -eq 0) { throw 'AGENTS contract must declare its D-xx domain rule namespace.' }
+    if ($ids.Count -ne @($ids | Select-Object -Unique).Count) {
+        throw 'Domain rule identifiers must be unique within their AGENTS.md contract scope.'
+    }
+}
