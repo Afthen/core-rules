@@ -91,12 +91,28 @@ jobs:
 
           remote_sha=$(git -C tmp_target ls-remote origin "refs/heads/$sync_branch" | awk 'NR==1 {print $1}')
           if [ -n "$remote_sha" ]; then
-            existing_pr=$(gh pr list --repo "$TARGET_REPO" --head "$sync_branch" --state open --json number,url --jq '.[0].url // empty')
+            existing_pr=$(gh pr list --repo "$TARGET_REPO" --head "$sync_branch" --state all --json number,state,mergedAt,url --jq '.[0] // empty')
             if [ -n "$existing_pr" ]; then
-              echo "A PR for this exact source snapshot already exists: $existing_pr"
+              pr_number=$(printf '%s' "$existing_pr" | jq -r '.number')
+              pr_state=$(printf '%s' "$existing_pr" | jq -r '.state')
+              merged_at=$(printf '%s' "$existing_pr" | jq -r '.mergedAt // empty')
+
+              if [ "$pr_state" = "CLOSED" ] && [ -z "$merged_at" ]; then
+                gh pr reopen "$pr_number" --repo "$TARGET_REPO"
+                echo "Reopened the existing unmerged sync PR #$pr_number for this exact source snapshot."
+                exit 0
+              fi
+
+              if [ "$pr_state" = "MERGED" ] || [ -n "$merged_at" ]; then
+                echo "::error::The source-specific branch belongs to an already merged PR, but the target file still differs from this snapshot. Refusing to rewrite history; reconcile the target's later change before retrying."
+                exit 1
+              fi
+
+              echo "A PR for this exact source snapshot is already open: $(printf '%s' "$existing_pr" | jq -r '.url')"
               exit 0
             fi
-            echo "::error::The source-specific sync branch already exists without an open PR; refusing to rewrite or delete it."
+
+            echo "::error::The source-specific sync branch already exists without a matching PR; refusing to rewrite or delete it."
             exit 1
           fi
 
