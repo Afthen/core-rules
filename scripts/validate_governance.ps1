@@ -63,6 +63,7 @@ foreach ($raw in ($repos -split '\r?\n')) {
 }
 Require ($registeredTargets.Count -gt 0) 'repos.txt must register at least one project repository.'
 Require (@($registeredTargets | Select-Object -Unique).Count -eq $registeredTargets.Count) 'repos.txt must not contain duplicate targets.'
+Require (-not $repos.Contains('auto-merge')) 'Registry documentation must not advertise the retired auto-merge syntax.'
 
 $trackedFiles = Get-ChildItem -LiteralPath $root -File -Recurse -Force
 foreach ($file in $trackedFiles) {
@@ -151,6 +152,9 @@ Require (-not $sync.Contains('push:')) 'Sync must not run automatically on a can
 Require (-not $sync.Contains('gh pr merge')) 'Sync must never merge downstream rule PRs.'
 Require (-not $sync.Contains('--auto')) 'Sync must never enable downstream auto-merge.'
 Require (-not $sync.Contains('--force')) 'Sync must never force-push a downstream branch.'
+Require ($sync.Contains('--state all')) 'Sync must inspect closed as well as open PRs for an existing source-specific branch.'
+Require ($sync.Contains('gh pr reopen')) 'Sync must reopen a closed, unmerged source-specific PR instead of becoming stranded.'
+Require ($sync.Contains('mergedAt')) 'Sync must distinguish a closed unmerged PR from a merged PR before reusing a branch.'
 Require ($sync.Contains('environment: rules-release')) 'Sync must declare the release environment.'
 Require ($bootstrap.Contains('workflow_dispatch:')) 'Bootstrap must be manually dispatched.'
 Require ($bootstrap.Contains('fetch_file repos.txt')) 'Bootstrap must fetch the repository registry before attempting registration.'
