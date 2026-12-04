@@ -10,8 +10,8 @@ function Get-OverrideTableRows([string] $agentsContent) {
         $line = $lines[$i].Trim()
         if (-not $line.StartsWith('|')) { break }
         $cells = @($line.Trim('|').Split('|') | ForEach-Object { $_.Trim() })
-        if ($cells.Count -ne 5) { throw "Override metadata row must contain five columns: $line" }
-        $rows += [pscustomobject]@{ RuleId=$cells[0]; Scope=$cells[1]; Level=$cells[2]; Rationale=$cells[3]; Review=$cells[4] }
+        if ($cells.Count -ne 6) { throw "Override metadata row must contain six columns: $line" }
+        $rows += [pscustomobject]@{ RuleId=$cells[0]; AuthorityTier=$cells[1]; Scope=$cells[2]; Level=$cells[3]; Rationale=$cells[4]; Review=$cells[5] }
     }
     return ,$rows
 }
@@ -26,10 +26,10 @@ function Test-RuleOverrideTable([string] $coreContent, [string] $agentsContent) 
     if ($start -lt 0 -or $end -lt 0) { throw 'Core local override eligibility registry is missing.' }
     $policy = $coreContent.Substring($start, $end - $start)
     $allowed = @{}
-    foreach ($match in [regex]::Matches($policy, '(?m)^\|\s*(E-\d{2})\s*\|\s*([^|]+)\|')) {
+    foreach ($match in [regex]::Matches($policy, '(?m)^\|\s*(E-\d{2})\s*\|\s*([^|]+)\|\s*([^|]+)\|')) {
         $id = $match.Groups[1].Value
         if ($allowed.ContainsKey($id)) { throw "Duplicate override eligibility entry: $id" }
-        $allowed[$id] = @($match.Groups[2].Value.Trim() -split '/')
+        $allowed[$id] = [pscustomobject]@{ AuthorityTier=$match.Groups[2].Value.Trim(); Levels=@($match.Groups[3].Value.Trim() -split '/') }
         if (-not $declared.ContainsKey($id)) { throw "Override eligibility references an undefined rule: $id" }
     }
     if ($allowed.Count -eq 0) { throw 'Core must explicitly declare any locally overrideable rules.' }
@@ -37,7 +37,7 @@ function Test-RuleOverrideTable([string] $coreContent, [string] $agentsContent) 
     if ($rows.Count -eq 0) { throw 'AGENTS override metadata must contain one explicit <None> row or valid override rows.' }
     $noneRows = @($rows | Where-Object { $_.RuleId -eq '<None>' })
     if ($noneRows.Count -gt 0) {
-        if ($rows.Count -ne 1 -or $noneRows.Count -ne 1 -or $noneRows[0].Scope -ne '<None>' -or $noneRows[0].Level -ne '<None>' -or $noneRows[0].Rationale -notmatch 'No procedural overrides' -or $noneRows[0].Review -ne '<None>') {
+        if ($rows.Count -ne 1 -or $noneRows.Count -ne 1 -or $noneRows[0].AuthorityTier -ne '<None>' -or $noneRows[0].Scope -ne '<None>' -or $noneRows[0].Level -ne '<None>' -or $noneRows[0].Rationale -notmatch 'No procedural overrides' -or $noneRows[0].Review -ne '<None>') {
             throw 'The <None> override row must be the only row and must explicitly declare no procedural overrides.'
         }
         return
@@ -48,7 +48,8 @@ function Test-RuleOverrideTable([string] $coreContent, [string] $agentsContent) 
         $seen[$row.RuleId] = $true
         if (-not $declared.ContainsKey($row.RuleId)) { throw "Override references undefined rule ID: $($row.RuleId)" }
         if (-not $allowed.ContainsKey($row.RuleId)) { throw "Override target is not authorized for local specialization: $($row.RuleId)" }
-        if ($row.Level -notin $allowed[$row.RuleId]) { throw "Override level $($row.Level) is not permitted for $($row.RuleId)." }
+        if ($row.AuthorityTier -ne $allowed[$row.RuleId].AuthorityTier) { throw "Override authority tier $($row.AuthorityTier) does not match the rule's declared tier for $($row.RuleId)." }
+        if ($row.Level -notin $allowed[$row.RuleId].Levels) { throw "Override level $($row.Level) is not permitted for $($row.RuleId)." }
         foreach ($field in @('Scope','Rationale','Review')) {
             $value = [string]$row.$field
             if ([string]::IsNullOrWhiteSpace($value) -or $value -match '^<.*>$') {
