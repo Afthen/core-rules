@@ -101,7 +101,7 @@ foreach ($phrase in @(
     Require ($core.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) "Core security/surfacing contract missing: $phrase"
 }
 Require ($core.Contains('<!-- authored-by:assistant | canonical-reply -->')) 'Core must define the canonical-reply marker.'
-foreach ($phrase in @('Proportional execution lanes (S/M/L)', 'S — Small / bounded', 'M — Medium / coupled', 'L — Large / high-impact', 'Any single L characteristic makes the task L', 'Non-waivable floor')) {
+foreach ($phrase in @('Proportional execution lanes (S/M/L)', 'Small / bounded', 'Medium / coupled', 'Large / high-impact', 'Any single L characteristic makes the task L', 'Non-waivable floor')) {
     Require ($core.Contains($phrase)) "Execution-lane contract missing: $phrase"
 }
 
