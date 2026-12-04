@@ -16,26 +16,25 @@ concurrency:
 jobs:
   validate:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Windows, X64, core-rules]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Download exact source snapshot and validate governance
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
+        shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $archive = Join-Path $env:RUNNER_TEMP 'core-rules-source.tar.gz'
           $source = Join-Path $env:RUNNER_TEMP 'core-rules-source'
-          curl.exe --fail --location --silent --show-error `
-            -H "Authorization: Bearer $env:GITHUB_TOKEN" `
-            -H "Accept: application/vnd.github+json" `
-            "https://api.github.com/repos/$env:GITHUB_REPOSITORY/tarball/$env:GITHUB_SHA" `
-            --output $archive
-          if ($LASTEXITCODE -ne 0) { throw 'Could not download the exact source snapshot.' }
+          $headers = @{
+            Authorization = "Bearer $env:GITHUB_TOKEN"
+            Accept = 'application/vnd.github+json'
+          }
+          Invoke-WebRequest -Method Get -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/tarball/$env:GITHUB_SHA" -Headers $headers -OutFile $archive
           if (Test-Path $source) { Remove-Item -Recurse -Force $source }
           New-Item -ItemType Directory -Force -Path $source | Out-Null
-          tar.exe -xzf $archive -C $source --strip-components=1
+          tar -xzf $archive -C $source --strip-components=1
           if ($LASTEXITCODE -ne 0) { throw 'Could not extract the exact source snapshot.' }
           & (Join-Path $source 'scripts/validate_governance.ps1')
 
