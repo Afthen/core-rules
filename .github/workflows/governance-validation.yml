@@ -16,13 +16,13 @@ concurrency:
 jobs:
   validate:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: [self-hosted, Windows, X64, core-rules]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Download exact source snapshot and validate governance
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        shell: powershell -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
+        shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $archive = Join-Path $env:RUNNER_TEMP 'core-rules-source.tar.gz'

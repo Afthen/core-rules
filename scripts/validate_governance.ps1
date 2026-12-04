@@ -188,7 +188,10 @@ Require ($bootstrap.Contains('templates/update-dashboard.yml')) 'Bootstrap must 
 Require ($bootstrap.Contains('CREATE_OPS') -and $bootstrap.Contains('agent-ops')) 'Bootstrap must gate dashboard branch creation on create_agent_ops.'
 
 Require ($runner.Contains('self-hosted') -and $runner.Contains('Windows') -and $runner.Contains('X64')) 'Runner smoke test must target the registered Windows x64 runner.'
-Require ($runner.Contains('workflow_dispatch:') -and $runner.Contains('pull_request:') -and $runner.Contains('push:')) 'Runner smoke test must retain automatic and manual triggers.'
+Require ($runner.Contains('workflow_dispatch:') -and $runner.Contains('push:') -and $runner.Contains('branches:')) 'Runner smoke test must run on main pushes and manual dispatch only.'
+Require ($runner.Contains("if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'")) 'Manual self-hosted smoke dispatch must be restricted to canonical main.'
+Require (-not $runner.Contains('pull_request:')) 'Untrusted pull request code must never execute on the persistent self-hosted runner.'
+Require ($validation.Contains('runs-on: ubuntu-latest')) 'Unprivileged governance validation must use an ephemeral hosted runner.'
 Require (-not $runner.ToLowerInvariant().Contains('python')) 'Runner readiness must not depend on user-profile Python.'
 Require ($validation.Contains('validate_governance.ps1')) 'Governance workflow must execute this regression suite.'
 Require ($validation.Contains('pull_request:') -and $validation.Contains('push:')) 'Governance validation must run automatically on PRs and pushes.'
