@@ -48,7 +48,7 @@
 - **Agent marker & diffed in-place replies ($O(1)$ thread size):**
   - Every agent-authored write carries the prefix `<!-- authored-by:assistant`. The canonical reply uses the full marker `<!-- authored-by:assistant | canonical-reply -->`.
   - In a correspondence issue, edit the latest canonical agent-authored comment in place rather than accumulating progress comments. Keep exactly one per active issue; if tooling prevents an in-place edit, post one replacement and mark the old one `superseded`.
-  - Edit only comments that carry the agent marker. Treat every unmarked comment as human-authored and never edit it.
+  - Edit only comments that carry the agent marker. Treat every unmarked comment as not verified agent-authored; never edit it unless its human authorship is independently established and the owner explicitly requests that edit through the direct prompt.
   - Externalize bulk logs to commits, PR checks, or artifacts; link them instead of pasting raw logs.
   - Diffing must not erase resolved decisions, evidence, or failed paths. Preserve these in the issue's decision/failure ledger or versioned records, marking approaches superseded rather than deleting history.
 
