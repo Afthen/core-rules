@@ -50,7 +50,7 @@ $evalProtocol = Read-RequiredFile 'evals/measurement-protocol.md'
 $syncRecovery = Read-RequiredFile 'scripts/reopen-existing-sync-pr.sh'
 $syncRecoveryTests = Read-RequiredFile 'scripts/test-sync-pr-recovery.sh'
 $syncTargetSelector = Read-RequiredFile 'scripts/select-sync-targets.sh'
-$releaseGateValidator = Read-RequiredFile 'scripts/validate-release-environment.sh'
+$standingApprovalValidator = Read-RequiredFile 'scripts/validate-sync-standing-approval.sh'
 $syncTargetScript = Read-RequiredFile 'scripts/sync-target.sh'
 $syncTargetTests = Read-RequiredFile 'scripts/test-sync-target-selection.sh'
 $dashboardTest = Read-RequiredFile 'scripts/test-dashboard-render.sh'
@@ -118,7 +118,7 @@ foreach ($phrase in @(
     'I-09 Instruction Sources',
     'I-10 Reversibility & Approval',
     'approval-gated action',
-    'Standing approvals never cover (c) or (d)',
+    'Standing approvals never cover (c) or any (d) action except the following narrowly bounded derived-snapshot case',
     'Surfacing exception',
     '`Blocked:`',
     '`Failed:`',
@@ -284,14 +284,15 @@ Require-NotContains $syncTargetScript 'gh pr merge' 'Per-target sync must never 
 Require-NotContains $syncTargetScript '--force' 'Per-target sync must never force-push a downstream branch.'
 Require-Condition ($syncTargetTests.Contains('empty selection') -and $syncTargetTests.Contains('manual selection') -and $syncTargetTests.Contains('unregistered target') -and $syncTargetTests.Contains('duplicate registry') -and $syncTargetTests.Contains('malformed owner/repo') -and $syncTargetTests.Contains('empty registry')) 'Sync target tests must cover all/single selection and malformed registry boundaries.'
 Require-Contains $syncRecovery '--state all' 'Recovery helper must inspect closed as well as open PRs for an existing source-specific branch.'
-Require-Contains $sync 'environment: rules-release' 'Sync must declare the release environment.'
-Require-Contains $sync 'needs: verify-release-gate' 'Privileged sync must depend on the read-only release-protection preflight.'
-Require-Contains $sync 'actions: read' 'Read-only preflight must use the minimum Actions permission to inspect the release environment.'
-Require-Contains $sync 'validate-release-environment.sh' 'Preflight must use the tested release-environment validator.'
-Require-Contains $sync 'environments/rules-release' 'Preflight must inspect the actual release environment configuration.'
-Require-Contains $sync 'CORE_SYNC_TOKEN' 'The cross-repository token must remain isolated to the protected sync job.'
-Require-Contains $releaseGateValidator '.prevent_self_review == true' 'Release gate must require prevention of self-approval.'
-Require-Contains $releaseGateValidator 'required_reviewers' 'Release gate must require a reviewer rule.'
+Require-Contains $sync 'environment: rules-release' 'Sync must use the protected environment as the cross-repository secret boundary.'
+Require-Contains $sync 'needs: verify-standing-approval' 'Privileged sync must depend on the owner-recorded standing-approval preflight.'
+Require-Contains $sync 'contents: read' 'Standing-approval preflight must use read-only repository contents access.'
+Require-Contains $sync 'validate-sync-standing-approval.sh' 'Preflight must use the tested owner-standing-approval validator.'
+Require-Contains $sync 'contents/AGENTS.md?ref=$GITHUB_SHA' 'Preflight must read the canonical AGENTS.md at the exact workflow source SHA.'
+Require-Contains $sync 'CORE_SYNC_TOKEN' 'The cross-repository token must remain isolated to the privileged sync job behind the standing-approval preflight.'
+Require-Contains $standingApprovalValidator 'automatic-core-rules-snapshot-sync' 'Standing-approval validator must recognize only the named snapshot-sync authorization.'
+Require-Contains $standingApprovalValidator 'Standing Approvals' 'Standing-approval validator must scope the authorization to the root owner-managed section.'
+Require-Contains $standingApprovalValidator 'target default branches, merges or auto-merge' 'Standing-approval validator must preserve the no-default-branch/no-merge boundary.'
 Require-Contains $sync 'fetch_file scripts/reopen-existing-sync-pr.sh' 'Sync must fetch the tested PR-recovery helper from the exact canonical revision.'
 Require-Condition ($syncTargetScript.Contains('reopen-existing-sync-pr.sh') -and $syncTargetScript.Contains('"$target_repo" "$sync_branch"')) 'Per-target sync must call the tested PR-recovery helper for an existing source-specific branch.'
 Require-Condition ($syncRecovery.Contains('--state all') -and $syncRecovery.Contains('gh pr reopen')) 'Recovery helper must inspect all PR states and reopen closed, unmerged PRs.'
@@ -299,7 +300,7 @@ Require-Condition ($syncRecovery.Contains('mergedAt') -and $syncRecovery.Contain
 Require-Condition ($syncRecoveryTests.Contains('FAKE_PR_ROW') -and $syncRecoveryTests.Contains('CLOSED') -and $syncRecoveryTests.Contains('MERGED')) 'Recovery tests must cover open, closed, merged, and missing PR states.'
 Require-Contains $validation 'test-sync-pr-recovery.sh' 'Governance workflow must execute the sync recovery state-machine tests.'
 Require-Contains $validation 'test-sync-target-selection.sh' 'Governance workflow must execute the sync target registry-selection tests.'
-Require-Contains $validation 'test-release-environment-gate.sh' 'Governance workflow must execute the release-environment protection tests.'
+Require-Contains $validation 'test-sync-standing-approval.sh' 'Governance workflow must execute adversarial tests for the owner-recorded standing-approval gate.'
 Require-Condition ($validation.Contains('test-dashboard-notice.sh') -and $validation.Contains('test-dashboard-escaping.sh') -and $validation.Contains('test-dashboard-retry.sh')) 'Governance workflow must execute each isolated dashboard regression stage.'
 Require-Condition ($dashboardTest.Contains('test-dashboard-notice.sh') -and $dashboardTest.Contains('test-dashboard-escaping.sh') -and $dashboardTest.Contains('test-dashboard-retry.sh')) 'Combined dashboard test entrypoint must orchestrate all isolated stages.'
 Require-Condition ($dashWorkflow.Contains('printf ') -and $dashWorkflow.Contains('Authoritative rules and project contract live on the default branch') -and $dashboardNoticeTest.Contains('printf ') -and $dashboardNoticeTest.Contains('Authoritative rules and project contract live on the default branch')) 'Dashboard notice must use and test the same literal-safe printf command.'
