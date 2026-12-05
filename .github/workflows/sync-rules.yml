@@ -58,8 +58,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.CORE_SYNC_TOKEN }}
           TARGET_REPO: ${{ inputs.target_repo }}
-          RULES_COMMIT: ${{ env.RULES_COMMIT }}
-          SOURCE_SUBJECT: ${{ env.SOURCE_SUBJECT }}
         shell: bash
         run: |
           set -euo pipefail
