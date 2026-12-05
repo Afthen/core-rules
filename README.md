@@ -33,7 +33,7 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 
 ## One-Time Setup
 1. Configure `CORE_SYNC_TOKEN` as a fine-grained token limited to exactly the repositories registered in `repos.txt` (whether public or private), with only `Contents: Read & Write` and `Pull Requests: Read & Write`.
-2. Create a dedicated `rules-sync` environment and store `CORE_SYNC_TOKEN` as an environment secret there. Configure no required reviewers on this environment when unattended execution is intended; the owner-recorded approval in `AGENTS.md` is the sync authorization gate.
+2. Create a dedicated `rules-sync` environment and store `CORE_SYNC_TOKEN` as an environment secret there (keep the existing copy under `rules-release` for bootstrap). Configure its deployment branch policy to allow **only `main`**, and configure no required reviewers. The preflight validates both settings; the owner-recorded approval in `AGENTS.md` is the sync authorization gate.
 3. Leave the existing `rules-release` environment and its protection intact for the separate manual bootstrap workflow; do not weaken that workflow's secret boundary to enable unattended sync.
 4. Allow **Read and write permissions** under `Settings -> Actions -> General -> Workflow permissions` for workflows using `GITHUB_TOKEN`.
 5. The sync workflow's secret-free preflight validates the exact owner-recorded standing approval in the canonical root `AGENTS.md` before the privileged job can access the `rules-sync` token.
