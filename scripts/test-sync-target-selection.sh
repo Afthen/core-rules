@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+# shellcheck source=select-sync-targets.sh
+source "$root/scripts/select-sync-targets.sh"
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+pass() { echo "PASS: $*"; }
+
+cat > "$tmp/targets.txt" <<'EOF'
+# Comment and surrounding whitespace are permitted.
+example/one
+
+  example/two  # Inline comment
+EOF
+
+load_sync_targets "$tmp/targets.txt"
+[ "${#SYNC_TARGETS[@]}" -eq 2 ] || fail "empty selection must resolve every registered target"
+[ "${SYNC_TARGETS[0]}" = "example/one" ] || fail "first registry entry order must be preserved"
+[ "${SYNC_TARGETS[1]}" = "example/two" ] || fail "second registry entry order must be preserved"
+pass "empty selection resolves every registered target in registry order"
+
+load_sync_targets "$tmp/targets.txt" "example/two"
+[ "${#SYNC_TARGETS[@]}" -eq 1 ] && [ "${SYNC_TARGETS[0]}" = "example/two" ] || fail "a selected target must resolve only itself"
+pass "manual selection resolves exactly one registered target"
+
+if load_sync_targets "$tmp/targets.txt" "example/unknown" 2>/dev/null; then fail "unregistered target must be rejected"; fi
+pass "unregistered target is rejected"
+
+printf '%s\n' 'example/one' 'example/one' > "$tmp/duplicate.txt"
+if load_sync_targets "$tmp/duplicate.txt" 2>/dev/null; then fail "duplicate target must be rejected"; fi
+pass "duplicate registry entries are rejected"
+
+printf '%s\n' 'not-a-repository' > "$tmp/invalid.txt"
+if load_sync_targets "$tmp/invalid.txt" 2>/dev/null; then fail "malformed owner/repo must be rejected"; fi
+pass "malformed owner/repo is rejected"
+
+printf '%s\n' 'example/one unexpected' > "$tmp/extra.txt"
+if load_sync_targets "$tmp/extra.txt" 2>/dev/null; then fail "extra registry fields must be rejected"; fi
+pass "extra registry fields are rejected"
+
+: > "$tmp/empty.txt"
+if load_sync_targets "$tmp/empty.txt" 2>/dev/null; then fail "empty registry must be rejected"; fi
+pass "empty registry is rejected"
+
+[ "${#SYNC_TARGETS[@]}" -eq 0 ] || fail "failed selections must leave no selected targets"
+echo "Sync target selection tests passed: 7 cases."

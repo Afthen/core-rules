@@ -10,7 +10,7 @@ Canonical source of universal operating invariants and agent execution disciplin
 ## Architecture
 - **`CORE_RULES.md`** — Single writable source of universal rules and execution discipline.
 - **Shared-account authorship boundary:** An absent agent marker is not proof of human authorship; unmarked owner-account content is only a candidate instruction when human authorship and intent are independently clear. I-10 approvals require the owner's direct prompt.
-- **`.github/workflows/sync-rules.yml`** — Manually publishes a derived `CORE_RULES.md` snapshot to one explicitly selected repository per dispatch. It opens or updates a PR; it never merges it.
+- **`.github/workflows/sync-rules.yml`** — Automatically publishes a derived `CORE_RULES.md` snapshot after a change reaches canonical `main`; it processes every registered target and opens or updates reviewable PRs. Manual dispatch remains available for one target or all targets. It never merges downstream PRs.
 - **`.github/workflows/bootstrap-repo.yml`** — One-click scaffolding for a specifically named new or existing project repository; optionally installs issue/PR dashboard automation and creates a dashboard-only `agent-ops` branch.
 - **`.github/workflows/governance-validation.yml`** — Automatically validates governance contracts and workflow/template integration on pushes and pull requests.
 - **`docs/runner-boundary.md`** — Records runner suitability, triggers, token/secret boundaries, and why privileged release operations remain on the trusted Windows runner.
@@ -35,15 +35,15 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 1. Configure `CORE_SYNC_TOKEN` as a fine-grained token limited to exactly the repositories registered in `repos.txt` (whether public or private), with only `Contents: Read & Write` and `Pull Requests: Read & Write`.
 2. Add the token under `Settings -> Secrets and variables -> Actions`.
 3. Allow **Read and write permissions** under `Settings -> Actions -> General -> Workflow permissions` for workflows using `GITHUB_TOKEN`.
-4. Optionally configure required reviewers for the `rules-release` environment as an additional human gate. The workflow's manual dispatch remains the explicit authorization step; an environment name alone does not enforce reviewer approval.
+4. Optionally configure required reviewers for the `rules-release` environment as an additional human gate. When configured, automatic sync runs pause before the environment secret is released. An environment name alone does not enforce reviewer approval.
 5. Keep registered repository names in `repos.txt`; never replace real entries with template placeholders.
 
 ## Operating the Sync
-- Run **Sync CORE_RULES.md** manually and supply exactly one registered `target_repo` per dispatch.
-- The workflow validates that the selected repository is registered, creates or updates its sync branch, and opens or updates a PR.
+- A push to canonical `main` that changes `CORE_RULES.md` automatically starts one serialized sync run for all repositories registered in `repos.txt`.
+- The workflow validates the entire registry, then processes targets sequentially. A failure for one target is reported without silently skipping the remaining targets; the overall run fails if any target fails.
+- Manual **Sync CORE_RULES.md** dispatch remains available for recovery: leave `target_repo` empty to sync every registered target, or provide one registered `owner/repo` to sync only that target.
 - The derived-file `Source: core-rules@<sha>` value identifies the latest commit that changed `CORE_RULES.md`, not the latest repository commit; unrelated documentation/workflow commits therefore do not create false-stale snapshots.
-- It does **not** push to the target default branch, enable auto-merge, or merge a PR. Review and merge the downstream PR separately under that repository's approval rules.
-- Repeat a separate dispatch for each additional target. Do not turn one dispatch into an unreviewed multi-repository operation.
+- Every target operation creates, preserves, or reopens a reviewable PR. It does **not** push to a target default branch, enable auto-merge, or merge a PR. Review and merge each downstream PR separately under that repository's approval rules.
 
 ## Operational Boundaries
 - The Windows self-hosted runner smoke test verifies runner identity, Git, and GitHub CLI only. It is not a substitute for each project's own test suite.

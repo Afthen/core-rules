@@ -1,31 +1,39 @@
 name: Sync CORE_RULES.md
 
 on:
+  push:
+    branches: [main]
+    paths: [CORE_RULES.md]
   workflow_dispatch:
     inputs:
       target_repo:
-        description: "One registered target repository (owner/repo)"
-        required: true
+        description: "One registered target (owner/repo); leave empty to sync all registered targets"
+        required: false
         type: string
 
 permissions:
   contents: read
 
+# Serialize fan-out runs. If several rule commits arrive while one is running,
+# the newest pending run is the one that proceeds.
+concurrency:
+  group: core-rules-sync-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   sync:
-    # Manual, target-specific dispatch is the explicit I-10 approval boundary.
-    # Configure required reviewers on this environment for an additional release gate.
+    # The environment can add required-reviewer protection before the cross-repo token is released.
     environment: rules-release
     runs-on: [self-hosted, Windows, X64, core-rules]
     steps:
-      - name: Fetch canonical rules and registry through the GitHub API
+      - name: Fetch canonical rules, registry, and sync helpers
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
-            echo "::error::Sync must be dispatched from the canonical main branch."
+            echo "::error::Sync must run from the canonical main branch."
             exit 1
           fi
           fetch_file() {
@@ -37,76 +45,45 @@ jobs:
           fetch_file CORE_RULES.md "$GITHUB_WORKSPACE/CORE_RULES.md"
           fetch_file repos.txt "$GITHUB_WORKSPACE/repos.txt"
           mkdir -p "$GITHUB_WORKSPACE/scripts"
+          fetch_file scripts/select-sync-targets.sh "$GITHUB_WORKSPACE/scripts/select-sync-targets.sh"
+          fetch_file scripts/sync-target.sh "$GITHUB_WORKSPACE/scripts/sync-target.sh"
           fetch_file scripts/reopen-existing-sync-pr.sh "$GITHUB_WORKSPACE/scripts/reopen-existing-sync-pr.sh"
           RULES_COMMIT=$(gh api "repos/$GITHUB_REPOSITORY/commits?path=CORE_RULES.md&per_page=1&sha=$GITHUB_SHA" --jq '.[0].sha // empty')
           test -n "$RULES_COMMIT" || { echo "::error::Could not resolve the latest commit that changed CORE_RULES.md"; exit 1; }
           echo "RULES_COMMIT=$RULES_COMMIT" >> "$GITHUB_ENV"
 
-      - name: Create one target sync PR without rewriting history
+      - name: Synchronize selected or all registered repositories
         env:
           GH_TOKEN: ${{ secrets.CORE_SYNC_TOKEN }}
           TARGET_REPO: ${{ inputs.target_repo }}
+          RULES_COMMIT: ${{ env.RULES_COMMIT }}
         shell: bash
         run: |
           set -euo pipefail
           command -v gh >/dev/null || { echo "::error::GitHub CLI (gh) is required on the self-hosted runner"; exit 1; }
           command -v git >/dev/null || { echo "::error::Git is required on the self-hosted runner"; exit 1; }
-          test -n "${GH_TOKEN}" || { echo "::error::CORE_SYNC_TOKEN is not configured"; exit 1; }
-          [[ "$TARGET_REPO" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]] || {
-            echo "::error::target_repo must be owner/repo"; exit 1;
-          }
+          test -n "$GH_TOKEN" || { echo "::error::CORE_SYNC_TOKEN is not configured"; exit 1; }
+          test -n "$RULES_COMMIT" || { echo "::error::Rules source commit was not resolved"; exit 1; }
 
-          registered=false
-          while IFS= read -r line || [ -n "$line" ]; do
-            line="${line%%#*}"
-            line=$(printf '%s' "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
-            [ -z "$line" ] && continue
-            read -r registered_repo extra <<< "$line"
-            if [ "$registered_repo" = "$TARGET_REPO" ] && [ -z "${extra:-}" ]; then
-              registered=true
-              break
+          source "$GITHUB_WORKSPACE/scripts/select-sync-targets.sh"
+          load_sync_targets "$GITHUB_WORKSPACE/repos.txt" "$TARGET_REPO"
+          printf 'Registered synchronization targets (%s):\n' "${#SYNC_TARGETS[@]}"
+          printf ' - %s\n' "${SYNC_TARGETS[@]}"
+
+          failures=0
+          successes=0
+          for target in "${SYNC_TARGETS[@]}"; do
+            echo "::group::Sync $target"
+            if bash "$GITHUB_WORKSPACE/scripts/sync-target.sh" "$target"; then
+              successes=$((successes + 1))
+            else
+              echo "::error::Synchronization failed for $target; continuing with remaining registered targets."
+              failures=$((failures + 1))
             fi
-          done < repos.txt
-          [ "$registered" = true ] || {
-            echo "::error::target_repo is not registered for synchronization"; exit 1;
-          }
+            echo "::endgroup::"
+          done
 
-          gh auth setup-git
-          LAST_SHA="$RULES_COMMIT"
-          sync_branch="bot/core-rules-sync-${LAST_SHA:0:12}"
-          echo "Sync source: core-rules@$LAST_SHA; target: $TARGET_REPO"
-
-          rm -rf tmp_target
-          git clone --depth 1 "https://github.com/$TARGET_REPO.git" tmp_target
-          default_branch=$(gh repo view "$TARGET_REPO" --json defaultBranchRef --jq '.defaultBranchRef.name')
-          git -C tmp_target fetch origin "$default_branch"
-          git -C tmp_target checkout -B "sync-work" "origin/$default_branch"
-
-          {
-            echo "<!-- DERIVED FILE — DO NOT EDIT LOCALLY. Source: core-rules@$LAST_SHA -->"
-            echo ""
-            cat "$GITHUB_WORKSPACE/CORE_RULES.md"
-          } > tmp_target/CORE_RULES.md
-
-          if [ -z "$(git -C tmp_target status --porcelain -- CORE_RULES.md)" ]; then
-            echo "Target already contains this exact source snapshot."
-            exit 0
+          echo "Synchronization summary: $successes succeeded; $failures failed."
+          if [ "$failures" -gt 0 ]; then
+            exit 1
           fi
-
-          git -C tmp_target config user.name "core-rules-sync[bot]"
-          git -C tmp_target config user.email "noreply@github.com"
-          git -C tmp_target add CORE_RULES.md
-          git -C tmp_target commit -m "chore: sync CORE_RULES.md ($LAST_SHA)"
-
-          remote_sha=$(git -C tmp_target ls-remote origin "refs/heads/$sync_branch" | awk 'NR==1 {print $1}')
-          if [ -n "$remote_sha" ]; then
-            bash "$GITHUB_WORKSPACE/scripts/reopen-existing-sync-pr.sh" "$TARGET_REPO" "$sync_branch"
-            exit 0
-          fi
-
-          git -C tmp_target push origin HEAD:"refs/heads/$sync_branch"
-          change_summary=$(git -C tmp_target diff --shortstat "origin/$default_branch" HEAD -- CORE_RULES.md)
-          pr_title="chore: sync CORE_RULES.md ($LAST_SHA)"
-          source_subject=$(gh api "repos/$GITHUB_REPOSITORY/commits/$LAST_SHA" --jq '.commit.message | split("\n")[0]')
-          pr_body=$(printf '<!-- authored-by:assistant -->\nDerived snapshot from core-rules at commit %s.\nSource commit subject: %s\n\nBehavior-governing file: review this diff before merging.\nChange summary: %s' "$LAST_SHA" "$source_subject" "$change_summary")
-          gh pr create --repo "$TARGET_REPO" --head "$sync_branch" --title "$pr_title" --body "$pr_body"

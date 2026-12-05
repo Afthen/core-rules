@@ -48,6 +48,11 @@ jobs:
         working-directory: ${{ runner.temp }}/core-rules-source
         run: bash scripts/test-sync-pr-recovery.sh
 
+      - name: Test automatic sync target selection
+        shell: bash
+        working-directory: ${{ runner.temp }}/core-rules-source
+        run: bash scripts/test-sync-target-selection.sh
+
       - name: Test governance assertion helpers
         shell: pwsh -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
         working-directory: ${{ runner.temp }}/core-rules-source
