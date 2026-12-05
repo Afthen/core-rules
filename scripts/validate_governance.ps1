@@ -290,8 +290,79 @@ Require-Contains $syncRecovery '--state all' 'Recovery helper must inspect close
 Require-Contains $sync 'environment: rules-sync' 'Unattended snapshot sync must use its own isolated environment.'
 foreach ($workflowFile in $workflowFiles) {
     $workflowContent = [System.IO.File]::ReadAllText($workflowFile.FullName, [System.Text.Encoding]::UTF8)
-    if ($workflowContent.Contains('rules-sync')) {
-        Require-Condition ($workflowFile.Name -eq 'sync-rules.yml') "Only sync-rules.yml may reference the unreviewed rules-sync secret environment: $($workflowFile.Name)"
+    if ($workflowContent -match '(?m)^\s*environment:\s*rules-sync\s*(?:#.*)?
+Require-Contains $sync 'actions: read' 'Preflight must have only read access to inspect environment deployment policies.'
+Require-Contains $sync 'environments/rules-sync' 'Preflight must inspect the dedicated sync environment.'
+Require-Contains $sync 'deployment-branch-policies?per_page=100' 'Preflight must inspect every deployment branch policy.'
+Require-Contains $sync 'validate-sync-environment.sh' 'Preflight must validate environment branch restrictions before secret release.'
+Require-Contains $sync 'needs: verify-standing-approval' 'Privileged sync must depend on the owner-recorded standing-approval preflight.'
+Require-Contains $sync 'contents: read' 'Standing-approval preflight must use read-only repository contents access.'
+Require-Contains $sync 'validate-sync-standing-approval.sh' 'Preflight must use the tested owner-standing-approval validator.'
+Require-Contains $sync 'fetch_file AGENTS.md' 'Preflight must fetch the canonical root AGENTS.md.'
+Require-Contains $sync 'ref=$GITHUB_SHA' 'Preflight must read the canonical authorization source at the exact workflow SHA.'
+Require-Contains $sync 'CORE_SYNC_TOKEN' 'The cross-repository token must remain isolated to the privileged sync job behind the standing-approval preflight.'
+Require-Contains $standingApprovalValidator 'automatic-core-rules-snapshot-sync' 'Standing-approval validator must recognize only the named snapshot-sync authorization.'
+Require-Contains $standingApprovalValidator 'Standing Approvals' 'Standing-approval validator must scope the authorization to the root owner-managed section.'
+Require-Contains $standingApprovalValidator 'target default branches, merges or auto-merge' 'Standing-approval validator must preserve the no-default-branch/no-merge boundary.'
+Require-Contains $syncEnvironmentValidator 'custom_branch_policies == true' 'Sync environment must restrict deployable branches with an explicit allowlist.'
+Require-Contains $syncEnvironmentValidator '.branch_policies[0].name == "main"' 'Sync environment allowlist must contain only the canonical main branch.'
+Require-Contains $syncEnvironmentValidator 'required_reviewers' 'Unattended sync environment must reject a manual required-reviewer gate.'
+Require-Contains $sync 'fetch_file scripts/reopen-existing-sync-pr.sh' 'Sync must fetch the tested PR-recovery helper from the exact canonical revision.'
+Require-Condition ($syncTargetScript.Contains('reopen-existing-sync-pr.sh') -and $syncTargetScript.Contains('"$target_repo" "$sync_branch"')) 'Per-target sync must call the tested PR-recovery helper for an existing source-specific branch.'
+Require-Condition ($syncRecovery.Contains('--state all') -and $syncRecovery.Contains('gh pr reopen')) 'Recovery helper must inspect all PR states and reopen closed, unmerged PRs.'
+Require-Condition ($syncRecovery.Contains('mergedAt') -and $syncRecovery.Contains('already merged')) 'Recovery helper must refuse to reuse a merged PR branch when the target file diverges.'
+Require-Condition ($syncRecoveryTests.Contains('FAKE_PR_ROW') -and $syncRecoveryTests.Contains('CLOSED') -and $syncRecoveryTests.Contains('MERGED')) 'Recovery tests must cover open, closed, merged, and missing PR states.'
+Require-Contains $validation 'test-sync-pr-recovery.sh' 'Governance workflow must execute the sync recovery state-machine tests.'
+Require-Contains $validation 'test-sync-target-selection.sh' 'Governance workflow must execute the sync target registry-selection tests.'
+Require-Contains $validation 'test-sync-standing-approval.sh' 'Governance workflow must execute adversarial tests for the owner-recorded standing-approval gate.'
+Require-Contains $validation 'test-sync-environment.sh' 'Governance workflow must execute sync environment branch/reviewer boundary tests.'
+Require-Condition ($validation.Contains('test-dashboard-notice.sh') -and $validation.Contains('test-dashboard-escaping.sh') -and $validation.Contains('test-dashboard-retry.sh')) 'Governance workflow must execute each isolated dashboard regression stage.'
+Require-Condition ($dashboardTest.Contains('test-dashboard-notice.sh') -and $dashboardTest.Contains('test-dashboard-escaping.sh') -and $dashboardTest.Contains('test-dashboard-retry.sh')) 'Combined dashboard test entrypoint must orchestrate all isolated stages.'
+Require-Condition ($dashWorkflow.Contains('printf ') -and $dashWorkflow.Contains('Authoritative rules and project contract live on the default branch') -and $dashboardNoticeTest.Contains('printf ') -and $dashboardNoticeTest.Contains('Authoritative rules and project contract live on the default branch')) 'Dashboard notice must use and test the same literal-safe printf command.'
+Require-Condition ($dashboardNoticeTest.Contains('grep -F') -and $dashboardNoticeTest.Contains('bash -c "$command_line"') -and $dashboardNoticeTest.Contains('Authoritative rules and project contract live on the default branch')) 'Dashboard notice test must execute the literal-safe printf command used by the workflow.'
+Require-Condition ($dashWorkflow.Contains('# BEGIN DASHBOARD HELPERS') -and $dashWorkflow.Contains('attempt <= 3') -and $dashWorkflow.Contains('render_issue_line') -and $dashWorkflow.Contains('render_pr_line')) 'Dashboard template must use escaping, identifier checks, and bounded retries.'
+Require-Condition ($dashboardEscapeTest.Contains('escape_markdown') -and $dashboardEscapeTest.Contains('render_issue_line') -and $dashboardEscapeTest.Contains('render_pr_line') -and $dashboardEscapeTest.Contains('javascript:alert')) 'Dashboard escaping test must cover hostile markup, issue/PR identifiers, and branch rendering.'
+Require-Condition ($dashboardRetryTest.Contains('gh_retry issue list') -and $dashboardRetryTest.Contains('attempts') -and $dashboardRetryTest.Contains('recovered')) 'Dashboard retry test must verify bounded failure and successful recovery within the retry limit.'
+Require-Condition ($dashWorkflow.Contains('recent_closed_prs=$(gh_retry pr list') -and $dashWorkflow.Contains('## Recently Closed Pull Requests')) 'Dashboard must project recent closed pull requests from the live PR source.'
+Require-Condition ($dashWorkflow.Contains('types: [opened, edited, closed, reopened, labeled, unlabeled]') -and $dashWorkflow.Contains('types: [opened, edited, closed, reopened]')) 'Dashboard refresh triggers must include issue label removal and pull-request title edits.'
+Require-Condition ($readme.Contains('five most recently closed issues and PRs') -and $readme.Contains('issue bodies and comments remain in GitHub Issues') -and $readme.Contains('hierarchy is recursively linked through child GitHub Issues') -and $readme.Contains('diff mode')) 'README must document recursive issue-linked planning, diff-mode bodies, dashboard scope, and source-of-truth boundary.'
+Require-Condition ($dashWorkflow.Contains('ref: ${{ github.event.repository.default_branch }}')) 'Dashboard workflow must explicitly check out the repository default branch, not a pull-request merge ref.'
+Require-Condition ($dashWorkflow.Contains('if: ${{ github.event_name != ''pull_request'' || github.event.pull_request.head.repo.full_name == github.repository }}')) 'Dashboard write workflow must skip fork pull requests.'
+Require-Contains $bootstrap 'workflow_dispatch:' 'Bootstrap must be manually dispatched.'
+Require-Condition ($bootstrap.Contains('GITHUB_REF') -and $bootstrap.Contains('refs/heads/main')) 'Bootstrap must reject dispatches from non-canonical refs.'
+Require-Condition ($bootstrap.Contains('commits?path=CORE_RULES.md') -and $bootstrap.Contains('RULES_COMMIT')) 'Bootstrap source identity must follow the latest commit that changed CORE_RULES.md.'
+Require-Contains $bootstrap 'bot/bootstrap-core-rules-${LAST_SHA:0:12}' 'Bootstrap branch identity must be stable across unrelated repository commits.'
+Require-Condition ($bootstrap.Contains('Source commit subject: %s') -and $bootstrap.Contains('source_subject=')) 'Bootstrap PR body must include source commit provenance.'
+Require-Contains $bootstrap 'fetch_file repos.txt' 'Bootstrap must fetch the repository registry before attempting registration.'
+Require-Contains $bootstrap 'environment: rules-release' 'Bootstrap must declare the release environment.'
+Require-NotContains $bootstrap 'auto-merge' 'Bootstrap must not offer automatic rule merging.'
+Require-NotContains $bootstrap '--force' 'Bootstrap must never force-push a downstream branch.'
+Require-Contains $bootstrap 'install_ops_workflow' 'Bootstrap must define installation of the dashboard workflow.'
+Require-Contains $bootstrap 'templates/update-dashboard.yml' 'Bootstrap must copy the dashboard workflow template.'
+Require-Condition ($bootstrap.Contains('CREATE_OPS') -and $bootstrap.Contains('agent-ops')) 'Bootstrap must gate dashboard branch creation on create_agent_ops.'
+
+Require-Condition ($runner.Contains('self-hosted') -and $runner.Contains('Windows') -and $runner.Contains('X64')) 'Runner smoke test must target the registered Windows x64 runner.'
+Require-Condition ($runner.Contains('workflow_dispatch:') -and $runner.Contains('push:') -and -not $runner.Contains('pull_request:')) 'Runner smoke test must retain trusted-main push and manual triggers only.'
+Require-Condition (-not $runner.ToLowerInvariant().Contains('python')) 'Runner readiness must not depend on user-profile Python.'
+Require-Contains $validation 'validate_governance.ps1' 'Governance workflow must execute this regression suite.'
+Require-Condition ($validation.Contains('pull_request:') -and $validation.Contains('push:')) 'Governance validation must run automatically on PRs and pushes.'
+Require-Condition ($runnerBoundary.Contains('GitHub-hosted `ubuntu-latest`') -and $runnerBoundary.Contains('CORE_SYNC_TOKEN') -and $runnerBoundary.Contains('No reusable workflow is introduced')) 'Runner boundary matrix must document hosted/self-hosted classification, secret separation, and the reusable-workflow decision.'
+Require-Condition ($validation.Contains('runs-on: ubuntu-latest') -and $validation.Contains('contents: read') -and -not $validation.Contains('secrets.')) 'Governance validation must remain hosted, read-only, and secret-free.'
+Require-Condition ($runner.Contains('workflow_dispatch:') -and -not $runner.Contains('pull_request:')) 'Persistent self-hosted smoke test must not execute pull-request-controlled code.'
+Require-Condition ($runner.Contains("if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'")) 'Manual self-hosted smoke dispatch must be restricted to canonical main.'
+Require-Condition ($runner.Contains('self-hosted') -and $runner.Contains('Windows') -and $runner.Contains('X64')) 'Runner smoke test must retain the persistent Windows x64 runner.'
+
+Require-Condition ($validation.Contains('validate-structure.ps1') -and $validation.Contains('test-structure-validation.ps1')) 'Governance workflow must run structural validation and fixture tests.'
+Require-Condition ($structureLibrary.Contains('function Test-WorkflowDocument') -and $structureLibrary.Contains('function Get-MarkdownHeadings')) 'Structural validation must inspect workflow and Markdown structure.'
+Require-Condition ($structureValidator.Contains('Test-WorkflowDocument') -and $structureValidator.Contains('Get-MarkdownHeadings')) 'Structural validator must apply both structural checks.'
+Require-Condition ($readme.Contains('It is intentionally not a complete YAML parser')) 'README must state the bounded structural validator limitation.'
+Require-Condition ($structureTests.Contains('comment fixture') -and $structureTests.Contains('misplaced fixture') -and $structureTests.Contains('duplicate fixture')) 'Structural fixtures must reject misplaced and duplicate YAML keys.'
+
+& (Join-Path $PSScriptRoot 'test-agent-contract-discovery.ps1')
+
+Write-Output "Governance validation passed: $($registeredTargets.Count) registered targets; I-01..I-10; enforcement map; $caseCount adversarial cases; bootloader; issue protocol; templates; approval-safe workflows."
+) {
+        Require-Condition ($workflowFile.Name -eq 'sync-rules.yml') "Only sync-rules.yml may attach jobs to the unreviewed rules-sync secret environment: $($workflowFile.Name)"
     }
 }
 Require-Contains $sync 'actions: read' 'Preflight must have only read access to inspect environment deployment policies.'
