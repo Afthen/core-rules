@@ -279,7 +279,7 @@ Require-Contains $syncTargetSelector 'exactly one owner/repo value' 'Registry se
 Require-Contains $syncTargetScript 'reopen-existing-sync-pr.sh' 'Per-target sync must preserve the existing PR recovery state machine.'
 Require-NotContains $syncTargetScript 'gh pr merge' 'Per-target sync must never merge downstream rule PRs.'
 Require-NotContains $syncTargetScript '--force' 'Per-target sync must never force-push a downstream branch.'
-Require-Condition ($syncTargetTests.Contains('all registered target') -and $syncTargetTests.Contains('unregistered target') -and $syncTargetTests.Contains('Duplicate') -and $syncTargetTests.Contains('malformed owner/repo') -and $syncTargetTests.Contains('empty registry')) 'Sync target tests must cover all/single selection and malformed registry boundaries.'
+Require-Condition ($syncTargetTests.Contains('empty selection') -and $syncTargetTests.Contains('manual selection') -and $syncTargetTests.Contains('unregistered target') -and $syncTargetTests.Contains('duplicate registry') -and $syncTargetTests.Contains('malformed owner/repo') -and $syncTargetTests.Contains('empty registry')) 'Sync target tests must cover all/single selection and malformed registry boundaries.'
 Require-Contains $syncRecovery '--state all' 'Recovery helper must inspect closed as well as open PRs for an existing source-specific branch.'
 Require-Contains $sync 'environment: rules-release' 'Sync must declare the release environment.'
 Require-Contains $sync 'fetch_file scripts/reopen-existing-sync-pr.sh' 'Sync must fetch the tested PR-recovery helper from the exact canonical revision.'
