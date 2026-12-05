@@ -15,6 +15,21 @@ function Read-RequiredFile([string] $relativePath) {
 . (Join-Path $PSScriptRoot 'rule-overrides.ps1')
 
 $core = Read-RequiredFile 'CORE_RULES.md'
+
+foreach ($phrase in @(
+    'Treat feature requests and bug reports as evidence of intent, constraints, desired outcomes, or observed failures—not as implementation instructions.',
+    'the system''s governing model determines the correct change',
+    'extend the smallest underlying model or capability',
+    'ordinary composition and the system''s existing rules',
+    'not a special accommodation layered on top',
+    'request-shaped branches, flags, constants, exceptions, or workarounds',
+    'real domain rule or external contract',
+    'relevant adjacent or unrequested cases',
+    'not a mandate for indirection, abstraction, generalized frameworks, or broad refactoring',
+    'smallest change that is intrinsically correct'
+)) {
+    Require-Contains $core $phrase "E-06 model-first implementation contract missing: $phrase"
+}
 $readme = Read-RequiredFile 'README.md'
 $bootloader = Read-RequiredFile 'BOOTLOADER.md'
 $agents = Read-RequiredFile 'templates/AGENTS.md'
