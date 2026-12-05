@@ -53,7 +53,7 @@ jobs:
     needs: verify-standing-approval
     if: needs.verify-standing-approval.result == 'success'
     # The owner-recorded standing approval is verified in the secret-free preflight before this environment releases its token.
-    environment: rules-release
+    environment: rules-sync
     runs-on: [self-hosted, Windows, X64, core-rules]
     permissions:
       contents: read
