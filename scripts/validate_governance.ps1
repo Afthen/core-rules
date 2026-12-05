@@ -284,7 +284,7 @@ Require-NotContains $syncTargetScript 'gh pr merge' 'Per-target sync must never 
 Require-NotContains $syncTargetScript '--force' 'Per-target sync must never force-push a downstream branch.'
 Require-Condition ($syncTargetTests.Contains('empty selection') -and $syncTargetTests.Contains('manual selection') -and $syncTargetTests.Contains('unregistered target') -and $syncTargetTests.Contains('duplicate registry') -and $syncTargetTests.Contains('malformed owner/repo') -and $syncTargetTests.Contains('empty registry')) 'Sync target tests must cover all/single selection and malformed registry boundaries.'
 Require-Contains $syncRecovery '--state all' 'Recovery helper must inspect closed as well as open PRs for an existing source-specific branch.'
-Require-Contains $sync 'environment: rules-release' 'Sync must use the protected environment as the cross-repository secret boundary.'
+Require-Contains $sync 'environment: rules-sync' 'Unattended snapshot sync must use its own isolated environment.'
 Require-Contains $sync 'needs: verify-standing-approval' 'Privileged sync must depend on the owner-recorded standing-approval preflight.'
 Require-Contains $sync 'contents: read' 'Standing-approval preflight must use read-only repository contents access.'
 Require-Contains $sync 'validate-sync-standing-approval.sh' 'Preflight must use the tested owner-standing-approval validator.'
