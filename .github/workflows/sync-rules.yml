@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 # Serialize fan-out runs. If several rule commits arrive while one is running,
 # the newest pending run is the one that proceeds.
@@ -25,6 +26,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
+      actions: read
       contents: read
     steps:
       - name: Verify owner-recorded standing approval before releasing the sync secret
@@ -44,10 +46,17 @@ jobs:
               tr -d '\r\n' | base64 -d > "$output"
           }
           approval="$RUNNER_TEMP/AGENTS.md"
-          helper="$RUNNER_TEMP/validate-sync-standing-approval.sh"
+          approval_helper="$RUNNER_TEMP/validate-sync-standing-approval.sh"
+          environment="$RUNNER_TEMP/rules-sync-environment.json"
+          branch_policies="$RUNNER_TEMP/rules-sync-branch-policies.json"
+          environment_helper="$RUNNER_TEMP/validate-sync-environment.sh"
           fetch_file AGENTS.md "$approval"
-          fetch_file scripts/validate-sync-standing-approval.sh "$helper"
-          bash "$helper" "$approval"
+          fetch_file scripts/validate-sync-standing-approval.sh "$approval_helper"
+          fetch_file scripts/validate-sync-environment.sh "$environment_helper"
+          gh api "repos/$GITHUB_REPOSITORY/environments/rules-sync" > "$environment"
+          gh api "repos/$GITHUB_REPOSITORY/environments/rules-sync/deployment-branch-policies?per_page=100" > "$branch_policies"
+          bash "$approval_helper" "$approval"
+          bash "$environment_helper" "$environment" "$branch_policies"
 
   sync:
     needs: verify-standing-approval
