@@ -33,11 +33,12 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 
 ## One-Time Setup
 1. Configure `CORE_SYNC_TOKEN` as a fine-grained token limited to exactly the repositories registered in `repos.txt` (whether public or private), with only `Contents: Read & Write` and `Pull Requests: Read & Write`.
-2. Add the token under `Settings -> Secrets and variables -> Actions`.
-3. Allow **Read and write permissions** under `Settings -> Actions -> General -> Workflow permissions` for workflows using `GITHUB_TOKEN`.
-4. Keep `CORE_SYNC_TOKEN` scoped to the `rules-release` environment. The sync workflow's secret-free preflight validates the exact owner-recorded standing approval in the canonical root `AGENTS.md` before the privileged job can access the token. A required-reviewer rule on the environment adds a separate manual pause to every run; do not configure one when unattended execution is intended. The environment name alone does not enforce reviewer approval.
-5. As the owner, add the exact `automatic-core-rules-snapshot-sync` entry to the root `AGENTS.md` §5 Standing Approvals section on the same PR branch before merging the policy/workflow change. The workflow remains fail-closed until both its marker and exact scope text are present; the agent must not insert or alter this owner-only entry.
-6. Keep registered repository names in `repos.txt`; never replace real entries with template placeholders.
+2. Create a dedicated `rules-sync` environment and store `CORE_SYNC_TOKEN` as an environment secret there. Configure no required reviewers on this environment when unattended execution is intended; the owner-recorded approval in `AGENTS.md` is the sync authorization gate.
+3. Leave the existing `rules-release` environment and its protection intact for the separate manual bootstrap workflow; do not weaken that workflow's secret boundary to enable unattended sync.
+4. Allow **Read and write permissions** under `Settings -> Actions -> General -> Workflow permissions` for workflows using `GITHUB_TOKEN`.
+5. The sync workflow's secret-free preflight validates the exact owner-recorded standing approval in the canonical root `AGENTS.md` before the privileged job can access the `rules-sync` token.
+6. As the owner, add the exact `automatic-core-rules-snapshot-sync` entry to the root `AGENTS.md` §5 Standing Approvals section on the same PR branch before merging the policy/workflow change. The workflow remains fail-closed until both its marker and exact scope text are present; the agent must not insert or alter this owner-only entry.
+7. Keep registered repository names in `repos.txt`; never replace real entries with template placeholders.
 
 ## Operating the Sync
 - A push to canonical `main` that changes `CORE_RULES.md` automatically starts one serialized sync run for all repositories registered in `repos.txt`. The read-only preflight fails closed unless the exact `automatic-core-rules-snapshot-sync` standing approval is present in the root `AGENTS.md` §5.
