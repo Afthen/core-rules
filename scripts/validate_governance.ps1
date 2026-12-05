@@ -49,6 +49,13 @@ $evals = Read-RequiredFile 'evals/adversarial-cases.md'
 $evalProtocol = Read-RequiredFile 'evals/measurement-protocol.md'
 $syncRecovery = Read-RequiredFile 'scripts/reopen-existing-sync-pr.sh'
 $syncRecoveryTests = Read-RequiredFile 'scripts/test-sync-pr-recovery.sh'
+$syncTargetSelector = Read-RequiredFile 'scripts/select-sync-targets.sh'
+$standingApprovalValidator = Read-RequiredFile 'scripts/validate-sync-standing-approval.sh'
+$syncEnvironmentValidator = Read-RequiredFile 'scripts/validate-sync-environment.sh'
+$syncEnvironmentTests = Read-RequiredFile 'scripts/test-sync-environment.sh'
+$workflowFiles = Get-ChildItem -LiteralPath (Join-Path $root '.github/workflows') -File
+$syncTargetScript = Read-RequiredFile 'scripts/sync-target.sh'
+$syncTargetTests = Read-RequiredFile 'scripts/test-sync-target-selection.sh'
 $dashboardTest = Read-RequiredFile 'scripts/test-dashboard-render.sh'
 $dashboardNoticeTest = Read-RequiredFile 'scripts/test-dashboard-notice.sh'
 $dashboardEscapeTest = Read-RequiredFile 'scripts/test-dashboard-escaping.sh'
@@ -114,7 +121,7 @@ foreach ($phrase in @(
     'I-09 Instruction Sources',
     'I-10 Reversibility & Approval',
     'approval-gated action',
-    'Standing approvals never cover (c) or (d)',
+    'Standing approvals never cover (c) or any (d) action except the following narrowly bounded derived-snapshot case',
     'Surfacing exception',
     '`Blocked:`',
     '`Failed:`',
@@ -252,24 +259,66 @@ foreach ($token in @('issues:', 'pull_request:', 'workflow_dispatch:', 'agent-op
     Require-Condition ($dashWorkflow.Contains($token)) "Dashboard workflow template missing $token."
 }
 
-Require-Contains $sync 'workflow_dispatch:' 'Sync must be manually dispatched.'
-Require-Condition ($sync.Contains('GITHUB_REF') -and $sync.Contains('refs/heads/main')) 'Sync must reject dispatches from non-canonical refs.'
+Require-Contains $sync 'push:' 'Sync must react to canonical rules-file pushes.'
+Require-Contains $sync 'branches: [main]' 'Automatic sync must be restricted to canonical main.'
+Require-Contains $sync 'paths: [CORE_RULES.md]' 'Automatic sync must run only when the canonical rules file changes.'
+Require-Contains $sync 'workflow_dispatch:' 'Sync must retain manual recovery dispatch.'
+Require-Condition ($sync.Contains('GITHUB_REF') -and $sync.Contains('refs/heads/main')) 'Sync must reject runs from non-canonical refs.'
 Require-Condition ($sync.Contains('commits?path=CORE_RULES.md') -and $sync.Contains('RULES_COMMIT')) 'Sync source identity must follow the latest commit that changed CORE_RULES.md, not unrelated repository commits.'
-Require-Contains $sync 'bot/core-rules-sync-${LAST_SHA:0:12}' 'Sync branch identity must be stable across unrelated repository commits.'
-Require-Condition ($sync.Contains('Source commit subject: %s') -and $sync.Contains('source_subject=')) 'Sync PR body must include source commit provenance.'
-Require-Contains $sync 'target_repo:' 'Sync dispatch must name exactly one target repository.'
-Require-NotContains $sync 'push:' 'Sync must not run automatically on a canonical push.'
+Require-Contains $syncTargetScript 'bot/core-rules-sync-${RULES_COMMIT:0:12}' 'Sync branch identity must be stable across unrelated repository commits.'
+Require-Condition ($sync.Contains('SOURCE_SUBJECT=') -and $syncTargetScript.Contains('Source commit subject: %s') -and $syncTargetScript.Contains('"$SOURCE_SUBJECT"')) 'Sync PR body must include source commit provenance fetched with the canonical read token.'
+Require-Contains $sync 'target_repo:' 'Manual recovery must accept a target selector.'
+Require-Contains $sync 'required: false' 'Manual target selection must be optional so an empty selection can sync all targets.'
+Require-Contains $sync 'cancel-in-progress: false' 'Automatic fan-out runs must not cancel an in-progress target sequence.'
+Require-Contains $sync 'select-sync-targets.sh' 'Sync must use the tested registry selection logic.'
+Require-Contains $sync 'sync-target.sh' 'Sync must use the dedicated target synchronization operation.'
+Require-Contains $sync 'for target in "${SYNC_TARGETS[@]}"' 'Sync must process all selected targets sequentially.'
+Require-Contains $sync 'failures=$((failures + 1))' 'A failed target must be recorded while processing continues for remaining targets.'
 Require-NotContains $sync 'gh pr merge' 'Sync must never merge downstream rule PRs.'
 Require-NotContains $sync '--auto' 'Sync must never enable downstream auto-merge.'
 Require-NotContains $sync '--force' 'Sync must never force-push a downstream branch.'
+Require-Contains $syncTargetSelector 'local -A seen=()' 'Registry selection must reject duplicates.'
+Require-Contains $syncTargetSelector 'not registered for synchronization' 'Registry selection must reject unregistered manual targets.'
+Require-Contains $syncTargetSelector 'exactly one owner/repo value' 'Registry selection must reject malformed multi-field entries.'
+Require-Contains $syncTargetScript 'reopen-existing-sync-pr.sh' 'Per-target sync must preserve the existing PR recovery state machine.'
+Require-Contains $syncTargetScript 'cd "$target_dir"' 'New sync PR creation must run from the cloned target repository.'
+Require-Contains $syncTargetScript '--base "$default_branch"' 'New sync PR creation must explicitly identify the target base branch.'
+Require-NotContains $syncTargetScript 'gh pr merge' 'Per-target sync must never merge downstream rule PRs.'
+Require-NotContains $syncTargetScript '--force' 'Per-target sync must never force-push a downstream branch.'
+Require-Condition ($syncTargetTests.Contains('empty selection') -and $syncTargetTests.Contains('manual selection') -and $syncTargetTests.Contains('unregistered target') -and $syncTargetTests.Contains('duplicate registry') -and $syncTargetTests.Contains('malformed owner/repo') -and $syncTargetTests.Contains('empty registry')) 'Sync target tests must cover all/single selection and malformed registry boundaries.'
 Require-Contains $syncRecovery '--state all' 'Recovery helper must inspect closed as well as open PRs for an existing source-specific branch.'
-Require-Contains $sync 'environment: rules-release' 'Sync must declare the release environment.'
+Require-Contains $sync 'environment: rules-sync' 'Unattended snapshot sync must use its own isolated environment.'
+foreach ($workflowFile in $workflowFiles) {
+    $workflowContent = [System.IO.File]::ReadAllText($workflowFile.FullName, [System.Text.Encoding]::UTF8)
+    if ($workflowContent -match '(?m)^\s*environment:\s*rules-sync\s*(?:#.*)?$') {
+        Require-Condition ($workflowFile.Name -eq 'sync-rules.yml') "Only sync-rules.yml may attach jobs to the unreviewed rules-sync secret environment: $($workflowFile.Name)"
+    }
+}
+Require-Contains $sync 'actions: read' 'Preflight must have only read access to inspect environment deployment policies.'
+Require-Contains $sync 'environments/rules-sync' 'Preflight must inspect the dedicated sync environment.'
+Require-Contains $sync 'deployment-branch-policies?per_page=100' 'Preflight must inspect every deployment branch policy.'
+Require-Contains $sync 'validate-sync-environment.sh' 'Preflight must validate environment branch restrictions before secret release.'
+Require-Contains $sync 'needs: verify-standing-approval' 'Privileged sync must depend on the owner-recorded standing-approval preflight.'
+Require-Contains $sync 'contents: read' 'Standing-approval preflight must use read-only repository contents access.'
+Require-Contains $sync 'validate-sync-standing-approval.sh' 'Preflight must use the tested owner-standing-approval validator.'
+Require-Contains $sync 'fetch_file AGENTS.md' 'Preflight must fetch the canonical root AGENTS.md.'
+Require-Contains $sync 'ref=$GITHUB_SHA' 'Preflight must read the canonical authorization source at the exact workflow SHA.'
+Require-Contains $sync 'CORE_SYNC_TOKEN' 'The cross-repository token must remain isolated to the privileged sync job behind the standing-approval preflight.'
+Require-Contains $standingApprovalValidator 'automatic-core-rules-snapshot-sync' 'Standing-approval validator must recognize only the named snapshot-sync authorization.'
+Require-Contains $standingApprovalValidator 'Standing Approvals' 'Standing-approval validator must scope the authorization to the root owner-managed section.'
+Require-Contains $standingApprovalValidator 'target default branches, merges or auto-merge' 'Standing-approval validator must preserve the no-default-branch/no-merge boundary.'
+Require-Contains $syncEnvironmentValidator 'custom_branch_policies == true' 'Sync environment must restrict deployable branches with an explicit allowlist.'
+Require-Contains $syncEnvironmentValidator '.branch_policies[0].name == "main"' 'Sync environment allowlist must contain only the canonical main branch.'
+Require-Contains $syncEnvironmentValidator 'required_reviewers' 'Unattended sync environment must reject a manual required-reviewer gate.'
 Require-Contains $sync 'fetch_file scripts/reopen-existing-sync-pr.sh' 'Sync must fetch the tested PR-recovery helper from the exact canonical revision.'
-Require-Condition ($sync.Contains('reopen-existing-sync-pr.sh') -and $sync.Contains('"$TARGET_REPO" "$sync_branch"')) 'Sync must call the tested PR-recovery helper for an existing source-specific branch.'
+Require-Condition ($syncTargetScript.Contains('reopen-existing-sync-pr.sh') -and $syncTargetScript.Contains('"$target_repo" "$sync_branch"')) 'Per-target sync must call the tested PR-recovery helper for an existing source-specific branch.'
 Require-Condition ($syncRecovery.Contains('--state all') -and $syncRecovery.Contains('gh pr reopen')) 'Recovery helper must inspect all PR states and reopen closed, unmerged PRs.'
 Require-Condition ($syncRecovery.Contains('mergedAt') -and $syncRecovery.Contains('already merged')) 'Recovery helper must refuse to reuse a merged PR branch when the target file diverges.'
 Require-Condition ($syncRecoveryTests.Contains('FAKE_PR_ROW') -and $syncRecoveryTests.Contains('CLOSED') -and $syncRecoveryTests.Contains('MERGED')) 'Recovery tests must cover open, closed, merged, and missing PR states.'
 Require-Contains $validation 'test-sync-pr-recovery.sh' 'Governance workflow must execute the sync recovery state-machine tests.'
+Require-Contains $validation 'test-sync-target-selection.sh' 'Governance workflow must execute the sync target registry-selection tests.'
+Require-Contains $validation 'test-sync-standing-approval.sh' 'Governance workflow must execute adversarial tests for the owner-recorded standing-approval gate.'
+Require-Contains $validation 'test-sync-environment.sh' 'Governance workflow must execute sync environment branch/reviewer boundary tests.'
 Require-Condition ($validation.Contains('test-dashboard-notice.sh') -and $validation.Contains('test-dashboard-escaping.sh') -and $validation.Contains('test-dashboard-retry.sh')) 'Governance workflow must execute each isolated dashboard regression stage.'
 Require-Condition ($dashboardTest.Contains('test-dashboard-notice.sh') -and $dashboardTest.Contains('test-dashboard-escaping.sh') -and $dashboardTest.Contains('test-dashboard-retry.sh')) 'Combined dashboard test entrypoint must orchestrate all isolated stages.'
 Require-Condition ($dashWorkflow.Contains('printf ') -and $dashWorkflow.Contains('Authoritative rules and project contract live on the default branch') -and $dashboardNoticeTest.Contains('printf ') -and $dashboardNoticeTest.Contains('Authoritative rules and project contract live on the default branch')) 'Dashboard notice must use and test the same literal-safe printf command.'

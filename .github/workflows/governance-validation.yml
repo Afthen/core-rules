@@ -48,6 +48,21 @@ jobs:
         working-directory: ${{ runner.temp }}/core-rules-source
         run: bash scripts/test-sync-pr-recovery.sh
 
+      - name: Test automatic sync target selection
+        shell: bash
+        working-directory: ${{ runner.temp }}/core-rules-source
+        run: bash scripts/test-sync-target-selection.sh
+
+      - name: Test owner-recorded sync standing-approval gate
+        shell: bash
+        working-directory: ${{ runner.temp }}/core-rules-source
+        run: bash scripts/test-sync-standing-approval.sh
+
+      - name: Test sync environment access boundary
+        shell: bash
+        working-directory: ${{ runner.temp }}/core-rules-source
+        run: bash scripts/test-sync-environment.sh
+
       - name: Test governance assertion helpers
         shell: pwsh -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
         working-directory: ${{ runner.temp }}/core-rules-source
