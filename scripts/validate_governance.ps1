@@ -53,6 +53,7 @@ $syncTargetSelector = Read-RequiredFile 'scripts/select-sync-targets.sh'
 $standingApprovalValidator = Read-RequiredFile 'scripts/validate-sync-standing-approval.sh'
 $syncEnvironmentValidator = Read-RequiredFile 'scripts/validate-sync-environment.sh'
 $syncEnvironmentTests = Read-RequiredFile 'scripts/test-sync-environment.sh'
+$workflowFiles = Get-ChildItem -LiteralPath (Join-Path $root '.github/workflows') -File
 $syncTargetScript = Read-RequiredFile 'scripts/sync-target.sh'
 $syncTargetTests = Read-RequiredFile 'scripts/test-sync-target-selection.sh'
 $dashboardTest = Read-RequiredFile 'scripts/test-dashboard-render.sh'
@@ -287,6 +288,12 @@ Require-NotContains $syncTargetScript '--force' 'Per-target sync must never forc
 Require-Condition ($syncTargetTests.Contains('empty selection') -and $syncTargetTests.Contains('manual selection') -and $syncTargetTests.Contains('unregistered target') -and $syncTargetTests.Contains('duplicate registry') -and $syncTargetTests.Contains('malformed owner/repo') -and $syncTargetTests.Contains('empty registry')) 'Sync target tests must cover all/single selection and malformed registry boundaries.'
 Require-Contains $syncRecovery '--state all' 'Recovery helper must inspect closed as well as open PRs for an existing source-specific branch.'
 Require-Contains $sync 'environment: rules-sync' 'Unattended snapshot sync must use its own isolated environment.'
+foreach ($workflowFile in $workflowFiles) {
+    $workflowContent = [System.IO.File]::ReadAllText($workflowFile.FullName, [System.Text.Encoding]::UTF8)
+    if ($workflowContent.Contains('rules-sync')) {
+        Require-Condition ($workflowFile.Name -eq 'sync-rules.yml') "Only sync-rules.yml may reference the unreviewed rules-sync secret environment: $($workflowFile.Name)"
+    }
+}
 Require-Contains $sync 'actions: read' 'Preflight must have only read access to inspect environment deployment policies.'
 Require-Contains $sync 'environments/rules-sync' 'Preflight must inspect the dedicated sync environment.'
 Require-Contains $sync 'deployment-branch-policies?per_page=100' 'Preflight must inspect every deployment branch policy.'
