@@ -17,8 +17,7 @@ load_sync_targets() {
 
   while IFS= read -r line || [ -n "$line" ]; do
     line="${line%%#*}"
-    line="${line#"\${line%%[![:space:]]*}"}"
-    line="${line%"\${line##*[![:space:]]}"}"
+    line=$(printf '%s' "$line" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
     [ -z "$line" ] && continue
 
     registered_repo=""
