@@ -29,7 +29,7 @@
   - (e) publishing, deploying, or any action with external side effects;
   - (f) operating across more than one repository in a single action.
 
-  `AGENTS.md` may record **standing approvals** for named action classes in (a), (b), (e), or (f), only in its "Standing approvals" section, which only the owner edits. Standing approvals never cover (c) or (d).
+  `AGENTS.md` may record **standing approvals** for named action classes in (a), (b), (e), or (f), only in its "Standing approvals" section, which only the owner edits. Standing approvals never cover (c) or any (d) action except the following narrowly bounded derived-snapshot case: an owner-recorded standing approval may authorize the canonical `.github/workflows/sync-rules.yml` workflow to publish the exact canonical `CORE_RULES.md` snapshot, identified by source commit SHA and prefixed only with the generated source-provenance header, to source-specific non-default branches in repositories listed in the canonical `repos.txt`, and to create, update, or reopen reviewable PRs for those branches. The workflow must fail closed unless it validates the exact named approval entry in the canonical root `AGENTS.md` before releasing the cross-repository token. This exception does not authorize writes to target default branches, merges or auto-merge, changes to canonical `CORE_RULES.md`, `AGENTS.md`, or any workflow, or changes to secrets, tokens, permissions, branch protection, or repository settings. All other (d) actions remain current-task approval-gated and cannot be covered by a standing approval. The owner alone adds, changes, or revokes the approval entry.
 
 ---
 
@@ -115,7 +115,7 @@
 | I-07 | Dead-ends ledger; superseded items marked, never deleted | A fresh agent can resume from the repository alone |
 | I-08 | Claims list their assumptions and operating envelope | Each claim traces to a validated assumption |
 | I-09 | Agent marker on every agent write; unmarked items treated as human | Adversarial eval cases pass (core-rules repository) |
-| I-10 | Approval-gated list; default-branch protection (a platform control the agent cannot set) | Approval or standing-approval entry cited before the action |
+| I-10 | Approval-gated list; exact owner-recorded approval validation before protected automation releases credentials; default-branch protection | Current-task approval or an applicable owner-recorded standing-approval entry, plus exact workflow-gate evidence |
 | E-12 | One explicit active-candidate designation in the canonical live queue; release/demotion recorded before replacement | At most one active designation; successor dependencies/base and exact head revalidated before promotion |
 
 ---
