@@ -52,4 +52,7 @@ git -C "$target_dir" push origin HEAD:"refs/heads/$sync_branch"
 change_summary=$(git -C "$target_dir" diff --shortstat "origin/$default_branch" HEAD -- CORE_RULES.md)
 pr_title="chore: sync CORE_RULES.md ($RULES_COMMIT)"
 pr_body=$(printf '<!-- authored-by:assistant -->\nDerived snapshot from core-rules at commit %s.\nSource commit subject: %s\n\nBehavior-governing file: review this diff before merging.\nChange summary: %s' "$RULES_COMMIT" "$SOURCE_SUBJECT" "$change_summary")
-gh pr create --repo "$target_repo" --head "$sync_branch" --title "$pr_title" --body "$pr_body"
+(
+  cd "$target_dir"
+  gh pr create --repo "$target_repo" --head "$sync_branch" --base "$default_branch" --title "$pr_title" --body "$pr_body"
+)

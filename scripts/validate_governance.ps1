@@ -277,6 +277,8 @@ Require-Contains $syncTargetSelector 'local -A seen=()' 'Registry selection must
 Require-Contains $syncTargetSelector 'not registered for synchronization' 'Registry selection must reject unregistered manual targets.'
 Require-Contains $syncTargetSelector 'exactly one owner/repo value' 'Registry selection must reject malformed multi-field entries.'
 Require-Contains $syncTargetScript 'reopen-existing-sync-pr.sh' 'Per-target sync must preserve the existing PR recovery state machine.'
+Require-Contains $syncTargetScript 'cd "$target_dir"' 'New sync PR creation must run from the cloned target repository.'
+Require-Contains $syncTargetScript '--base "$default_branch"' 'New sync PR creation must explicitly identify the target base branch.'
 Require-NotContains $syncTargetScript 'gh pr merge' 'Per-target sync must never merge downstream rule PRs.'
 Require-NotContains $syncTargetScript '--force' 'Per-target sync must never force-push a downstream branch.'
 Require-Condition ($syncTargetTests.Contains('empty selection') -and $syncTargetTests.Contains('manual selection') -and $syncTargetTests.Contains('unregistered target') -and $syncTargetTests.Contains('duplicate registry') -and $syncTargetTests.Contains('malformed owner/repo') -and $syncTargetTests.Contains('empty registry')) 'Sync target tests must cover all/single selection and malformed registry boundaries.'
