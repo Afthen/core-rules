@@ -290,7 +290,10 @@ Require-Contains $syncRecovery '--state all' 'Recovery helper must inspect close
 Require-Contains $sync 'environment: rules-sync' 'Unattended snapshot sync must use its own isolated environment.'
 foreach ($workflowFile in $workflowFiles) {
     $workflowContent = [System.IO.File]::ReadAllText($workflowFile.FullName, [System.Text.Encoding]::UTF8)
-    if ($workflowContent -match '(?m)^\s*environment:\s*rules-sync\s*(?:#.*)?
+    if ($workflowContent -match '(?m)^\s*environment:\s*rules-sync\s*(?:#.*)?$') {
+        Require-Condition ($workflowFile.Name -eq 'sync-rules.yml') "Only sync-rules.yml may attach jobs to the unreviewed rules-sync secret environment: $($workflowFile.Name)"
+    }
+}
 Require-Contains $sync 'actions: read' 'Preflight must have only read access to inspect environment deployment policies.'
 Require-Contains $sync 'environments/rules-sync' 'Preflight must inspect the dedicated sync environment.'
 Require-Contains $sync 'deployment-branch-policies?per_page=100' 'Preflight must inspect every deployment branch policy.'
