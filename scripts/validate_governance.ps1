@@ -273,7 +273,7 @@ Require-Contains $sync 'failures=$((failures + 1))' 'A failed target must be rec
 Require-NotContains $sync 'gh pr merge' 'Sync must never merge downstream rule PRs.'
 Require-NotContains $sync '--auto' 'Sync must never enable downstream auto-merge.'
 Require-NotContains $sync '--force' 'Sync must never force-push a downstream branch.'
-Require-Contains $syncTargetSelector 'declare -A seen=()' 'Registry selection must reject duplicates.'
+Require-Contains $syncTargetSelector 'local -A seen=()' 'Registry selection must reject duplicates.'
 Require-Contains $syncTargetSelector 'not registered for synchronization' 'Registry selection must reject unregistered manual targets.'
 Require-Contains $syncTargetSelector 'exactly one owner/repo value' 'Registry selection must reject malformed multi-field entries.'
 Require-Contains $syncTargetScript 'reopen-existing-sync-pr.sh' 'Per-target sync must preserve the existing PR recovery state machine.'
