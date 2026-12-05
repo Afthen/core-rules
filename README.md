@@ -9,7 +9,7 @@ Canonical source of universal operating invariants and agent execution disciplin
 
 ## Architecture
 - **`CORE_RULES.md`** — Single writable source of universal rules and execution discipline.
-- **Shared-account authorship boundary:** An absent agent marker is not proof of human authorship; unmarked owner-account content is only a candidate instruction when human authorship and intent are independently clear. I-10 approvals require the owner's direct prompt.
+- **Shared-account authorship boundary:** An absent agent marker is not proof of human authorship; unmarked owner-account content is only a candidate instruction when human authorship and intent are independently clear. Current-task I-10 approvals require the owner's direct prompt. Standing approvals are effective only when recorded by the owner in the root `AGENTS.md` Standing Approvals section and when their exact scope is validated by the relevant workflow.
 - **`.github/workflows/sync-rules.yml`** — Automatically publishes a derived `CORE_RULES.md` snapshot after a change reaches canonical `main`; it processes every registered target and opens or updates reviewable PRs. Manual dispatch remains available for one target or all targets. It never merges downstream PRs.
 - **`.github/workflows/bootstrap-repo.yml`** — One-click scaffolding for a specifically named new or existing project repository; optionally installs issue/PR dashboard automation and creates a dashboard-only `agent-ops` branch.
 - **`.github/workflows/governance-validation.yml`** — Automatically validates governance contracts and workflow/template integration on pushes and pull requests.
@@ -35,11 +35,11 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 1. Configure `CORE_SYNC_TOKEN` as a fine-grained token limited to exactly the repositories registered in `repos.txt` (whether public or private), with only `Contents: Read & Write` and `Pull Requests: Read & Write`.
 2. Add the token under `Settings -> Secrets and variables -> Actions`.
 3. Allow **Read and write permissions** under `Settings -> Actions -> General -> Workflow permissions` for workflows using `GITHUB_TOKEN`.
-4. Configure at least one required reviewer for the `rules-release` environment and enable **Prevent self-review**. The workflow's read-only preflight verifies both settings and fails closed before the privileged job can access `CORE_SYNC_TOKEN` when either is missing. GitHub pauses the privileged job until an eligible reviewer approves it; the environment name alone does not enforce reviewer approval.
+4. Keep `CORE_SYNC_TOKEN` scoped to the `rules-release` environment. The sync workflow's secret-free preflight validates the exact owner-recorded standing approval in the canonical root `AGENTS.md` before the privileged job can access the token. A required-reviewer rule on the environment adds a separate manual pause to every run; do not configure one when unattended execution is intended. The environment name alone does not enforce reviewer approval.
 5. Keep registered repository names in `repos.txt`; never replace real entries with template placeholders.
 
 ## Operating the Sync
-- A push to canonical `main` that changes `CORE_RULES.md` automatically starts one serialized sync run for all repositories registered in `repos.txt`.
+- A push to canonical `main` that changes `CORE_RULES.md` automatically starts one serialized sync run for all repositories registered in `repos.txt`. The read-only preflight fails closed unless the exact `automatic-core-rules-snapshot-sync` standing approval is present in the root `AGENTS.md` §5.
 - The workflow validates the entire registry, then processes targets sequentially. A failure for one target is reported without silently skipping the remaining targets; the overall run fails if any target fails.
 - Manual **Sync CORE_RULES.md** dispatch remains available for recovery: leave `target_repo` empty to sync every registered target, or provide one registered `owner/repo` to sync only that target.
 - The derived-file `Source: core-rules@<sha>` value identifies the latest commit that changed `CORE_RULES.md`, not the latest repository commit; unrelated documentation/workflow commits therefore do not create false-stale snapshots.
