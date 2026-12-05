@@ -50,13 +50,16 @@ jobs:
           fetch_file scripts/reopen-existing-sync-pr.sh "$GITHUB_WORKSPACE/scripts/reopen-existing-sync-pr.sh"
           RULES_COMMIT=$(gh api "repos/$GITHUB_REPOSITORY/commits?path=CORE_RULES.md&per_page=1&sha=$GITHUB_SHA" --jq '.[0].sha // empty')
           test -n "$RULES_COMMIT" || { echo "::error::Could not resolve the latest commit that changed CORE_RULES.md"; exit 1; }
+          SOURCE_SUBJECT=$(gh api "repos/$GITHUB_REPOSITORY/commits/$RULES_COMMIT" --jq '.commit.message | split("\\n")[0]')
           echo "RULES_COMMIT=$RULES_COMMIT" >> "$GITHUB_ENV"
+          echo "SOURCE_SUBJECT=$SOURCE_SUBJECT" >> "$GITHUB_ENV"
 
       - name: Synchronize selected or all registered repositories
         env:
           GH_TOKEN: ${{ secrets.CORE_SYNC_TOKEN }}
           TARGET_REPO: ${{ inputs.target_repo }}
           RULES_COMMIT: ${{ env.RULES_COMMIT }}
+          SOURCE_SUBJECT: ${{ env.SOURCE_SUBJECT }}
         shell: bash
         run: |
           set -euo pipefail

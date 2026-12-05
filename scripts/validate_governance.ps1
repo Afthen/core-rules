@@ -262,7 +262,7 @@ Require-Contains $sync 'workflow_dispatch:' 'Sync must retain manual recovery di
 Require-Condition ($sync.Contains('GITHUB_REF') -and $sync.Contains('refs/heads/main')) 'Sync must reject runs from non-canonical refs.'
 Require-Condition ($sync.Contains('commits?path=CORE_RULES.md') -and $sync.Contains('RULES_COMMIT')) 'Sync source identity must follow the latest commit that changed CORE_RULES.md, not unrelated repository commits.'
 Require-Contains $syncTargetScript 'bot/core-rules-sync-${RULES_COMMIT:0:12}' 'Sync branch identity must be stable across unrelated repository commits.'
-Require-Condition ($sync.Contains('Source commit subject: %s') -and $syncTargetScript.Contains('source_subject=')) 'Sync PR body must include source commit provenance.'
+Require-Condition ($sync.Contains('SOURCE_SUBJECT=') -and $syncTargetScript.Contains('Source commit subject: %s') -and $syncTargetScript.Contains('"$SOURCE_SUBJECT"')) 'Sync PR body must include source commit provenance fetched with the canonical read token.'
 Require-Contains $sync 'target_repo:' 'Manual recovery must accept a target selector.'
 Require-Contains $sync 'required: false' 'Manual target selection must be optional so an empty selection can sync all targets.'
 Require-Contains $sync 'cancel-in-progress: false' 'Automatic fan-out runs must not cancel an in-progress target sequence.'

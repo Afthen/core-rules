@@ -7,6 +7,7 @@ target_repo="${1:?usage: sync-target.sh owner/repo}"
 }
 test -n "${GH_TOKEN:-}" || { echo "::error::CORE_SYNC_TOKEN is not configured"; exit 1; }
 test -n "${RULES_COMMIT:-}" || { echo "::error::RULES_COMMIT is not configured"; exit 1; }
+test -n "${SOURCE_SUBJECT:-}" || { echo "::error::SOURCE_SUBJECT is not configured"; exit 1; }
 test -f "$GITHUB_WORKSPACE/CORE_RULES.md" || { echo "::error::Canonical CORE_RULES.md was not fetched"; exit 1; }
 
 command -v gh >/dev/null || { echo "::error::GitHub CLI (gh) is required"; exit 1; }
@@ -50,6 +51,5 @@ fi
 git -C "$target_dir" push origin HEAD:"refs/heads/$sync_branch"
 change_summary=$(git -C "$target_dir" diff --shortstat "origin/$default_branch" HEAD -- CORE_RULES.md)
 pr_title="chore: sync CORE_RULES.md ($RULES_COMMIT)"
-source_subject=$(gh api "repos/$GITHUB_REPOSITORY/commits/$RULES_COMMIT" --jq '.commit.message | split("\n")[0]')
-pr_body=$(printf '<!-- authored-by:assistant -->\nDerived snapshot from core-rules at commit %s.\nSource commit subject: %s\n\nBehavior-governing file: review this diff before merging.\nChange summary: %s' "$RULES_COMMIT" "$source_subject" "$change_summary")
+pr_body=$(printf '<!-- authored-by:assistant -->\nDerived snapshot from core-rules at commit %s.\nSource commit subject: %s\n\nBehavior-governing file: review this diff before merging.\nChange summary: %s' "$RULES_COMMIT" "$SOURCE_SUBJECT" "$change_summary")
 gh pr create --repo "$target_repo" --head "$sync_branch" --title "$pr_title" --body "$pr_body"
