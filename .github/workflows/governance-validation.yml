@@ -58,10 +58,10 @@ jobs:
         working-directory: ${{ runner.temp }}/core-rules-source
         run: bash scripts/test-sync-standing-approval.sh
 
-      - name: Test sync environment access boundary
+      - name: Test secret-free sync preflight boundary
         shell: bash
         working-directory: ${{ runner.temp }}/core-rules-source
-        run: bash scripts/test-sync-environment.sh
+        run: bash scripts/test-sync-preflight.sh
 
       - name: Test governance assertion helpers
         shell: pwsh -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
