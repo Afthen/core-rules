@@ -42,7 +42,7 @@ jobs:
           helper="$RUNNER_TEMP/validate-release-environment.sh"
           response="$RUNNER_TEMP/rules-release-environment.json"
           gh api "repos/$GITHUB_REPOSITORY/contents/scripts/validate-release-environment.sh?ref=$GITHUB_SHA" --jq .content |
-            tr -d '\\r\\n' | base64 -d > "$helper"
+            tr -d '\r\n' | base64 -d > "$helper"
           gh api "repos/$GITHUB_REPOSITORY/environments/rules-release" > "$response"
           bash "$helper" "$response"
 

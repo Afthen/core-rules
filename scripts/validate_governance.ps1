@@ -290,7 +290,7 @@ Require-Contains $sync 'actions: read' 'Read-only preflight must use the minimum
 Require-Contains $sync 'validate-release-environment.sh' 'Preflight must use the tested release-environment validator.'
 Require-Contains $sync 'environments/rules-release' 'Preflight must inspect the actual release environment configuration.'
 Require-Contains $sync 'CORE_SYNC_TOKEN' 'The cross-repository token must remain isolated to the protected sync job.'
-Require-Contains $releaseGateValidator 'prevent_self_review == true' 'Release gate must require prevention of self-approval.'
+Require-Contains $releaseGateValidator '.prevent_self_review == true' 'Release gate must require prevention of self-approval.'
 Require-Contains $releaseGateValidator 'required_reviewers' 'Release gate must require a reviewer rule.'
 Require-Contains $sync 'fetch_file scripts/reopen-existing-sync-pr.sh' 'Sync must fetch the tested PR-recovery helper from the exact canonical revision.'
 Require-Condition ($syncTargetScript.Contains('reopen-existing-sync-pr.sh') -and $syncTargetScript.Contains('"$target_repo" "$sync_branch"')) 'Per-target sync must call the tested PR-recovery helper for an existing source-specific branch.'
