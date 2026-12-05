@@ -36,7 +36,7 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 2. Add the token under `Settings -> Secrets and variables -> Actions`.
 3. Allow **Read and write permissions** under `Settings -> Actions -> General -> Workflow permissions` for workflows using `GITHUB_TOKEN`.
 4. Keep `CORE_SYNC_TOKEN` scoped to the `rules-release` environment. The sync workflow's secret-free preflight validates the exact owner-recorded standing approval in the canonical root `AGENTS.md` before the privileged job can access the token. A required-reviewer rule on the environment adds a separate manual pause to every run; do not configure one when unattended execution is intended. The environment name alone does not enforce reviewer approval.
-5. As the owner, add the exact `automatic-core-rules-snapshot-sync` entry to the root `AGENTS.md` §5 Standing Approvals section. The workflow remains fail-closed until both its marker and exact scope text are present; the agent must not insert or alter this owner-only entry.
+5. As the owner, add the exact `automatic-core-rules-snapshot-sync` entry to the root `AGENTS.md` §5 Standing Approvals section on the same PR branch before merging the policy/workflow change. The workflow remains fail-closed until both its marker and exact scope text are present; the agent must not insert or alter this owner-only entry.
 6. Keep registered repository names in `repos.txt`; never replace real entries with template placeholders.
 
 ## Operating the Sync
