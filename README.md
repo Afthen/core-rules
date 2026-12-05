@@ -35,7 +35,7 @@ Concrete external project owner/name identifiers belong only in `repos.txt`, bec
 1. Configure `CORE_SYNC_TOKEN` as a fine-grained token limited to exactly the repositories registered in `repos.txt` (whether public or private), with only `Contents: Read & Write` and `Pull Requests: Read & Write`.
 2. Add the token under `Settings -> Secrets and variables -> Actions`.
 3. Allow **Read and write permissions** under `Settings -> Actions -> General -> Workflow permissions` for workflows using `GITHUB_TOKEN`.
-4. Optionally configure required reviewers for the `rules-release` environment as an additional human gate. When configured, automatic sync runs pause before the environment secret is released. An environment name alone does not enforce reviewer approval.
+4. Configure at least one required reviewer for the `rules-release` environment and enable **Prevent self-review**. The workflow's read-only preflight verifies both settings and fails closed before the privileged job can access `CORE_SYNC_TOKEN` when either is missing. GitHub pauses the privileged job until an eligible reviewer approves it; the environment name alone does not enforce reviewer approval.
 5. Keep registered repository names in `repos.txt`; never replace real entries with template placeholders.
 
 ## Operating the Sync
