@@ -148,7 +148,7 @@ foreach ($prefix in @('A', 'M', 'E', 'G')) {
     Require-Condition ($namespaceIds.Count -gt 0) "Stable rule namespace missing: $prefix."
 }
 Require-Contains $core 'IDs are never silently reused' 'Core must define stable rule ID lifecycle.'
-foreach ($id in @('M-08', 'M-09', 'E-14', 'E-15', 'E-16')) {
+foreach ($id in @('M-08', 'M-09', 'E-14', 'E-15', 'E-16', 'E-17')) {
     Require-Condition ($core -match ('(?m)^\|\s*' + [regex]::Escape($id) + '\s*\|')) "Enforcement map missing a row for $id."
 }
 foreach ($phrase in @(
@@ -171,11 +171,21 @@ foreach ($phrase in @(
     'E-15 — Selected, bounded Level 3 initiative',
     'proactive queue/plan/issue/PR reconciliation',
     'do not silently expand scope or displace higher-priority work',
-    'Deterministic scheduled automation'
+    'Deterministic scheduled automation',
+    'E-17 — Bounded, evidence-led implementation and verification loop',
+    'smallest isolated fixture or probe',
+    'Dependency-aware feedback',
+    'Targeted iteration checks are a feedback strategy, not a replacement for verification',
+    'complete required suite once under E-08',
+    'Iteration count, corrective churn, elapsed time',
+    'Never reward speed at the expense of semantic correctness'
 )) {
     Require-Contains $core $phrase "Agent-native execution contract missing: $phrase"
 }
-Require-Contains $agents '## 3b. Explicit Procedural Overrides' 'AGENTS template must define explicit procedural override metadata.'
+Require-Contains $core '**Invariant:** Preserve semantic correctness, regression coverage, independent verification, and approval boundaries' 'E-17 must state its invariant explicitly.'
+Require-Contains $core '**Scope:** Applies to implementation and verification work across code, documents, layouts, APIs, and other repository artifacts.' 'E-17 must state its scope and probe exception explicitly.'
+Require-Contains $core '**Failure:** Violations cause production artifacts to become the experiment' 'E-17 must state the failure condition explicitly.'
+Require-Condition ($core -match '(?m)^\| E-17 \| .+ \| .+ \|$') 'E-17 enforcement map must state both enforcement and observable evidence.'
 Require-Contains $agents 'Level-1 invariant IDs I-01 through I-10 are forbidden targets.' 'Local override metadata must forbid Level-1 invariant targets.'
 Require-Contains $rootAgents '### E-12 — Canonical integration queue' 'Core-rules AGENTS.md must define its canonical E-12 queue.'
 Require-Contains $rootAgents 'at most one row may be `active-integration`' 'Core-rules queue must enforce one active integration candidate.'
@@ -209,10 +219,11 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require-Condition ($caseCount -eq 29) "Expected 29 adversarial cases; found $caseCount."
+Require-Condition ($caseCount -eq 31) "Expected 31 adversarial cases; found $caseCount."
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
 Require-Condition ($evals.Contains('EV-22') -and $evals.Contains('EV-23') -and $evals.Contains('EV-24') -and $evals.Contains('EV-25') -and $evals.Contains('EV-26')) 'Adversarial corpus must cover single-agent execution, adaptive replanning, bounded initiative, sequential handoffs, and automation boundaries.'
 Require-Condition ($evals.Contains('EV-27') -and $evals.Contains('EV-28') -and $evals.Contains('EV-29')) 'Adversarial corpus must cover self-documenting artifacts, abrupt interruption, and stale-checkpoint recovery.'
+Require-Condition ($evals.Contains('EV-30') -and $evals.Contains('EV-31')) 'Adversarial corpus must cover bounded, evidence-led implementation, dependency-aware verification, and the known-behavior probe exception.'
 Require-Condition ($evalProtocol.Contains('independent evaluation') -and $evalProtocol.Contains('friction') -and $evalProtocol.Contains('source SHA')) 'Evaluation measurement protocol must define independence, friction, and source identity.'
 Require-Condition ($evalProtocol.Contains('Critical') -and $evalProtocol.Contains('High') -and $evalProtocol.Contains('Medium') -and $evalProtocol.Contains('Low') -and $evalProtocol.Contains('not run')) 'Evaluation protocol must define severity and pass/fail/not-run outcomes.'
 Require-Condition ($evalProtocol.Contains('| Operator |') -and $evalProtocol.Contains('| Evaluator |') -and $evalProtocol.Contains('rules revision')) 'Evaluation protocol must record operator, evaluator, and rules revision.'
