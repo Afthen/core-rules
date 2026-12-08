@@ -149,13 +149,18 @@ foreach ($prefix in @('A', 'M', 'E', 'G')) {
     Require-Condition ($namespaceIds.Count -gt 0) "Stable rule namespace missing: $prefix."
 }
 Require-Contains $core 'IDs are never silently reused' 'Core must define stable rule ID lifecycle.'
+foreach ($id in @('M-08', 'E-14', 'E-15')) {
+    Require-Condition ($core -match ('(?m)^\\|\\s*' + [regex]::Escape($id) + '\\s*\\|')) "Enforcement map missing a row for $id."
+}
 foreach ($phrase in @(
     'M-08 — Single-agent execution boundary',
     'Exactly one reasoning/execution agent',
     'Do not spawn, delegate to, or depend on sub-agents',
-    'E-14 — Outcome-driven adaptive execution',
+    'E-14 — Level 2 default; outcome-driven adaptive execution',
+    'Level 2 is the default operating mode',
     'plans and implementation sequences are provisional working models',
-    'E-15 — Bounded Level 3 initiative',
+    'E-15 — Selected, bounded Level 3 initiative',
+    'proactive queue/plan/issue/PR reconciliation',
     'do not silently expand scope or displace higher-priority work',
     'Deterministic scheduled automation'
 )) {
