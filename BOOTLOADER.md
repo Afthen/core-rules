@@ -1,51 +1,41 @@
 # Chat Bootloader
 
-Copy the appropriate prompt below into the chat session. Replace every `<...>` value first.
+Copy the matching prompt into the chat session. Replace every `<...>` value first. This file is an invocation interface, not a ruleset; `CORE_RULES.md` remains authoritative.
 
-The bootloader is an invocation interface, not another ruleset. `CORE_RULES.md` remains authoritative. Choose the **standard** variant when the target already contains its synchronized `CORE_RULES.md`; it requires only the target repository connection. Choose the **unsynced / dual-repository** variant when the target has no current copy; that variant requires connections to both this canonical repository and the target project repository.
+## Standard — Synchronized Target
 
-## Variant A — Standard / Synchronized Target
+Use when the target already contains the current synchronized `CORE_RULES.md`. Connect only the target repository.
 
-Use when the target repository already contains the current synchronized `CORE_RULES.md`.
-
-**Parameters**
-- `TARGET`: `<Afthen/repository>`
-- `MODE`: `<WRITE or READ_ONLY>`
-- `TASK`: `<issue number, URL, or concise objective>`
-
-**Prompt**
+**Copy-ready prompt**
 ```text
-Operate on TARGET=<Afthen/repository>. MODE=<WRITE|READ_ONLY>. TASK=<issue/URL/objective>.
-Use the connected GitHub repository; do not switch repositories. Follow CORE_RULES.md §3.1 boot order: dashboard/Master Plan and open-issue index, AGENTS.md, CORE_RULES.md, then the target issue and directly implicated files.
-Treat CORE_RULES.md as the governing contract. Inspect the exact current state, diagnose before acting, and follow repository-local instructions without weakening Level-1 invariants I-01 through I-10.
-WRITE: make only authorized, isolated changes; keep all correspondence and evidence in GitHub Issues/commits/PRs, update the canonical agent reply in place, and verify the exact final commit/PR head. Emit no substantive chat output; provide only a one-line receipt if this UI requires a response, otherwise remain silent.
-READ_ONLY: make no mutations of any kind. State the access limitation and return concise findings plus an issue-ready payload, as required by CORE_RULES.md §2.
-EXCEPTION: if blocked, if a write/check/sync fails, if approval is needed, or if ambiguity prevents safe progress, send one short chat message beginning Blocked:, Failed:, or Approval needed:, include the specific question/failure and a recommended default for each question, and link the issue holding the full record.
+Operate on TARGET=<owner/repository>. MODE=<WRITE|READ_ONLY>. TASK=<issue/URL/objective>.
+Use the connected GitHub repository only; do not switch repositories.
+Follow CORE_RULES.md §3.1 boot order: dashboard/Master Plan and open-issue index, AGENTS.md, CORE_RULES.md, then the target issue and directly implicated files.
+Treat CORE_RULES.md as the governing contract; inspect and reconcile actual repository state before acting, and follow all applicable local contracts and invariants.
+Apply CORE_RULES.md §2 exactly: WRITE records work in GitHub and emits no substantive chat output; READ_ONLY makes no mutations and returns findings plus an issue-ready payload. Surface every blocker, failure, approval need, or progress-blocking ambiguity using §2's short exception format.
 ```
 
-## Variant B — Unsynced Target / Dual-Repository Connector Boot
+## Unsynced Target — Dual-Repository Bootstrap
 
-Use only when the target repository does not yet contain a current synchronized `CORE_RULES.md`. Connect both repositories:
-- `CORE`: `<Afthen/core-rules>` — canonical rules source
-- `TARGET`: `<Afthen/project-repository>` — project being inspected or changed
+Use only when the target lacks a current synchronized `CORE_RULES.md`. Connect both repositories:
 
-**Parameters**
-- `MODE`: `<WRITE or READ_ONLY>`
-- `TASK`: `<issue number, URL, or concise objective>`
+- `CORE=<owner/core-rules>` — canonical rules source.
+- `TARGET=<owner/project-repository>` — repository being inspected or changed.
 
-**Prompt**
+**Copy-ready prompt**
 ```text
-CORE=<Afthen/core-rules> is the sole canonical rules repository; TARGET=<Afthen/project-repository> is the project repository. MODE=<WRITE|READ_ONLY>. TASK=<issue/URL/objective>.
-Read CORE/README.md and CORE/CORE_RULES.md first; inspect CORE's Master Plan/open-issue index if present. Then inspect TARGET's dashboard/open issues, TARGET/AGENTS.md, and TARGET/CORE_RULES.md if present. Apply the canonical CORE rules even if TARGET's copy is absent or stale.
-If TARGET/CORE_RULES.md is absent or stale, record that fact in the appropriate correspondence issue and use CORE's documented sync mechanism; do not invent or manually fork a competing rules copy. For a read-only audit, continue under CORE's rules and report the sync gap. For project writes, do not begin until the governing rules are available and the required sync/authorization boundary is satisfied.
-WRITE: keep correspondence and evidence in GitHub Issues/commits/PRs, update the canonical agent reply in place, and verify exact final heads. No substantive chat output; only a one-line receipt if the UI requires it, otherwise silence.
-READ_ONLY: make no mutations. State the limitation and provide concise findings plus an issue-ready payload, consistent with CORE_RULES.md §2.
-EXCEPTION: surface blocked, failed, approval-needed, and progress-blocking ambiguity states using the short §2 chat format; never remain silent about them.
+CORE=<owner/core-rules> is the sole canonical rules repository; TARGET=<owner/project-repository> is the project repository. MODE=<WRITE|READ_ONLY>. TASK=<issue/URL/objective>.
+Read CORE/README.md and CORE/CORE_RULES.md first; inspect CORE's Master Plan and open-issue index. Then inspect TARGET's dashboard/open issues, TARGET/AGENTS.md, and TARGET/CORE_RULES.md if present.
+Apply CORE's canonical rules even if TARGET's copy is absent or stale. Record any sync gap in the appropriate GitHub issue and use CORE's documented synchronization mechanism; never create a competing rules copy.
+For READ_ONLY, continue the audit under CORE's rules and report the sync gap. For project writes, do not begin until the governing rules are available and the required authorization boundary is satisfied.
+Apply CORE_RULES.md §2 exactly for mode-specific behavior, chat output, and exceptions.
 ```
 
 ## Output contract
 
-- **Write-enabled chat:** repository records are the durable output. A receipt such as `Updated #<issue> — <PR or commit>` is permitted only when the chat UI requires a response; it must not contain substantive progress reporting. Headless execution may be silent.
-- **Strictly read-only chat:** silence is not the fallback. State the inability to write and provide an issue-ready payload so a write-enabled agent or human can continue.
-- **Blocked / failed / approval-needed / ambiguous:** send the concise §2 surfacing message and keep the full record in the issue. If the issue write fails, put the complete issue-ready payload in chat.
-- **Do not claim completion** until repository state and required checks have been inspected and verified.
+- **WRITE:** GitHub issues, commits, PRs, and checks are the durable record. Emit no substantive chat progress; provide only a one-line receipt if the chat UI requires a response. Otherwise remain silent.
+- **READ_ONLY:** Make no repository or issue mutations. State the access limitation and provide concise findings with an issue-ready payload.
+- **Blocked, failed, approval-needed, or progress-blocking ambiguity:** Always send the short §2 exception message, including the specific blocker/failure or question, a recommended default for each decision, and the link to the full GitHub record. If writing that record fails, include the complete issue-ready payload in chat.
+- **Completion:** Never claim completion until the actual repository state and all required checks have been inspected and verified.
+
+The bootloader does not grant access or approval. Current-task approvals, standing approvals, repository-local instructions, and all other authority boundaries remain governed by `CORE_RULES.md` and the target repository's `AGENTS.md`.

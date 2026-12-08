@@ -71,22 +71,20 @@ Require-NotContains $readme 'Keep every repository private' 'README must not imp
 Require-Contains $readme 'only the target repository connection is needed' 'README must explain the standard boot path.'
 
 foreach ($phrase in @(
-    'Variant A',
-    'Standard / Synchronized Target',
-    'Variant B',
-    'Unsynced Target / Dual-Repository Connector Boot',
+    'Standard — Synchronized Target',
+    'Unsynced Target — Dual-Repository Bootstrap',
     'MODE=<WRITE|READ_ONLY>',
     'issue-ready payload',
     'one-line receipt',
-    'Approval needed:',
+    'Blocked, failed, approval-needed, or progress-blocking ambiguity',
     'sole canonical rules repository',
-    'do not invent or manually fork a competing rules copy'
+    'never create a competing rules copy'
 )) {
     Require-Condition ($bootloader.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) "Bootloader contract missing: $phrase"
 }
 Require-Contains $bootloader 'Connect both repositories:' 'Unsynced variant must explicitly require both repository connections.'
-Require-Contains $bootloader 'make no mutations of any kind' 'Read-only mode must prohibit mutations.'
-Require-Contains $bootloader 'Headless execution may be silent' 'Bootloader must document headless silence.'
+Require-Contains $bootloader 'READ_ONLY makes no mutations' 'Read-only mode must prohibit mutations.'
+Require-Contains $bootloader 'Otherwise remain silent' 'Write-enabled bootloader must permit silence when the chat UI does not require a receipt.'
 
 $registeredTargets = @()
 foreach ($raw in ($repos -split '\r?\n')) {
