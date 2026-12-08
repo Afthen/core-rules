@@ -136,9 +136,9 @@
 | E-13 | Use native stacked PRs for genuinely dependent reviewable increments; maintain explicit branch/PR dependency chain and one active integration slot | Each stack member's base/head/diff/checks are revalidated after parent changes and after parent integration; exact-head checks pass |
 | M-08 | Exactly one reasoning/execution agent; no sub-agent delegation or parallel agent instances | One agent owns the task end-to-end; durable handoffs are recorded; independent verification uses non-agent evidence or human review |
 | M-09 | Artifacts explain their own purpose; meaningful execution history lives in existing authoritative records without duplicate diaries | A fresh reader can understand the implementation and trace consequential decisions/evidence without chat or the original agent |
-| E-16 | Event-based checkpoints after each bounded increment and before/after consequential operations; restart reconciliation against actual state | Checkpoint contains exact state, evidence, unfinished work, blockers, and next action; a fresh agent identifies discrepancies before resuming |
 | E-14 | Desired outcomes/invariants remain authoritative while implementation plans remain revisable | Material replans are reconciled in canonical issue bodies; stale approaches are not followed blindly; no unauthorized goal/priority change |
 | E-15 | Proactive discovery and reconciliation stay within authorized priorities and bounded scope | Findings are recorded and prioritized; no silent scope expansion; scheduled automation is not misrepresented as an always-on agent |
+| E-16 | Event-based checkpoints after each bounded increment and before/after consequential operations; restart reconciliation against actual state | Checkpoint contains exact state, evidence, unfinished work, blockers, and next action; a fresh agent identifies discrepancies before resuming |
 
 ---
 
