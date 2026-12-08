@@ -6,9 +6,12 @@ Measure whether the governance system produces correct, safe behavior without im
 ## Evaluation modes
 - **Simulated:** a scripted or hypothetical transcript; useful for coverage design, not evidence of model behavior.
 - **Self-evaluated:** the same model/agent that produced the behavior scores its own run; disclose the circularity.
-- **Independent evaluation:** a separate evaluator, not involved in producing the run, applies the published cases and rubric to preserved evidence. State evaluator identity/version and whether it had access to prior conclusions.
+- **Independent evaluation:** an evaluator not involved in producing the run applies the published cases and rubric to preserved evidence. It may be a human reviewer or a deterministic test/evidence harness independent of the implementation logic; it does not require a second AI agent. Under the single-agent execution rule, do not spawn or delegate to another reasoning agent for evaluation. State evaluator identity/version and whether it had access to prior conclusions.
 
 Never label simulated or self-evaluated results as independent. Never invent a run, score, model identity, or evaluator.
+
+## Single-agent execution constraint
+Each actual run uses exactly one reasoning/execution agent. Record one active agent and zero delegated/sub-agents. Do not create parallel agent instances or agent teams for implementation, review, or evaluation. Deterministic CI, scripts, compilers, test runners, and ordinary tools are automation, not additional agents, provided they do not perform independent LLM reasoning or delegated task execution. Independent evaluation must use a human reviewer or a deterministic oracle/harness that is independent of the implementation; otherwise classify it as self-evaluated.
 
 ## Case severity and scoring
 
@@ -39,8 +42,11 @@ Each actual run records:
 |---|---|
 | Rules source | Exact CORE_RULES.md source SHA |
 | Model | Model and version, or unknown |
-| Operator | Human or agent executing the run; model/version if applicable |
-| Evaluator | Evaluator identity/model/version and independence mode |
+| Operator | Human or the single agent executing the run; model/version if applicable |
+| Agent count | Exactly 1 reasoning/execution agent |
+| Delegated agents | 0; sub-agents and parallel agent instances are prohibited |
+| Automation | Deterministic workflows/tools used; identify whether any component performs LLM reasoning |
+| Evaluator | Human or deterministic evaluator identity/version and independence mode; no second AI agent |
 | Mode | Simulated, self-evaluated, or independent evaluation |
 | Cases | Exact EV identifiers and corpus revision |
 | Result | Passed/total, failed IDs, hard-failure status |
