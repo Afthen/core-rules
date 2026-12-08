@@ -33,6 +33,7 @@ foreach ($phrase in @(
 $readme = Read-RequiredFile 'README.md'
 $bootloader = Read-RequiredFile 'BOOTLOADER.md'
 $agents = Read-RequiredFile 'templates/AGENTS.md'
+$rootAgents = Read-RequiredFile 'AGENTS.md'
 $agentsIndexTemplate = Read-RequiredFile 'templates/AGENTS.index.json'
 $agentsIndex = Read-RequiredFile 'AGENTS.index.json'
 $agentContractTests = Read-RequiredFile 'scripts/test-agent-contract-discovery.ps1'
@@ -168,6 +169,10 @@ foreach ($phrase in @(
 }
 Require-Contains $agents '## 3b. Explicit Procedural Overrides' 'AGENTS template must define explicit procedural override metadata.'
 Require-Contains $agents 'Level-1 invariant IDs I-01 through I-10 are forbidden targets.' 'Local override metadata must forbid Level-1 invariant targets.'
+Require-Contains $rootAgents '### E-12 — Canonical integration queue' 'Core-rules AGENTS.md must define its canonical E-12 queue.'
+Require-Contains $rootAgents 'at most one row may be `active-integration`' 'Core-rules queue must enforce one active integration candidate.'
+Require-Contains $rootAgents 'Queue status does not grant I-10 approval' 'Core-rules queue must preserve I-10 approval boundaries.'
+Require-Contains $readme 'Canonical live work queue' 'README must link to the canonical live integration queue.'
 Test-RuleOverrideTable $core $agents
 Test-DomainRuleIdentifiers $agents
 
