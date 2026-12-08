@@ -150,7 +150,7 @@ foreach ($prefix in @('A', 'M', 'E', 'G')) {
 }
 Require-Contains $core 'IDs are never silently reused' 'Core must define stable rule ID lifecycle.'
 foreach ($id in @('M-08', 'E-14', 'E-15')) {
-    Require-Condition ($core -match ('(?m)^\\|\\s*' + [regex]::Escape($id) + '\\s*\\|')) "Enforcement map missing a row for $id."
+    Require-Condition ($core -match ('(?m)^\|\s*' + [regex]::Escape($id) + '\s*\|')) "Enforcement map missing a row for $id."
 }
 foreach ($phrase in @(
     'M-08 — Single-agent execution boundary',
