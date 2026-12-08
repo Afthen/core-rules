@@ -25,6 +25,10 @@ This repository inherits the canonical CORE_RULES.md on the default branch. This
 - Work on isolated branches and PRs. Never write to main, merge, enable auto-merge, or alter settings without the required I-10 approval.
 - Keep CORE_RULES.md and this root AGENTS.md on main; nested contracts and index changes are reviewable through PRs.
 
+### E-12 — Canonical integration queue
+
+The sole live integration-slot and candidate-status authority for this repository is [issue #71 — Core-rules E-12 integration queue](https://github.com/Afthen/core-rules/issues/71). Candidate Master Plan issues own their scope, invariants, dependencies, and exit criteria; the queue records only candidate/PR identity, branch/base, status, exact head, blocker/next transition, and the single active-integration designation. Keep the global slot as `None` or one linked candidate; at most one row may be `active-integration`, and it must match the global field. Use `focused`, `draft`, `queued`, `blocked`, `active-integration`, `merged`, or `withdrawn` according to actual GitHub state. Re-fetch and update the queue body in place after material transitions; verify the actual PR/base/head afterward. Never promote automatically. Queue status does not grant I-10 approval or authorize merge/default-branch/workflow/settings actions.
+
 ## 5. Standing Approvals
 Owner-edited only. The agent must never add or change entries. The owner explicitly authorized this specific entry through a direct prompt on 2026-12-05.
 
