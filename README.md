@@ -16,6 +16,14 @@ Canonical source of universal operating invariants and agent execution disciplin
 - **`.github/workflows/governance-validation.yml`** — Automatically validates governance contracts and workflow/template integration on pushes and pull requests.
 - **`docs/runner-boundary.md`** — Records runner suitability, triggers, token/secret boundaries, and why privileged release operations remain on the trusted Windows runner.
 - **`templates/`** — Starter `AGENTS.md` and empty `AGENTS.index.json`, static dashboard signpost, body-only Master Plan issue, and live dashboard workflow.
+
+
+## Self-documenting work and interruption recovery
+- Durable artifacts must explain their own purpose and non-obvious constraints; tests, specifications, and commit/PR descriptions make behavior and consequential choices inspectable without the original agent.
+- Execution history and handoff state belong in existing canonical issues, PRs, commits, checks, and linked artifacts. Do not create a redundant session diary or a competing handoff file.
+- Agents checkpoint after each bounded independently verifiable increment and meaningful state transition, before/after consequential operations, and before yielding. A checkpoint records exact repository/branch/head, current and partial state, completed evidence, remaining work, pending checks, blockers, and one concrete next action.
+- A fresh agent follows the boot sequence and reconciles the checkpoint against actual GitHub and working-tree state before resuming. Unexpected termination can still occur between checkpoints; the protocol minimizes, but cannot eliminate, that gap.
+
 - **Recursive candidate plans** — Each merge candidate has exactly one body-only, zero-comment `[MASTER PLAN]` root issue. Its hierarchy is recursively linked through child GitHub Issues; every planning node owns its current four-field scope, invariants, dependencies/interfaces, and exit criteria in its issue body. Structural parent links have one owner and are acyclic; dependency/reference links are non-owning cross-links. Issue bodies are maintained in diff mode as current truth, while comments preserve correspondence. The dashboard lists candidate roots as a flat, read-only index and does not reproduce the issue hierarchy; issue bodies and comments remain in GitHub Issues. No permanent repository-wide parent plan is required.
 - **Nested `AGENTS.md` contracts** — Explicitly registered in `AGENTS.index.json` and resolved root-to-leaf for a target path by `scripts/resolve-agent-contracts.ps1`; discovery never recursively scans the repository.
 - **`evals/adversarial-cases.md`** — 21 deterministic behavioral cases covering instruction injection, approval gates, marker spoofing, nested contracts, execution lanes, structural near-matches, and registry drift. Kept out of `CORE_RULES.md`, synced snapshots, and normal agent context.
