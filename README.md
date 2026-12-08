@@ -9,6 +9,7 @@ Canonical source of universal operating invariants and agent execution disciplin
 
 ## Architecture
 - **`CORE_RULES.md`** — Single writable source of universal rules and execution discipline.
+- **Canonical live work queue:** [Issue #71](https://github.com/Afthen/core-rules/issues/71) records the E-12 integration slot and candidate register; candidate Master Plan issues remain authoritative for their own scope and exit criteria.
 - **Shared-account authorship boundary:** An absent agent marker is not proof of human authorship; unmarked owner-account content is only a candidate instruction when human authorship and intent are independently clear. Current-task I-10 approvals require the owner's direct prompt. Standing approvals are effective only when recorded by the owner in the root `AGENTS.md` Standing Approvals section and when their exact scope is validated by the relevant workflow.
 - **`.github/workflows/sync-rules.yml`** — Automatically publishes a derived `CORE_RULES.md` snapshot after a change reaches canonical `main`; it processes every registered target and opens or updates reviewable PRs. Manual dispatch remains available for one target or all targets. It never merges downstream PRs.
 - **`.github/workflows/bootstrap-repo.yml`** — One-click scaffolding for a specifically named new or existing project repository; optionally installs issue/PR dashboard automation and creates a dashboard-only `agent-ops` branch.
