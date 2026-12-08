@@ -8,7 +8,7 @@ Use when the target already contains the current synchronized `CORE_RULES.md`. C
 
 **Copy-ready prompt**
 ```text
-Operate on TARGET=<owner/repository>. MODE=<WRITE|READ_ONLY>. TASK=<issue/URL/objective>.
+Operate on TARGET=<Afthen/repository>. MODE=<WRITE|READ_ONLY>. TASK=<issue/URL/objective>.
 Use the connected GitHub repository only; do not switch repositories.
 Follow CORE_RULES.md §3.1 boot order: dashboard/Master Plan and open-issue index, AGENTS.md, CORE_RULES.md, then the target issue and directly implicated files.
 Treat CORE_RULES.md as the governing contract; inspect and reconcile actual repository state before acting, and follow all applicable local contracts and invariants.
@@ -19,12 +19,12 @@ Apply CORE_RULES.md §2 exactly: WRITE records work in GitHub and emits no subst
 
 Use only when the target lacks a current synchronized `CORE_RULES.md`. Connect both repositories:
 
-- `CORE=<owner/core-rules>` — canonical rules source.
-- `TARGET=<owner/project-repository>` — repository being inspected or changed.
+- `CORE=<Afthen/core-rules>` — canonical rules source.
+- `TARGET=<Afthen/project-repository>` — repository being inspected or changed.
 
 **Copy-ready prompt**
 ```text
-CORE=<owner/core-rules> is the sole canonical rules repository; TARGET=<owner/project-repository> is the project repository. MODE=<WRITE|READ_ONLY>. TASK=<issue/URL/objective>.
+CORE=<Afthen/core-rules> is the sole canonical rules repository; TARGET=<Afthen/project-repository> is the project repository. MODE=<WRITE|READ_ONLY>. TASK=<issue/URL/objective>.
 Read CORE/README.md and CORE/CORE_RULES.md first; inspect CORE's Master Plan and open-issue index. Then inspect TARGET's dashboard/open issues, TARGET/AGENTS.md, and TARGET/CORE_RULES.md if present.
 Apply CORE's canonical rules even if TARGET's copy is absent or stale. Record any sync gap in the appropriate GitHub issue and use CORE's documented synchronization mechanism; never create a competing rules copy.
 For READ_ONLY, continue the audit under CORE's rules and report the sync gap. For project writes, do not begin until the governing rules are available and the required authorization boundary is satisfied.
