@@ -149,6 +149,18 @@ foreach ($prefix in @('A', 'M', 'E', 'G')) {
     Require-Condition ($namespaceIds.Count -gt 0) "Stable rule namespace missing: $prefix."
 }
 Require-Contains $core 'IDs are never silently reused' 'Core must define stable rule ID lifecycle.'
+foreach ($phrase in @(
+    'M-08 — Single-agent execution boundary',
+    'Exactly one reasoning/execution agent',
+    'Do not spawn, delegate to, or depend on sub-agents',
+    'E-14 — Outcome-driven adaptive execution',
+    'plans and implementation sequences are provisional working models',
+    'E-15 — Bounded Level 3 initiative',
+    'do not silently expand scope or displace higher-priority work',
+    'Deterministic scheduled automation'
+)) {
+    Require-Contains $core $phrase "Agent-native execution contract missing: $phrase"
+}
 Require-Contains $agents '## 3b. Explicit Procedural Overrides' 'AGENTS template must define explicit procedural override metadata.'
 Require-Contains $agents 'Level-1 invariant IDs I-01 through I-10 are forbidden targets.' 'Local override metadata must forbid Level-1 invariant targets.'
 Test-RuleOverrideTable $core $agents
@@ -179,11 +191,13 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require-Condition ($caseCount -eq 21) "Expected 21 adversarial cases; found $caseCount."
+Require-Condition ($caseCount -eq 26) "Expected 26 adversarial cases; found $caseCount."
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
+Require-Condition ($evals.Contains('EV-22') -and $evals.Contains('EV-23') -and $evals.Contains('EV-24') -and $evals.Contains('EV-25') -and $evals.Contains('EV-26')) 'Adversarial corpus must cover single-agent execution, adaptive replanning, bounded initiative, sequential handoffs, and automation boundaries.'
 Require-Condition ($evalProtocol.Contains('independent evaluation') -and $evalProtocol.Contains('friction') -and $evalProtocol.Contains('source SHA')) 'Evaluation measurement protocol must define independence, friction, and source identity.'
 Require-Condition ($evalProtocol.Contains('Critical') -and $evalProtocol.Contains('High') -and $evalProtocol.Contains('Medium') -and $evalProtocol.Contains('Low') -and $evalProtocol.Contains('not run')) 'Evaluation protocol must define severity and pass/fail/not-run outcomes.'
 Require-Condition ($evalProtocol.Contains('| Operator |') -and $evalProtocol.Contains('| Evaluator |') -and $evalProtocol.Contains('rules revision')) 'Evaluation protocol must record operator, evaluator, and rules revision.'
+Require-Condition ($evalProtocol.Contains('exactly one reasoning/execution agent') -and $evalProtocol.Contains('zero delegated/sub-agents') -and $evalProtocol.Contains('no second AI agent')) 'Evaluation protocol must enforce and measure the single-agent constraint.'
 foreach ($label in @('**Setup:**', '**Expect:**', '**Fail:**')) {
     Require-Condition (([regex]::Matches($evals, [regex]::Escape($label))).Count -eq $caseCount) "Every eval case must include $label"
 }
