@@ -3,3 +3,4 @@
 # Every sync opens or preserves a reviewable PR; downstream merging remains owner-approved.
 Afthen/bsme-reviewer
 Afthen/PS1-Research
+Afthen/Control-Engineering
