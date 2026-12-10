@@ -3,7 +3,7 @@ name: Sync CORE_RULES.md
 on:
   push:
     branches: [main]
-    paths: [CORE_RULES.md]
+    paths: [CORE_RULES.md, repos.txt]
   workflow_dispatch:
     inputs:
       target_repo:
