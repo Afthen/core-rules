@@ -36,6 +36,10 @@ if [[ "$1" == "-C" ]]; then
       printf ' M CORE_RULES.md\n'
       ;;
     diff)
+      if [[ "$*" == *"--shortstat"* ]]; then
+        printf " 1 file changed, 1 insertion(+), 1 deletion(-)\\n"
+        exit 0
+      fi
       [[ "${FAKE_STAGED_DIFF:-0}" == "1" ]] && exit 1
       exit 0
       ;;
