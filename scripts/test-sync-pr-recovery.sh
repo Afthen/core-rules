@@ -64,3 +64,5 @@ fi
 pass "GitHub reopen failure propagates"
 
 echo "Sync PR recovery tests passed: 5 cases."
+
+bash "$root/scripts/test-sync-target-idempotency.sh"
