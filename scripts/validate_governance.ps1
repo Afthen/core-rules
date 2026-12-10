@@ -195,7 +195,7 @@ Require-Contains $core 'E-12 — Dependency-aware multi-candidate integration' '
 Require-Contains $core 'Serialize actual merges/writes to a shared target branch' 'Universal E-12 must serialize target-branch mutations.'
 Require-Contains $core 'E-13 — Dependency-aware stacked pull requests' 'Universal E-13 stacked-PR contract must remain present.'
 Require-NotContains $core 'Single active integration slot' 'Universal rules must not retain the retired single-candidate integration restriction.'
-Require-Contains $rootAgents 'Queue status does not grant I-10 approval' 'Core-rules queue must preserve I-10 approval boundaries.'
+Require-Contains $rootAgents 'Queue state/readiness/gate position never grants I-10 approval' 'Core-rules queue must preserve I-10 approval boundaries.'
 Require-Contains $readme 'Canonical live work queue' 'README must link to the canonical live integration queue.'
 Test-RuleOverrideTable $core $agents
 Test-DomainRuleIdentifiers $agents
