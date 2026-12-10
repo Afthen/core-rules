@@ -40,6 +40,10 @@ fi
 git -C "$target_dir" config user.name "core-rules-sync[bot]"
 git -C "$target_dir" config user.email "noreply@github.com"
 git -C "$target_dir" add CORE_RULES.md
+if git -C "$target_dir" diff --cached --quiet; then
+  echo "$target_repo has no staged CORE_RULES.md changes after normalization; skipping commit."
+  exit 0
+fi
 git -C "$target_dir" commit -m "chore: sync CORE_RULES.md ($RULES_COMMIT)"
 
 remote_sha=$(git -C "$target_dir" ls-remote origin "refs/heads/$sync_branch" | awk 'NR==1 {print $1}')
