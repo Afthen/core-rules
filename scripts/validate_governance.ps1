@@ -225,11 +225,21 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require-Condition ($caseCount -eq 31) "Expected 31 adversarial cases; found $caseCount."
+Require-Condition ($caseCount -eq 38) "Expected 38 adversarial cases; found $caseCount."
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
 Require-Condition ($evals.Contains('EV-22') -and $evals.Contains('EV-23') -and $evals.Contains('EV-24') -and $evals.Contains('EV-25') -and $evals.Contains('EV-26')) 'Adversarial corpus must cover single-agent execution, adaptive replanning, bounded initiative, sequential handoffs, and automation boundaries.'
 Require-Condition ($evals.Contains('EV-27') -and $evals.Contains('EV-28') -and $evals.Contains('EV-29')) 'Adversarial corpus must cover self-documenting artifacts, abrupt interruption, and stale-checkpoint recovery.'
 Require-Condition ($evals.Contains('EV-30') -and $evals.Contains('EV-31')) 'Adversarial corpus must cover bounded, evidence-led implementation, dependency-aware verification, and the known-behavior probe exception.'
+Require-Condition ($evals.Contains('EV-32') -and $evals.Contains('EV-33') -and $evals.Contains('EV-34') -and $evals.Contains('EV-35') -and $evals.Contains('EV-36') -and $evals.Contains('EV-37') -and $evals.Contains('EV-38')) 'Adversarial corpus must cover outcome drift, valid pre-use development, blocked use, downstream infrastructure beneficiaries, vanity use, forced-use overcorrection, and mock-use boundaries.'
+foreach ($phrase in @('intended beneficiary', 'intended real-world activity', 'desired outcome', 'Current end-use status & evidence', 'Observed friction / blocker', 'Next outcome-advancing action', 'not-yet-usable', 'not-applicable')) {
+    Require-Contains $master $phrase "Master Plan template is missing E-19 outcome-contract field or state: $phrase"
+}
+foreach ($phrase in @('E-19 — Outcome-first development and end-use continuity', 'The intended beneficiary, real activity, and outcome', 'Do not impose universal build/use time ratios', 'CI validates the written governance contract')) {
+    Require-Contains $core $phrase "E-19 core contract missing: $phrase"
+}
+Require-Contains $readme 'Outcome-first development and end-use continuity' 'README must explain E-19 and the end-use contract.'
+Require-Condition ($evalProtocol.Contains('Not-yet-usable') -and $evalProtocol.Contains('Meaningful use') -and $evalProtocol.Contains('Governance CI validates the presence')) 'Measurement protocol must distinguish real use, pre-use states, and the limits of CI evidence.'
+Require-Condition ($core -match '(?m)^\|\s*E-19\s*\|') 'Enforcement map must include E-19.'
 Require-Condition ($evalProtocol.Contains('independent evaluation') -and $evalProtocol.Contains('friction') -and $evalProtocol.Contains('source SHA')) 'Evaluation measurement protocol must define independence, friction, and source identity.'
 Require-Condition ($evalProtocol.Contains('Critical') -and $evalProtocol.Contains('High') -and $evalProtocol.Contains('Medium') -and $evalProtocol.Contains('Low') -and $evalProtocol.Contains('not run')) 'Evaluation protocol must define severity and pass/fail/not-run outcomes.'
 Require-Condition ($evalProtocol.Contains('| Operator |') -and $evalProtocol.Contains('| Evaluator |') -and $evalProtocol.Contains('rules revision')) 'Evaluation protocol must record operator, evaluator, and rules revision.'
