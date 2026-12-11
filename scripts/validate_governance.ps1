@@ -306,7 +306,7 @@ Require-Contains $core '| E-19 |' 'E-19 enforcement map must include observable 
 foreach ($phrase in @('Intended beneficiary', 'Intended real-world activity', 'Desired outcome', 'Current end-use status & evidence', 'Observed friction / blocker', 'Next outcome-advancing action', 'not-yet-usable', 'blocked', 'not-applicable', 'Meaningful use with concrete evidence')) {
     Require-Contains $master $phrase "E-19 Master Plan end-use contract missing: $phrase"
 }
-foreach ($phrase in @('Meaningful use:', 'Feedback and drift response:', 'Proportionality:', 'Enforcement and evidence:', 'actual end-use informs subsequent development', 'Do not impose universal build/use ratios', 'does not parse every live issue attestation')) {
+foreach ($phrase in @('Meaningful use:', 'Feedback and drift response:', 'Proportionality:', 'Enforcement and evidence:', 'Actual end-use informs subsequent development', 'Do not impose universal build/use ratios', 'does not parse every live issue attestation')) {
     Require-Contains $core $phrase "E-19 outcome-first contract missing: $phrase"
 }
 Require-Contains $readme 'Outcome-first development and end-use continuity (E-19)' 'README must explain E-19 and the end-use contract.'
