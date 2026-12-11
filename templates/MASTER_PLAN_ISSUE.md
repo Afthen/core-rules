@@ -12,6 +12,17 @@
 - **Governing invariants:** `CORE_RULES.md` (`I-01`–`I-10`) + `AGENTS.md` (`D-01`..)
 - **Dependencies / Interfaces:** `<External systems, candidate PR/branch, prerequisites, and non-owning dependency links>`
 - **Exit Criteria & Evidence:** `<Evidence required for this candidate to be complete>`
+
+### End-use contract (required; governed by E-19)
+- **Intended beneficiary:** `<Owner, user, team, or downstream project that benefits>`
+- **Intended real-world activity:** `<What the beneficiary should actually do; name the activity, not the tool>`
+- **Desired outcome:** `<Observable result the activity is intended to produce>`
+- **Current end-use status:** `<not-yet-usable | blocked | in-use | not-applicable>`
+- **End-use evidence / rationale:** `<For in-use: specific activity performed and outcome signal; not-yet-usable: missing prerequisite and readiness criterion; blocked: blocker and required event/person; not-applicable: why end-use is outside scope. Do not use generic attestations.>`
+- **Observed friction:** `<What prevents, slows, or degrades the intended activity; or none observed with basis>`
+- **Next end-use action:** `<Smallest next action to perform/observe the activity, remove its blocker, or satisfy a justified prerequisite>`
+
+Meaningful use is the beneficiary performing the intended activity—not merely opening the product, demonstrating it, running tests, or generating deliverables. A mock/simulated exercise counts as use when rehearsal/training is itself the intended activity, but its evidence must remain explicitly labeled as simulated and cannot establish field validation. For infrastructure, name the downstream beneficiary and downstream activity/outcome. Do not force use before the product is usable or when access, safety, or external dependencies genuinely block it; state the reason and next trigger/action. Do not invent build/use ratios, deadlines, usage quotas, telemetry, or daily logs.
 - **Intended beneficiary:** `<Who or what ultimately benefits; identify downstream beneficiaries for enabling infrastructure>`
 - **Intended real-world activity:** `<The actual work, behavior, or decision this project exists to enable>`
 - **Desired outcome:** `<Observable result of that activity; do not substitute artifact completion>`
