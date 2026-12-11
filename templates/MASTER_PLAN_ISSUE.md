@@ -13,16 +13,18 @@
 - **Dependencies / Interfaces:** `<External systems, candidate PR/branch, prerequisites, and non-owning dependency links>`
 - **Exit Criteria & Evidence:** `<Evidence required for this candidate to be complete>`
 
-### End-use contract (required; governed by E-19)
-- **Intended beneficiary:** `<Owner, user, team, or downstream project that benefits>`
-- **Intended real-world activity:** `<What the beneficiary should actually do; name the activity, not the tool>`
-- **Desired outcome:** `<Observable result the activity is intended to produce>`
-- **Current end-use status:** `<not-yet-usable | blocked | in-use | not-applicable>`
-- **End-use evidence / rationale:** `<For in-use: specific activity performed and outcome signal; not-yet-usable: missing prerequisite and readiness criterion; blocked: blocker and required event/person; not-applicable: why end-use is outside scope. Do not use generic attestations.>`
-- **Observed friction:** `<What prevents, slows, or degrades the intended activity; or none observed with basis>`
-- **Next end-use action:** `<Smallest next action to perform/observe the activity, remove its blocker, or satisfy a justified prerequisite>`
+- **Intended beneficiary:** `<Who or what ultimately benefits; identify downstream beneficiaries for enabling infrastructure>`
+- **Intended real-world activity:** `<The actual work, behavior, or decision this project exists to enable>`
+- **Desired outcome:** `<Observable result of that activity; do not substitute artifact completion>`
+- **Current end-use status & evidence:** `<Meaningful use with concrete evidence | not-yet-usable with reason/readiness criterion | blocked with dependency/next trigger | not-applicable with rationale; distinguish tests, demos, and simulations>`
+- **Observed friction / blocker:** `<What actual use reveals, or the concrete reason use has not occurred>`
+- **Next outcome-advancing action:** `<Perform the activity, remove its blocker, or make the smallest justified enabling improvement>`
 
-Meaningful use is the beneficiary performing the intended activity—not merely opening the product, demonstrating it, running tests, or generating deliverables. A mock/simulated exercise counts as use when rehearsal/training is itself the intended activity, but its evidence must remain explicitly labeled as simulated and cannot establish field validation. For infrastructure, name the downstream beneficiary and downstream activity/outcome. Do not force use before the product is usable or when access, safety, or external dependencies genuinely block it; state the reason and next trigger/action. Do not invent build/use ratios, deadlines, usage quotas, telemetry, or daily logs.
+## 1. Outcome-first / End-use Contract (E-19)
+Keep the beneficiary, real activity, and desired outcome ahead of the system built to enable them. Update end-use evidence and observed friction as the project progresses; actual use informs subsequent development. Tests establish only tested technical properties; opening or demoing a product establishes operability, not meaningful use. Label rehearsals and simulations accurately.
+
+Valid states are `not-yet-usable`, `blocked`, and `not-applicable`, each with a concrete rationale and next transition. Do not force premature or unsafe use, impose build/use ratios or quotas, or treat infrastructure completion as the downstream outcome. If successive development increments advance while meaningful use remains absent or displaced, reassess optional infrastructure work and prioritize the intended activity, its actual blocker, or the smallest change that materially enables it.
+
 ## 1. Recursive Issue Hierarchy
 The hierarchy is a graph of issue references with a single-owner, acyclic structural parent-child relation. Every planning node (root or child) uses the same four-field body schema: **Scope; Governing invariants; Dependencies / Interfaces; Exit Criteria & Evidence**. A node may be a leaf or recursively own child issues. Create child issues only when decomposition materially improves bounded ownership, verification, or coordination.
 - [ ] **Child issue:** [#<issue-number> — <title>](<issue-url>)
