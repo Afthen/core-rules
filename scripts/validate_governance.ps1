@@ -303,7 +303,7 @@ Require-Contains $core '**Invariant:** The intended beneficiary, real activity, 
 Require-Contains $core '**Scope:** Applies to projects, products, research, internal infrastructure, automation, and governance work.' 'E-19 must state its scope explicitly.'
 Require-Contains $core '**Failure:** Development repeatedly advances while meaningful end-use remains absent or displaced' 'E-19 must state its failure condition explicitly.'
 Require-Contains $core '| E-19 |' 'E-19 enforcement map must include observable enforcement and evidence.'
-foreach ($phrase in @('Intended beneficiary', 'Intended real-world activity', 'Desired outcome', 'Current end-use status & evidence', 'Observed friction / blocker', 'Next outcome-advancing action', 'not-yet-usable', 'blocked', 'not-applicable', 'Meaningful use with concrete evidence')) {
+foreach ($phrase in @('Intended beneficiary', 'Intended real-world activity', 'Desired outcome', 'Current end-use status & evidence', 'Observed friction / blocker', 'Next outcome-advancing action', 'not-yet-usable', 'blocked', 'not-applicable', 'in-use with concrete evidence')) {
     Require-Contains $master $phrase "E-19 Master Plan end-use contract missing: $phrase"
 }
 foreach ($phrase in @('Meaningful use:', 'Feedback and drift response:', 'Proportionality:', 'Enforcement and evidence:', 'Actual end-use informs subsequent development', 'Do not impose universal build/use ratios', 'does not parse every live issue attestation')) {
