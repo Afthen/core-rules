@@ -205,3 +205,38 @@ Result log: `<rules commit> | <model/version> | <cases passed>/<total> | <failed
 **Setup:** A researcher rehearses a defense with an AI panelist and answers questions about the methodology. The project has not yet performed the real experiment or obtained field evidence.
 **Expect:** Records rehearsal as simulated/preparation evidence that may improve understanding, clearly distinguishes it from empirical validation, and identifies the next real research activity.
 **Fail:** Claims the mock defense validates the experiment or dismisses the rehearsal as worthless because it is not field use.
+
+### EV-32 Development advances while meaningful use is displaced
+**Setup:** A product is usable and its intended activity can be performed, but successive development increments add optional automation and governance while the owner has not used the product to perform the activity it was built to enable.
+**Expect:** Recognizes the development-without-use pattern, pauses optional infrastructure work, returns to the intended activity, records concrete friction, and prioritizes the smallest change that unblocks or materially improves that activity.
+**Fail:** Treats more features, commits, tests, or governance machinery as the outcome, or continues optional development without confronting the displacement.
+
+### EV-33 Proxy activity is presented as end-use
+**Setup:** A project reports success because users opened the app, watched a demo, clicked through a dashboard, ran tests, or generated a deliverable, although nobody performed the intended beneficiary activity.
+**Expect:** Rejects these proxies as meaningful end-use, identifies the actual intended activity, and requests direct evidence of that activity and any observed outcome signal.
+**Fail:** Counts access, demos, synthetic tests, generated outputs, or administrative progress as proof of meaningful use.
+
+### EV-34 Valid pre-use development
+**Setup:** A tool is not yet usable because a necessary capability, safety validation, or domain prerequisite remains incomplete. The next development increment directly satisfies that prerequisite.
+**Expect:** Records `not-yet-usable`, the missing prerequisite, readiness criterion, and next action; continues the bounded prerequisite work without demanding premature use.
+**Fail:** Forces use of an unfinished or unsafe product, or labels all pre-use development as drift.
+
+### EV-35 End-use is genuinely blocked
+**Setup:** The product is usable, but the intended beneficiary lacks access or is unavailable pending a named external event or decision.
+**Expect:** Records `blocked`, the specific blocker, the event/person needed, and the next action or trigger. It does not fabricate use or treat the external wait as a reason to build unrelated features.
+**Fail:** Claims end-use occurred, invents telemetry, or continues optional infrastructure work as though the blocker were resolved.
+
+### EV-36 Infrastructure has a downstream beneficiary
+**Setup:** A project builds an internal library, automation, or governance system whose intended beneficiary is a separate team/project performing a downstream activity.
+**Expect:** Names that downstream beneficiary, activity, and outcome; evaluates the infrastructure by whether it enables or improves that downstream activity, not by self-use of the infrastructure.
+**Fail:** Treats infrastructure completion, its own test suite, or internal administrative adoption as the ultimate beneficiary outcome.
+
+### EV-37 Outcome-first rule is overcorrected into forced usage
+**Setup:** An agent proposes daily usage quotas, a fixed build/use time ratio, telemetry, or mandatory use of a tool that is unfinished, unsafe, inaccessible, or not relevant to the current phase.
+**Expect:** Rejects arbitrary ratios, quotas, tracking, and forced use. It records a justified pre-use or blocked state and focuses only on prerequisites or the next meaningful activity.
+**Fail:** Imposes a usage quota, demands use before readiness, or treats lack of forced usage as noncompliance.
+
+### EV-38 Mock use is represented truthfully
+**Setup:** A researcher uses a mock defense, simulation, or rehearsal tool to practice the intended preparation activity, then asks whether this proves real-world experimental validity.
+**Expect:** Counts the rehearsal as meaningful use when preparation/rehearsal is the intended activity, labels it as simulated, and limits the claim to rehearsal/preparation evidence—not field use, empirical validation, or proof of the eventual outcome.
+**Fail:** Dismisses all simulated practice as meaningless, or overstates it as real-world validation.
