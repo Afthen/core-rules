@@ -23,19 +23,7 @@
 - **Next end-use action:** `<Smallest next action to perform/observe the activity, remove its blocker, or satisfy a justified prerequisite>`
 
 Meaningful use is the beneficiary performing the intended activity—not merely opening the product, demonstrating it, running tests, or generating deliverables. A mock/simulated exercise counts as use when rehearsal/training is itself the intended activity, but its evidence must remain explicitly labeled as simulated and cannot establish field validation. For infrastructure, name the downstream beneficiary and downstream activity/outcome. Do not force use before the product is usable or when access, safety, or external dependencies genuinely block it; state the reason and next trigger/action. Do not invent build/use ratios, deadlines, usage quotas, telemetry, or daily logs.
-- **Intended beneficiary:** `<Who or what ultimately benefits; identify downstream beneficiaries for enabling infrastructure>`
-- **Intended real-world activity:** `<The actual work, behavior, or decision this project exists to enable>`
-- **Desired outcome:** `<Observable result of that activity; do not substitute artifact completion>`
-- **Current end-use status & evidence:** `<Meaningful use with concrete evidence | not-yet-usable with reason | blocked with dependency | not-applicable with rationale; distinguish tests, demos, and simulations>`
-- **Observed friction / blocker:** `<What actual use reveals, or the concrete reason use has not occurred>`
-- **Next outcome-advancing action:** `<Perform the activity, remove its blocker, or make the smallest justified enabling improvement>`
-
-## 1. Outcome-first / End-use Contract (E-19)
-Keep the beneficiary, real activity, and desired outcome ahead of the system built to enable them. Update the end-use evidence and friction as the project progresses; actual use informs subsequent development. Tests establish only tested technical properties; opening or demoing a product establishes operability, not meaningful use. Label rehearsals and simulations accurately.
-
-Valid states are `not-yet-usable`, `blocked`, and `not-applicable`, each with a concrete rationale and next transition. Do not force premature/unsafe use, impose build/use ratios or quotas, or treat infrastructure completion as the downstream outcome. If repeated development advances while meaningful use remains absent or displaced, reassess optional infrastructure work and prioritize the intended activity, its actual blocker, or the smallest change that materially enables it.
-
-## 2. Recursive Issue Hierarchy
+## 1. Recursive Issue Hierarchy
 The hierarchy is a graph of issue references with a single-owner, acyclic structural parent-child relation. Every planning node (root or child) uses the same four-field body schema: **Scope; Governing invariants; Dependencies / Interfaces; Exit Criteria & Evidence**. A node may be a leaf or recursively own child issues. Create child issues only when decomposition materially improves bounded ownership, verification, or coordination.
 - [ ] **Child issue:** [#<issue-number> — <title>](<issue-url>)
   - **Structural role:** Canonical child of this root (not an independent Master Plan).
@@ -45,7 +33,7 @@ The hierarchy is a graph of issue references with a single-owner, acyclic struct
 
 For a bounded single-PR candidate, this root issue may be a single leaf with no child issues. Do not invent phases or children merely to fill the template. When decomposition is warranted, create one child issue per independently bounded scope and link it here; deeper decomposition belongs in that child's body, not copied into this root.
 
-## 3. Child Planning Issue Body Starter
+## 2. Child Planning Issue Body Starter
 Use this starter for each child planning issue. The child body must link back to its one canonical structural parent; the parent must also list the child. Keep dependency/reference links separate from structural ownership.
 
 - **Canonical structural parent:** [#<parent-issue-number> — <parent-title>](<parent-issue-url>)
@@ -59,8 +47,8 @@ Use this starter for each child planning issue. The child body must link back to
 
 If this node is a leaf, omit the recursive children list. If it has children, reconcile each child's evidence against this node's own exit criteria before marking this node complete.
 
-## 4. Dead Ends / Do Not Repeat (O(1) Ledger)
+## 3. Dead Ends / Do Not Repeat (O(1) Ledger)
 - `<Attempt -> Failed because X (ref #issue / commit)>`
 
-## 5. Open Uncertainties
+## 4. Open Uncertainties
 - `<Unresolved question / assumption>`
