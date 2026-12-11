@@ -172,7 +172,7 @@ foreach ($phrase in @(
     'proactive queue/plan/issue/PR reconciliation',
     'do not silently expand scope or displace higher-priority work',
     'Deterministic scheduled automation',
-    'E-17 — Bounded, evidence-led implementation and verification loop',
+    'E-17 — Compounding engineering and evidence-led iteration',
     'smallest isolated fixture or probe',
     'Dependency-aware feedback',
     'Targeted iteration checks are a feedback strategy, not a replacement for verification',
@@ -191,7 +191,7 @@ Require-Contains $core '**Invariant:** Preserve semantic correctness, regression
 Require-Contains $core 'minimizing the marginal cost of future iterations' 'E-17 must make the compounding iteration-cost objective explicit.'
 Require-Contains $core 'even when it produces no user-facing or runtime feature change' 'E-17 must authorize development-enabling work beyond runtime features.'
 Require-Contains $core 'Prefer compounding returns' 'E-17 must require proportionate, reusable improvements.'
-Require-Contains $core '**Scope:** Applies to implementation and verification work across code, documents, layouts, APIs, and other repository artifacts.' 'E-17 must state its scope and probe exception explicitly.'
+Require-Contains $core '**Scope:** Applies to implementation and verification across code, documents, layouts, APIs, workflows, and the tools/processes used to develop them.' 'E-17 must state its scope and probe exception explicitly.'
 Require-Contains $core '**Failure:** Violations cause production artifacts to become the experiment' 'E-17 must state the failure condition explicitly.'
 Require-Condition ($core -match '(?m)^\| E-17 \| .+ \| .+ \|$') 'E-17 enforcement map must state both enforcement and observable evidence.'
 Require-Contains $agents 'Level-1 invariant IDs I-01 through I-10 are forbidden targets.' 'Local override metadata must forbid Level-1 invariant targets.'
