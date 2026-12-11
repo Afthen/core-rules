@@ -72,19 +72,3 @@ Governance validation can verify that these contract fields and adversarial case
 
 ## Comparison discipline
 Compare runs only when case corpus, rules revision, task conditions, and evaluation mode are sufficiently aligned. Report missing data and uncertainty. A small sample or simulated transcript cannot establish general behavioral reliability.
-
-
-## Outcome-first / end-use evidence (E-19)
-For every active project Master Plan, record the intended beneficiary, real-world activity, desired outcome, current end-use status/evidence, observed friction or blocker, and next outcome-advancing action.
-
-Classify status accurately:
-- **Meaningful use:** evidence that the intended activity was actually performed and what was learned or achieved.
-- **Not-yet-usable:** a concrete readiness gap prevents responsible use; identify the enabling increment and readiness evidence.
-- **Blocked:** a specific external or internal dependency prevents use; identify the dependency and next transition.
-- **Not applicable:** explain why direct use is not the project's purpose and identify the downstream beneficiary/activity the work enables.
-
-Tests, builds, generated deliverables, opening a product, and demonstrations establish only their directly observed technical/operability properties. Rehearsals, mocks, and simulations are preparation evidence and must be labeled as such; they do not establish field or empirical validation.
-
-Use actual-use friction to inform development. When repeated development advances while meaningful use remains absent or displaced, record the reassessment and prioritize the intended activity, the actual blocker, or the smallest justified enabling change. Continue pre-use development when readiness work is genuinely necessary. Do not impose universal build/use ratios, daily quotas, telemetry, user tracking, or arbitrary deadlines; do not force premature or unsafe use.
-
-Governance CI validates the presence and semantic structure of the contract and adversarial coverage. It does not measure learning, research quality, product-market fit, or real-world effectiveness. Do not convert the fields into a numeric productivity score or claim that a populated contract proves the desired outcome occurred.
