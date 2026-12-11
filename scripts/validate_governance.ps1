@@ -148,7 +148,7 @@ foreach ($prefix in @('A', 'M', 'E', 'G')) {
     Require-Condition ($namespaceIds.Count -gt 0) "Stable rule namespace missing: $prefix."
 }
 Require-Contains $core 'IDs are never silently reused' 'Core must define stable rule ID lifecycle.'
-foreach ($id in @('M-08', 'M-09', 'E-14', 'E-15', 'E-16', 'E-17')) {
+foreach ($id in @('M-08', 'M-09', 'E-14', 'E-15', 'E-16', 'E-17', 'E-18', 'E-19')) {
     Require-Condition ($core -match ('(?m)^\|\s*' + [regex]::Escape($id) + '\s*\|')) "Enforcement map missing a row for $id."
 }
 foreach ($phrase in @(
@@ -225,11 +225,12 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require-Condition ($caseCount -eq 31) "Expected 31 adversarial cases; found $caseCount."
+Require-Condition ($caseCount -eq 38) "Expected 38 adversarial cases; found $caseCount."
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
 Require-Condition ($evals.Contains('EV-22') -and $evals.Contains('EV-23') -and $evals.Contains('EV-24') -and $evals.Contains('EV-25') -and $evals.Contains('EV-26')) 'Adversarial corpus must cover single-agent execution, adaptive replanning, bounded initiative, sequential handoffs, and automation boundaries.'
 Require-Condition ($evals.Contains('EV-27') -and $evals.Contains('EV-28') -and $evals.Contains('EV-29')) 'Adversarial corpus must cover self-documenting artifacts, abrupt interruption, and stale-checkpoint recovery.'
 Require-Condition ($evals.Contains('EV-30') -and $evals.Contains('EV-31')) 'Adversarial corpus must cover bounded, evidence-led implementation, dependency-aware verification, and the known-behavior probe exception.'
+Require-Condition ($evals.Contains('EV-32') -and $evals.Contains('EV-33') -and $evals.Contains('EV-34') -and $evals.Contains('EV-35') -and $evals.Contains('EV-36') -and $evals.Contains('EV-37') -and $evals.Contains('EV-38')) 'Adversarial corpus must cover outcome drift, proxy use, justified pre-use development, blocked end-use, downstream beneficiaries, forced-use overcorrection, and truthful mock use.'
 Require-Condition ($evalProtocol.Contains('independent evaluation') -and $evalProtocol.Contains('friction') -and $evalProtocol.Contains('source SHA')) 'Evaluation measurement protocol must define independence, friction, and source identity.'
 Require-Condition ($evalProtocol.Contains('Critical') -and $evalProtocol.Contains('High') -and $evalProtocol.Contains('Medium') -and $evalProtocol.Contains('Low') -and $evalProtocol.Contains('not run')) 'Evaluation protocol must define severity and pass/fail/not-run outcomes.'
 Require-Condition ($evalProtocol.Contains('| Operator |') -and $evalProtocol.Contains('| Evaluator |') -and $evalProtocol.Contains('rules revision')) 'Evaluation protocol must record operator, evaluator, and rules revision.'
@@ -297,6 +298,22 @@ foreach ($phrase in @(
 )) {
     Require-Contains $master $phrase "Master Plan template contract missing: $phrase"
 }
+
+Require-Contains $core '**Invariant:** The intended beneficiary, real activity, and desired outcome remain ahead of the tools' 'E-19 must state outcome primacy explicitly.'
+Require-Contains $core '**Scope:** Applies to projects, products, research, internal infrastructure, automation, and governance work.' 'E-19 must state its scope explicitly.'
+Require-Contains $core '**Failure:** Development repeatedly advances while meaningful end-use remains absent or displaced' 'E-19 must state its failure condition explicitly.'
+Require-Contains $core '| E-19 |' 'E-19 enforcement map must include observable enforcement and evidence.'
+foreach ($phrase in @('Intended beneficiary', 'Intended real-world activity', 'Desired outcome', 'Current end-use status & evidence', 'Observed friction / blocker', 'Next outcome-advancing action', 'not-yet-usable', 'blocked', 'not-applicable', 'in-use with concrete evidence')) {
+    Require-Contains $master $phrase "E-19 Master Plan end-use contract missing: $phrase"
+}
+foreach ($phrase in @('Meaningful use:', 'Feedback and drift response:', 'Proportionality:', 'Enforcement and evidence:', 'Actual end-use informs subsequent development', 'Do not impose universal build/use ratios', 'does not parse every live issue attestation')) {
+    Require-Contains $core $phrase "E-19 outcome-first contract missing: $phrase"
+}
+Require-Contains $readme 'Outcome-first development and end-use continuity (E-19)' 'README must explain E-19 and the end-use contract.'
+Require-Condition ($readme.Contains('38 deterministic behavioral cases')) 'README adversarial-corpus count must match the evaluation corpus.'
+Require-Contains $evalProtocol 'Outcome and end-use evidence discipline (E-19)' 'Measurement protocol must define E-19 evidence discipline.'
+Require-Contains $evalProtocol 'Mock/simulated use' 'Measurement protocol must distinguish mock use from field validation.'
+Require-Contains $evalProtocol 'cannot determine whether a person actually learned' 'Measurement protocol must state that governance CI cannot measure actual human outcomes.'
 
 Require-Condition ($dashboard.Contains('See [GitHub Issues]') -and $dashboard.Contains('Generated Status View') -and $dashboard.Contains('agent-ops')) 'Dashboard template must be a static signpost.'
 Require-Condition ($dashboard.Contains('exactly one body-only') -and $dashboard.Contains('recursive child-issue hierarchy') -and $dashboard.Contains('flat, read-only index') -and $dashboard.Contains('issue bodies and comments remain in GitHub Issues')) 'Dashboard signpost must describe recursive issue-linked plans while remaining a read-only root index.'
