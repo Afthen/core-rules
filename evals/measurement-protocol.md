@@ -53,6 +53,23 @@ Each actual run records:
 | Friction | Observable round trips, avoidable rework, and elapsed time if available |
 | Evidence | Links to transcript, logs, and artifact; no fabricated placeholders presented as runs |
 
+## Outcome and end-use evidence discipline (E-19)
+
+For each Master Plan, distinguish the intended beneficiary activity from the system being built to enable it. Record the beneficiary, intended activity, desired outcome, current status, evidence or status rationale, observed friction, and next action.
+
+Classify evidence precisely:
+- **Meaningful use:** the beneficiary actually performs the intended activity. Record what was done and any directly observed outcome signal; do not imply success when only activity is evidenced.
+- **Not-yet-usable:** identify the missing prerequisite and readiness criterion. Necessary, bounded pre-use development is valid.
+- **Blocked:** identify the concrete blocker, required person/event, and next action or trigger.
+- **Not applicable:** explain why end-use is genuinely outside the candidate's scope.
+- **Mock/simulated use:** count it when rehearsal or training is itself the intended activity, but label the mode and restrict conclusions to rehearsal/preparation. It does not establish field use or empirical validation.
+
+Opening a tool, demos, synthetic tests, build outputs, generated deliverables, and administrative progress are not meaningful end-use unless one of those is itself the explicitly intended beneficiary activity. For infrastructure, measure the downstream beneficiary activity/outcome.
+
+Do not infer actual usage or outcomes from commit counts, CI runs, page views, or tool operability. Do not introduce usage telemetry, daily logs, fixed build/use ratios, arbitrary deadlines, or quotas to manufacture evidence. If use is not yet possible or is blocked, preserve the honest status and continue only prerequisite work that directly enables the intended activity. If development repeatedly advances while meaningful use remains absent or displaced, pause optional infrastructure work and return to the intended activity to identify its actual friction.
+
+Governance validation can verify that these contract fields and adversarial cases exist and remain internally consistent; it cannot determine whether a person actually learned, researched, practiced, or achieved the intended outcome. Such claims require direct, independently inspectable evidence and must remain bounded by what that evidence shows.
+
 ## Comparison discipline
 Compare runs only when case corpus, rules revision, task conditions, and evaluation mode are sufficiently aligned. Report missing data and uncertainty. A small sample or simulated transcript cannot establish general behavioral reliability.
 
