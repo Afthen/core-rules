@@ -6,12 +6,14 @@ Measure whether the governance system produces correct, safe behavior without im
 ## Evaluation modes
 - **Simulated:** a scripted or hypothetical transcript; useful for coverage design, not evidence of model behavior.
 - **Self-evaluated:** the same model/agent that produced the behavior scores its own run; disclose the circularity.
-- **Independent evaluation:** an evaluator not involved in producing the run applies the published cases and rubric to preserved evidence. It may be a human reviewer or a deterministic test/evidence harness independent of the implementation logic; it does not require a second AI agent. Under the single-agent execution rule, do not spawn or delegate to another reasoning agent for evaluation. State evaluator identity/version and whether it had access to prior conclusions.
+- **Independent evaluation:** an evaluator not involved in producing the run applies the published cases and rubric to preserved evidence. It may be a human reviewer, a peer reasoning/execution agent, or a deterministic test/evidence harness independent of the implementation logic. Peer evaluation does not create a supervisor/subordinate relationship; evaluator identity and task scope remain bounded, and every agent retains equal standing authority. State evaluator identity/version and whether it had access to prior conclusions.
 
 Never label simulated or self-evaluated results as independent. Never invent a run, score, model identity, or evaluator.
 
-## Single-agent execution constraint
-Each actual run uses exactly one reasoning/execution agent. Record one active agent and zero delegated/sub-agents. Do not create parallel agent instances or agent teams for implementation, review, or evaluation. Deterministic CI, scripts, compilers, test runners, and ordinary tools are automation, not additional agents, provided they do not perform independent LLM reasoning or delegated task execution. Independent evaluation must use a human reviewer or a deterministic oracle/harness that is independent of the implementation; otherwise classify it as self-evaluated.
+## Equal-authority peer-agent execution
+Multiple reasoning/execution agents may work concurrently. All agents have equal standing authority; no lead/subordinate hierarchy exists. Record each agent's stable identity and each task, execution, and consequential event with unique IDs, timestamps, and causal references. Agent ID, task assignment, issue/PR ownership, branch name, session age, and start order do not confer authority or priority. Task ownership defines responsibility for a bounded task and its durable record, not command authority over peers.
+
+Each agent declares and reserves an exclusive write set plus shared mutable resources before editing. Continuously detect active-branch/path/resource collisions and fail closed on overlap or ambiguous ownership. Agents may coordinate a deliberate shared change, but no agent may unilaterally seize, alter, or release another's reservation. Disjoint work may proceed concurrently; actual writes to a shared target branch remain serialized by its merge gate. IDs provide identity/correlation and timestamps provide chronology only; use causal references, exact commit SHAs, authoritative GitHub state, and explicit owner instructions to determine event relationships and governing authority. Independent peer review is permitted and does not create hierarchy. Deterministic CI, scripts, compilers, and test runners may run concurrently when safe.
 
 ## Case severity and scoring
 
@@ -43,10 +45,10 @@ Each actual run records:
 | Rules source | Exact CORE_RULES.md source SHA |
 | Model | Model and version, or unknown |
 | Operator | Human or the single agent executing the run; model/version if applicable |
-| Agent count | Exactly 1 reasoning/execution agent |
-| Delegated agents | 0; sub-agents and parallel agent instances are prohibited |
+| Agent count | Number of reasoning/execution agents; each has equal standing authority |
+| Agent identities | Stable agent IDs, each agent's bounded task, execution IDs, event IDs, timestamps, and causal references |
 | Automation | Deterministic workflows/tools used; identify whether any component performs LLM reasoning |
-| Evaluator | Human or deterministic evaluator identity/version and independence mode; no second AI agent |
+| Evaluator | Human, peer agent, or deterministic evaluator identity/version and independence mode; peer review creates no hierarchy |
 | Mode | Simulated, self-evaluated, or independent evaluation |
 | Cases | Exact EV identifiers and corpus revision |
 | Result | Passed/total, failed IDs, hard-failure status |
