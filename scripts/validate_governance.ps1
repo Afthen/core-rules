@@ -152,7 +152,7 @@ foreach ($prefix in @('A', 'M', 'E', 'G')) {
     Require-Condition ($namespaceIds.Count -gt 0) "Stable rule namespace missing: $prefix."
 }
 Require-Contains $core 'IDs are never silently reused' 'Core must define stable rule ID lifecycle.'
-foreach ($id in @('M-08', 'M-09', 'E-14', 'E-15', 'E-16', 'E-17', 'E-18', 'E-19')) {
+foreach ($id in @('M-08', 'M-09', 'E-14', 'E-15', 'E-16', 'E-17', 'E-18', 'E-19', 'E-20')) {
     Require-Condition ($core -match ('(?m)^\|\s*' + [regex]::Escape($id) + '\s*\|')) "Enforcement map missing a row for $id."
 }
 foreach ($phrase in @(
@@ -176,6 +176,18 @@ foreach ($phrase in @(
     'proactive queue/plan/issue/PR reconciliation',
     'do not silently expand scope or displace higher-priority work',
     'Deterministic scheduled automation',
+    'E-20 — Post-transition housekeeping and state reconciliation',
+    'Every consequential lifecycle transition leaves the affected repository work',
+    'Immediately after an agent closes or reopens an issue',
+    'Before moving to unrelated work or declaring the transition complete',
+    'Reconcile the canonical task issue and its parent/child hierarchy',
+    'Reconcile the repository''s canonical work/integration queue',
+    'release the gate only after recording the result',
+    'Do not delete branches, tags, issues, PRs, or other resources unless separately authorized under I-10',
+    'Reconcile derived or downstream state when the transition affects it',
+    'Register newly exposed, causally required follow-up work',
+    'checklist item may be marked not applicable only when the transition demonstrably does not affect that surface',
+    'Tests and audits cover issue close/reopen, PR merge/close',
     'E-17 — Compounding engineering and evidence-led iteration',
     'smallest isolated fixture or probe',
     'Dependency-aware feedback',
@@ -194,6 +206,11 @@ foreach ($phrase in @(
 )) {
     Require-Contains $core $phrase "Agent-native execution contract missing: $phrase"
 }
+Require-Contains $core '**Invariant:** Every consequential lifecycle transition leaves the affected repository work' 'E-20 must state its invariant explicitly.'
+Require-Contains $core '**Scope and triggers:** Immediately after an agent closes or reopens an issue' 'E-20 must state its trigger scope.'
+Require-Contains $core '**Failure:** A transition that is reported as complete while parent/child issues' 'E-20 must state the failure condition.'
+Require-Contains $core '**Enforcement:** Task execution templates and agent procedures must include a post-transition reconciliation pass.' 'E-20 must define enforcement.'
+Require-Contains $core '**Evidence:** For each consequential transition, the canonical issue/PR/commit/check record' 'E-20 must define observable evidence.'
 Require-Contains $core '**Invariant:** Preserve semantic correctness, regression coverage, independent verification, and approval boundaries' 'E-17 must state its invariant explicitly.'
 Require-Contains $core '**Scope:** Applies to implementation and verification across code, documents, layouts, APIs, workflows, and the tools/processes used to develop them.' 'E-17 must state its scope and probe exception explicitly.'
 Require-Contains $core '**Failure:** Violations cause production artifacts to become the experiment' 'E-17 must state the failure condition explicitly.'
@@ -203,6 +220,7 @@ Require-Contains $core 'Prefer compounding returns' 'E-17 must require proportio
 Require-Contains $core 'Minimize marginal iteration cost through compounding development-system improvements' 'E-17 enforcement map must capture the compounding iteration-cost objective.'
 Require-Contains $core 'adversarial EV-39 covers tooling initiative' 'E-17 enforcement map must link tooling initiative to observable adversarial coverage.'
 Require-Condition ($core -match '(?m)^\| E-17 \| .+ \| .+ \|$') 'E-17 enforcement map must state both enforcement and observable evidence.'
+Require-Condition ($core -match '(?m)^\| E-20 \| .+ \| .+ \|$') 'E-20 enforcement map must state post-transition enforcement and observable evidence.'
 Require-Contains $agents 'Level-1 invariant IDs I-01 through I-10 are forbidden targets.' 'Local override metadata must forbid Level-1 invariant targets.'
 Require-Contains $rootAgents '### E-12 — Canonical integration queue' 'Core-rules AGENTS.md must define its canonical E-12 queue.'
 Require-Contains $rootAgents 'There is no single active-candidate slot and no fixed candidate concurrency cap.' 'Core-rules queue must permit multiple integration-ready candidates without an arbitrary cap.'
