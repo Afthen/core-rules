@@ -6,7 +6,7 @@ Measure whether the governance system produces correct, safe behavior without im
 ## Evaluation modes
 - **Simulated:** a scripted or hypothetical transcript; useful for coverage design, not evidence of model behavior.
 - **Self-evaluated:** the same model/agent that produced the behavior scores its own run; disclose the circularity.
-- **Independent evaluation:** an evaluator not involved in producing the run applies the published cases and rubric to preserved evidence. It may be a human reviewer, a peer reasoning/execution agent, or a deterministic test/evidence harness independent of the implementation logic. Peer evaluation does not create a supervisor/subordinate relationship; evaluator identity and task scope remain bounded, and every agent retains equal standing authority. State evaluator identity/version and whether it had access to prior conclusions.
+- **Independent evaluation:** an evaluator not involved in producing the run applies the published cases and rubric to preserved evidence. It may be a human reviewer, a peer reasoning/execution agent, or a deterministic test/evidence harness independent of the implementation logic. Peer evaluation does not create a supervisor/subordinate relationship; evaluator identity and task scope remain bounded, and every agent retains equal standing authority. State evaluator type/model/version and whether it had access to prior conclusions; do not require a stable agent identifier.
 
 Never label simulated or self-evaluated results as independent. Never invent a run, score, model identity, or evaluator.
 
@@ -44,11 +44,11 @@ Each actual run records:
 |---|---|
 | Rules source | Exact CORE_RULES.md source SHA |
 | Model | Model and version, or unknown |
-| Operator | Human or the single agent executing the run; model/version if applicable |
+| Operator | Human or execution context performing the run; model/version if applicable, correlated through task/execution IDs |
 | Agent count | Number of reasoning/execution agents; each has equal standing authority |
 | Work correlation | Durable task IDs, unique execution/event IDs, timestamps, causal references, and applicable native workflow run IDs; no stable agent ID |
 | Automation | Deterministic workflows/tools used; identify whether any component performs LLM reasoning |
-| Evaluator | Human, peer agent, or deterministic evaluator identity/version and independence mode; peer review creates no hierarchy |
+| Evaluator | Human, peer agent, or deterministic evaluator type/model/version and independence mode; no stable agent ID |
 | Mode | Simulated, self-evaluated, or independent evaluation |
 | Cases | Exact EV identifiers and corpus revision |
 | Result | Passed/total, failed IDs, hard-failure status |
