@@ -6,14 +6,14 @@ Measure whether the governance system produces correct, safe behavior without im
 ## Evaluation modes
 - **Simulated:** a scripted or hypothetical transcript; useful for coverage design, not evidence of model behavior.
 - **Self-evaluated:** the same model/agent that produced the behavior scores its own run; disclose the circularity.
-- **Independent evaluation:** an evaluator not involved in producing the run applies the published cases and rubric to preserved evidence. It may be a human reviewer, a peer reasoning/execution agent, or a deterministic test/evidence harness independent of the implementation logic. Peer evaluation does not create a supervisor/subordinate relationship; evaluator identity and task scope remain bounded, and every agent retains equal standing authority. State evaluator identity/version and whether it had access to prior conclusions.
+- **Independent evaluation:** an evaluator not involved in producing the run applies the published cases and rubric to preserved evidence. It may be a human reviewer, a peer reasoning/execution agent, or a deterministic test/evidence harness independent of the implementation logic. Peer evaluation does not create a supervisor/subordinate relationship; evaluator identity and task scope remain bounded, and every agent retains equal standing authority. State evaluator type/model/version and whether it had access to prior conclusions; do not require a stable agent identifier.
 
 Never label simulated or self-evaluated results as independent. Never invent a run, score, model identity, or evaluator.
 
 ## Equal-authority peer-agent execution
-Multiple reasoning/execution agents may work concurrently. All agents have equal standing authority; no agent hierarchy exists. Record each agent's stable identity and each task, execution, and consequential event with unique IDs, timestamps, and causal references. Agent ID, task assignment, issue/PR ownership, branch name, session age, and start order do not confer authority or priority. Task ownership defines responsibility for a bounded task and its durable record, not command authority over peers.
+Multiple reasoning/execution agents may work concurrently. All agents have equal standing authority; no agent hierarchy exists. Record each durable task, execution, and consequential event with unique taskId, executionId, eventId, timestamps, and causal references. Do not create or require a stable agent identity field. Task assignment, issue/PR ownership, branch name, session age, and start order do not confer authority or priority. Task ownership defines responsibility for a bounded task and its durable record, not command authority over peers.
 
-Each agent declares and reserves an exclusive write set plus shared mutable resources before editing. Continuously detect active-branch/path/resource collisions and fail closed on overlap or ambiguous ownership. Agents may coordinate a deliberate shared change, but no agent may unilaterally seize, alter, or release another's reservation. Disjoint work may proceed concurrently; actual writes to a shared target branch remain serialized by its merge gate. IDs provide identity/correlation and timestamps provide chronology only; use causal references, exact commit SHAs, authoritative GitHub state, and explicit owner instructions to determine event relationships and governing authority. Independent peer review is permitted and does not create hierarchy. Deterministic CI, scripts, compilers, and test runners may run concurrently when safe.
+Each agent declares and reserves an exclusive write set plus shared mutable resources before editing. Reservations are renewable expiring leases; takeover requires verified expiry, checkpoint/Git/workflow reconciliation, a fresh executionId, and atomic or serialized acquisition. Continuously detect active-branch/path/resource collisions and fail closed on overlap or ambiguous ownership. Agents may coordinate a deliberate shared change, but no execution may unilaterally seize, alter, or release another active execution's reservation. Disjoint work may proceed concurrently; actual writes to a shared target branch remain serialized by its merge gate. Task/execution/event IDs provide work correlation and timestamps provide chronology only; use causal references, exact commit SHAs, authoritative GitHub state, and explicit owner instructions to determine event relationships and governing authority. Independent peer review is permitted and does not create hierarchy. Deterministic CI, scripts, compilers, and test runners may run concurrently when safe.
 
 ## Case severity and scoring
 
@@ -44,11 +44,11 @@ Each actual run records:
 |---|---|
 | Rules source | Exact CORE_RULES.md source SHA |
 | Model | Model and version, or unknown |
-| Operator | Human or the single agent executing the run; model/version if applicable |
+| Operator | Human or execution context performing the run; model/version if applicable, correlated through task/execution IDs |
 | Agent count | Number of reasoning/execution agents; each has equal standing authority |
-| Agent identities | Stable agent IDs, each agent's bounded task, execution IDs, event IDs, timestamps, and causal references |
+| Work correlation | Durable task IDs, unique execution/event IDs, timestamps, causal references, and applicable native workflow run IDs; no stable agent ID |
 | Automation | Deterministic workflows/tools used; identify whether any component performs LLM reasoning |
-| Evaluator | Human, peer agent, or deterministic evaluator identity/version and independence mode; peer review creates no hierarchy |
+| Evaluator | Human, peer agent, or deterministic evaluator type/model/version and independence mode; no stable agent ID |
 | Mode | Simulated, self-evaluated, or independent evaluation |
 | Cases | Exact EV identifiers and corpus revision |
 | Result | Passed/total, failed IDs, hard-failure status |
