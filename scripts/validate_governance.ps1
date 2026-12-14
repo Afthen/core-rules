@@ -177,7 +177,7 @@ foreach ($phrase in @(
     'Reservation lease',
     'Expiry and takeover',
     'atomic/serialized acquisition',
-    'Identifiers establish identity/correlation, not authorization; timestamps establish chronology, not precedence',
+    'Identifiers establish task/event correlation, not authentication, authorization, or priority; timestamps establish chronology, not precedence',
     'E-14 — Level 2 default; outcome-driven adaptive execution',
     'Level 2 is the default operating mode',
     'plans and implementation sequences are provisional working models',
