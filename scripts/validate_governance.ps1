@@ -122,7 +122,7 @@ foreach ($phrase in @(
     'Standing approvals never cover (c), changes to canonical `CORE_RULES.md`, or changes to the Standing Approvals section or its entries.',
     'For (d), an owner-recorded standing approval may authorize only explicitly named modifications to `.github/workflows/**` and/or root `AGENTS.md` operational content outside the Standing Approvals section.',
     'It cannot authorize edits to nested `AGENTS.md` files unless they are separately named',
-    'required branch/PR/review process',
+    'required branch/PR/automated verification process',
     'The owner alone adds, changes, or revokes standing-approval entries.',
     'Surfacing exception',
     '`Blocked:`',
@@ -140,6 +140,12 @@ Require-Condition ($core.Contains('marker absence and the shared GitHub actor do
 Require-Condition ($core.Contains('whose human authorship and intent are independently clear under I-09')) 'Authority precedence must qualify unmarked shared-account instructions.'
 Require-Condition ($core.Contains('not verified agent-authored and never edit it')) 'M-07 must not misrepresent unmarked comments as authenticated human authorship.'
 Require-Condition ($core.Contains('owner must confirm it directly')) 'I-10 approval must require direct owner confirmation under the shared-account model.'
+Require-Contains $core 'Direct default-branch writes are also not owner-approval-gated' 'I-10 must not require owner approval for direct default-branch writes.'
+Require-Contains $core 'trusted integration controller' 'Direct default-branch writes must be mediated by a trusted controller.'
+Require-Contains $core 'General task executors and their credentials must remain unable to write the default branch directly' 'Ordinary task credentials must not gain direct default-branch write access.'
+Require-Contains $core 'no separate per-merge owner approval or mandatory human review is required' 'Ordinary PR integration must not require a human approval review.'
+Require-NotContains $core '  - (b) direct pushes to the default branch;' 'Direct default-branch pushes must not remain an I-10 approval-gated action.'
+Require-Contains $core 'Human review may be requested voluntarily but is not a mandatory readiness or integration condition.' 'E-12 must make human review optional.'
 Require-Condition ($readme.Contains('unmarked owner-account content is only a candidate instruction')) 'README must not treat an unmarked shared-account comment as authenticated human authorship.'
 Require-Condition (-not $readme.Contains('unmarked owner-account items are treated as human')) 'README must not claim marker absence proves human authorship.'
 $declaredIds = @()
@@ -239,6 +245,8 @@ Require-Contains $core 'E-12 — Dependency-aware multi-candidate integration' '
 Require-Contains $core 'Serialize actual merges/writes to a shared target branch' 'Universal E-12 must serialize target-branch mutations.'
 Require-Contains $core 'E-13 — Dependency-aware stacked pull requests' 'Universal E-13 stacked-PR contract must remain present.'
 Require-NotContains $core 'Single active integration slot' 'Universal rules must not retain the retired single-candidate integration restriction.'
+Require-Contains $rootAgents 'Human review is optional, not a readiness condition.' 'Core-rules queue must not require human review.'
+Require-Contains $rootAgents 'no proven trusted direct-write controller' 'Local direct-write policy must be based on actual controller availability.'
 Require-Contains $rootAgents 'Queue state/readiness/gate position never grants I-10 approval' 'Core-rules queue must preserve I-10 approval boundaries.'
 Require-Contains $readme 'Canonical live work queue' 'README must link to the canonical live integration queue.'
 Test-RuleOverrideTable $core $agents
