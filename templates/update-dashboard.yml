@@ -94,16 +94,9 @@ jobs:
           }
           # END DASHBOARD HELPERS
 
-          candidate_master_plans=$(gh_retry issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
-            --json number,title,url \
-            --jq '.[] | select(.title | test("\\[MASTER PLAN\\]"; "i")) | [.number, .url, .title] | @tsv' |
-            while IFS=$'\t' read -r number url title; do
-              render_issue_line "$number" "$url" "$title"
-            done)
-
           open_issues=$(gh_retry issue list --repo "$GITHUB_REPOSITORY" --state open --limit 100 \
             --json number,title,labels,url \
-            --jq '.[] | select(.title | test("\\[MASTER PLAN\\]"; "i") | not) | [.number, .url, .title, ([.labels[].name] | join(", "))] | @tsv' |
+            --jq '.[] | [.number, .url, .title, ([.labels[].name] | join(", "))] | @tsv' |
             while IFS=$'\t' read -r number url title labels; do
               render_issue_line "$number" "$url" "$title" "$labels"
             done)
@@ -135,10 +128,7 @@ jobs:
             echo ""
             printf '%s\n' 'Authoritative rules and project contract live on the default branch (`AGENTS.md`, `CORE_RULES.md`).'
             echo ""
-            echo "## Candidate Master Plans"
-            [ -n "$candidate_master_plans" ] && echo "$candidate_master_plans" || echo "_None (no open merge candidates)_"
-            echo ""
-            echo "## Open Task and Correspondence Issues"
+            echo "## Open Planning Issues"
             [ -n "$open_issues" ] && echo "$open_issues" || echo "_None_"
             echo ""
             echo "## Open Pull Requests"

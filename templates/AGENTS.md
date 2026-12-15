@@ -6,7 +6,7 @@ This repository inherits `CORE_RULES.md` (a derived snapshot synchronized from `
 ## 2. Project Authority & File Map
 | Surface / Artifact | Authoritative Responsibility |
 | --- | --- |
-| `[MASTER PLAN]` Issue (when present) | Structural phase/task tree, linked child issues, one-line Dead Ends, Open Uncertainties (**body-only, zero comments**) |
+| GitHub Issue DAG | Sole live planning authority: bounded objectives, scope, invariants, dependencies, exit criteria, evidence, status, and next action |
 | Task / `[INBOX]` Issues | User instructions, correspondence, decisions, and the canonical agent reply updated in place |
 | `CORE_RULES.md` | Derived universal rules snapshot; do not edit locally |
 | `AGENTS.md` | Project-local operating contract and domain invariants |
@@ -23,10 +23,10 @@ This repository uses bounded nested-contract discovery through an explicit index
 - An unindexed AGENTS.md on the target's ancestor chain, malformed index, missing indexed file, or contradictory scope is an error that must be surfaced rather than guessed.
 
 ## 3. Correspondence & Execution Protocol (Specializes Core §2–3)
-- **Master Plan:** Never comment on a `[MASTER PLAN]` issue. Re-fetch its latest body immediately before a minimal structural edit.
+- **Issue DAG:** Use GitHub Issues as the sole live planning authority. Re-fetch the latest issue body and relevant thread before edits; patch current truth in place. No special root issue or root-only comment prohibition exists.
 - **Task / inbox threads:** Put all correspondence in the active task or `[INBOX]` issue. Update the latest canonical agent-authored comment in place; edit only comments carrying the agent marker and never edit unmarked comments.
 - **Issue polling cadence:** Default is at boot, between increments, and before finalizing (`CORE_RULES.md` §3.1/3.5). *(Override here—e.g., "after every micro-step" for high-touch research repos.)*
-- **Cross-cutting plan changes:** Discuss in a separate `[INBOX]` or `[PLAN]` issue, then patch the Master Plan body and close the correspondence issue when resolved.
+- **Cross-cutting plan changes:** Discuss in the relevant task issue or an `[INBOX]` issue, then patch affected issue bodies and close correspondence when resolved.
 - **Agent marker (I-09):** every agent-authored issue body, comment, and PR description starts with `<!-- authored-by:assistant`; the canonical reply uses the full marker `<!-- authored-by:assistant | canonical-reply -->`.
 - **Approval gates (I-10):** inherited from `CORE_RULES.md`. Project-specific additions: `<None | additional gated actions>`.
 - **Branching & isolation:** Keep `CORE_RULES.md` and `AGENTS.md` on `main`. The optional `agent-ops` branch contains generated dashboard/audit projections only.
