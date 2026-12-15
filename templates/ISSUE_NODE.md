@@ -8,7 +8,7 @@
 - **Out of scope:** <Explicit exclusions, when useful>
 
 ## Governing invariants
-- <Applicable CORE_RULES.md, AGENTS.md, and domain invariants>
+- <Applicable CORE_RULES.md (I-01–I-10), AGENTS.md, and domain invariants>
 
 ## Dependencies / interfaces
 - **Structural parent:** <Optional issue link; omit for a top-level issue>
