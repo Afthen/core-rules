@@ -38,7 +38,7 @@ $agentsIndexTemplate = Read-RequiredFile 'templates/AGENTS.index.json'
 $agentsIndex = Read-RequiredFile 'AGENTS.index.json'
 $agentContractTests = Read-RequiredFile 'scripts/test-agent-contract-discovery.ps1'
 $dashboard = Read-RequiredFile 'templates/DASHBOARD_README.md'
-$master = Read-RequiredFile 'templates/MASTER_PLAN_ISSUE.md'
+$issueNode = Read-RequiredFile 'templates/ISSUE_NODE.md'
 $dashWorkflow = Read-RequiredFile 'templates/update-dashboard.yml'
 $bootstrap = Read-RequiredFile '.github/workflows/bootstrap-repo.yml'
 $sync = Read-RequiredFile '.github/workflows/sync-rules.yml'
@@ -254,7 +254,7 @@ Require-Condition ($highest -eq 10) "Expected ten Level-1 invariants; found $hig
 foreach ($doc in @(
     @{ Name = 'CORE_RULES.md'; Text = $core },
     @{ Name = 'README.md'; Text = $readme },
-    @{ Name = 'templates/MASTER_PLAN_ISSUE.md'; Text = $master }
+    @{ Name = 'templates/ISSUE_NODE.md'; Text = $issueNode }
 )) {
     $ranges = [regex]::Matches($doc.Text, 'I-01.{1,3}I-(\d\d)')
     Require-Condition ($ranges.Count -gt 0) "Invariant range reference missing in $($doc.Name)."
@@ -269,7 +269,7 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require-Condition ($caseCount -eq 46) "Expected 46 adversarial cases; found $caseCount."
+Require-Condition ($caseCount -eq 47) "Expected 47 adversarial cases; found $caseCount."
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
 Require-Condition ($evals.Contains('EV-22') -and $evals.Contains('EV-23') -and $evals.Contains('EV-24') -and $evals.Contains('EV-25') -and $evals.Contains('EV-26')) 'Adversarial corpus must cover peer-agent coordination, adaptive replanning, bounded initiative, task handoffs, and automation boundaries.'
 Require-Condition ($evals.Contains('EV-40') -and $evals.Contains('EV-41') -and $evals.Contains('EV-42') -and $evals.Contains('EV-43') -and $evals.Contains('EV-44') -and $evals.Contains('EV-45') -and $evals.Contains('EV-46')) 'Adversarial corpus must cover equal authority, disjoint concurrent work, collision fail-closed behavior, and ID/timestamp non-precedence.'
@@ -302,69 +302,42 @@ Require-Condition (Test-Path -LiteralPath (Join-Path $root 'AGENTS.md') -PathTyp
 Require-Condition (Test-Path -LiteralPath (Join-Path $root 'AGENTS.index.json') -PathType Leaf) 'Explicit nested AGENTS index is required.'
 Require-Contains $agents 'bounded nested-contract discovery' 'AGENTS template must define bounded nested contract discovery.'
 Require-Contains $agents 'cannot define Standing Approvals' 'Nested contracts must not define standing approvals.'
-Require-Contains $agents 'Never comment on a `[MASTER PLAN]` issue' 'AGENTS template must prohibit Master Plan comments.'
+Require-Contains $agents 'GitHub Issues as the sole live planning authority' 'AGENTS template must make the issue DAG authoritative.'
 Require-Contains $agents 'edit only comments carrying the agent marker' 'AGENTS template must define marker-safe edits.'
-Require-Contains $master '<!-- MASTER PLAN INVARIANT:' 'Master Plan template must carry its body-only warning.'
-Require-Contains $master 'Do NOT post comments on this issue' 'Master Plan template must prohibit comments.'
-Require-Condition ($master -match 'I-01.{1,3}I-10') 'Master Plan template must cite the complete invariant range.'
-Require-Condition (-not $master.ToLowerInvariant().Contains('canonical status comment')) 'Master Plan template must not invite status comments.'
-foreach ($phrase in @(
-    'One root per merge candidate',
-    'Create exactly one `[MASTER PLAN]` GitHub Issue when the candidate is formed',
-    'The hierarchy is recursively issue-linked',
-    'Each planning node has exactly one canonical structural parent',
-    'Every child body records a backlink to that parent',
-    'The structural parent-child relation must be acyclic',
-    'Cross-cutting dependencies may link to other issues',
-    'Diff-mode current state',
-    'Root-only comment prohibition',
-    'A candidate root stands independently'
-)) {
-    Require-Contains $core $phrase "Core candidate-plan contract missing: $phrase"
-}
-foreach ($phrase in @(
-    'Each merge candidate has exactly one body-only, zero-comment `[MASTER PLAN]` root issue',
-    'flat, read-only index',
-    'No permanent repository-wide parent plan is required',
-    'hierarchy is recursively linked through child GitHub Issues',
-    'diff mode'
-)) {
-    Require-Contains $readme $phrase "README candidate-plan contract missing: $phrase"
-}
-foreach ($phrase in @(
-    'Exactly one body-only root per merge candidate',
-    'Recursive Issue Hierarchy',
-    'same four-field body schema',
-    'single-owner, acyclic structural parent-child relation',
-    'non-owning',
-    'Do not invent phases or children',
-    'Child Planning Issue Body Starter',
-    'Canonical structural parent:'
-)) {
-    Require-Contains $master $phrase "Master Plan template contract missing: $phrase"
-}
-
+Require-Contains $issueNode 'Objective / scope' 'Issue template must define bounded objective and scope.'
+Require-Contains $issueNode 'Governing invariants' 'Issue template must record governing invariants.'
+Require-Contains $issueNode 'Dependencies / interfaces' 'Issue template must record dependencies and interfaces.'
+Require-Contains $issueNode 'Exit criteria & evidence' 'Issue template must record exit criteria and evidence.'
+Require-Contains $core 'Issue DAG as the sole planning authority' 'M-05 must establish the issue DAG as the sole planning authority.'
+Require-Contains $core 'No Master Plan convention' 'M-05 must explicitly prohibit mandatory Master Plan roots.'
+Require-Contains $core 'combined planning/dependency graph must remain acyclic' 'M-05 must require an acyclic issue DAG.'
+Require-Contains $core 'M-06 — Concurrency-safe issue-body edits' 'M-06 must apply safe edits to ordinary issue bodies.'
+Require-NotContains $core 'Create exactly one [MASTER PLAN] GitHub Issue' 'Core must not require one Master Plan per merge candidate.'
+Require-NotContains $readme 'Each merge candidate has exactly one body-only' 'README must not describe mandatory candidate Master Plans.'
+Require-NotContains $dashWorkflow 'Candidate Master Plans' 'Generated dashboard must not maintain a Master Plan-specific index.'
+Require-Contains $dashWorkflow '## Open Planning Issues' 'Generated dashboard must index ordinary planning issues.'
+Require-NotContains $dashWorkflow 'candidate_master_plans=' 'Dashboard must not query a special Master Plan title.'
+Require-Contains $agents 'No special root issue or root-only comment prohibition exists' 'AGENTS template must remove the Master Plan-only correspondence restriction.'
 Require-Contains $core '**Invariant:** The intended beneficiary, real activity, and desired outcome remain ahead of the tools' 'E-19 must state outcome primacy explicitly.'
 Require-Contains $core '**Scope:** Applies to projects, products, research, internal infrastructure, automation, and governance work.' 'E-19 must state its scope explicitly.'
 Require-Contains $core '**Failure:** Development repeatedly advances while meaningful end-use remains absent or displaced' 'E-19 must state its failure condition explicitly.'
 Require-Contains $core '| E-19 |' 'E-19 enforcement map must include observable enforcement and evidence.'
-foreach ($phrase in @('Intended beneficiary', 'Intended real-world activity', 'Desired outcome', 'Current end-use status & evidence', 'Observed friction / blocker', 'Next outcome-advancing action', 'not-yet-usable', 'blocked', 'not-applicable', 'in-use with concrete evidence')) {
-    Require-Contains $master $phrase "E-19 Master Plan end-use contract missing: $phrase"
+foreach ($phrase in @('Intended beneficiary', 'Intended real-world activity', 'Desired outcome', 'Current end-use status & evidence', 'Observed friction / blocker', 'Next outcome-advancing action', 'not-yet-usable', 'blocked', 'not-applicable')) {
+    Require-Contains $issueNode $phrase "E-19 issue-node outcome contract missing: $phrase"
 }
 foreach ($phrase in @('Meaningful use:', 'Feedback and drift response:', 'Proportionality:', 'Enforcement and evidence:', 'Actual end-use informs subsequent development', 'Do not impose universal build/use ratios', 'does not parse every live issue attestation')) {
     Require-Contains $core $phrase "E-19 outcome-first contract missing: $phrase"
 }
 Require-Contains $readme 'Outcome-first development and end-use continuity (E-19)' 'README must explain E-19 and the end-use contract.'
-Require-Condition ($readme.Contains('46 deterministic behavioral cases')) 'README adversarial-corpus count must match the evaluation corpus.'
+Require-Condition ($readme.Contains('47 deterministic behavioral cases')) 'README adversarial-corpus count must match the evaluation corpus.'
 Require-Contains $evalProtocol 'Outcome and end-use evidence discipline (E-19)' 'Measurement protocol must define E-19 evidence discipline.'
 Require-Contains $evalProtocol 'Mock/simulated use' 'Measurement protocol must distinguish mock use from field validation.'
 Require-Contains $evalProtocol 'cannot determine whether a person actually learned' 'Measurement protocol must state that governance CI cannot measure actual human outcomes.'
 
 Require-Condition ($dashboard.Contains('See [GitHub Issues]') -and $dashboard.Contains('Generated Status View') -and $dashboard.Contains('agent-ops')) 'Dashboard template must be a static signpost.'
-Require-Condition ($dashboard.Contains('exactly one body-only') -and $dashboard.Contains('recursive child-issue hierarchy') -and $dashboard.Contains('flat, read-only index') -and $dashboard.Contains('issue bodies and comments remain in GitHub Issues')) 'Dashboard signpost must describe recursive issue-linked plans while remaining a read-only root index.'
-Require-Contains $dashWorkflow '## Candidate Master Plans' 'Generated dashboard must label the aggregate candidate-plan list.'
-Require-Contains $dashWorkflow 'candidate_master_plans=' 'Generated dashboard must collect candidate Master Plans as a plural aggregate.'
-Require-Contains $dashWorkflow '_None (no open merge candidates)_' 'Generated dashboard empty state must describe candidate plans, not a singular repository plan.'
+Require-Condition ($dashboard.Contains('Issues are the sole authoritative planning records') -and $dashboard.Contains('graph is acyclic') -and $dashboard.Contains('No [MASTER PLAN] issue')) 'Dashboard signpost must describe the issue DAG as sole authority without special roots.'
+Require-Contains $dashWorkflow '## Open Planning Issues' 'Generated dashboard must index all open planning issues.'
+Require-NotContains $dashWorkflow 'MASTER PLAN' 'Generated dashboard must not filter issues by a Master Plan title.'
 Require-Condition (-not $dashboard.Contains('Current State') -and -not $dashboard.Contains('Active Plan Tree')) 'Static signpost must not duplicate live issue state.'
 foreach ($token in @('issues:', 'pull_request:', 'workflow_dispatch:', 'agent-ops', 'gh_retry issue list', 'gh_retry pr list')) {
     Require-Condition ($dashWorkflow.Contains($token)) "Dashboard workflow template missing $token."
