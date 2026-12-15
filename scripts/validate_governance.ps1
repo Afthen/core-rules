@@ -242,7 +242,7 @@ Require-Contains $rootAgents 'There is no single active-candidate slot and no fi
 Require-Contains $rootAgents 'at most one mutation to a given target branch may be in flight' 'Core-rules queue must serialize mutations to a shared target branch.'
 Require-Contains $rootAgents 'Multiple independent candidates may be `integration-ready` simultaneously' 'Core-rules queue must distinguish candidate readiness from the serialized merge gate.'
 Require-Contains $core 'E-12 — Dependency-aware multi-candidate integration' 'Universal E-12 must define multiple integration candidates.'
-Require-Contains $core 'Serialize actual merges/writes to a shared target branch' 'Universal E-12 must serialize target-branch mutations.'
+Require-Contains $core 'Serialize every actual merge or direct write to a shared target branch' 'Universal E-12 must serialize all target-branch mutations.'
 Require-Contains $core 'E-13 — Dependency-aware stacked pull requests' 'Universal E-13 stacked-PR contract must remain present.'
 Require-NotContains $core 'Single active integration slot' 'Universal rules must not retain the retired single-candidate integration restriction.'
 Require-Contains $rootAgents 'Human review is optional, not a readiness condition.' 'Core-rules queue must not require human review.'
