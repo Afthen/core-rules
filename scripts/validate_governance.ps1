@@ -277,7 +277,7 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require-Condition ($caseCount -eq 47) "Expected 47 adversarial cases; found $caseCount."
+Require-Condition ($caseCount -eq 49) "Expected 49 adversarial cases; found $caseCount."
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
 Require-Condition ($evals.Contains('EV-22') -and $evals.Contains('EV-23') -and $evals.Contains('EV-24') -and $evals.Contains('EV-25') -and $evals.Contains('EV-26')) 'Adversarial corpus must cover peer-agent coordination, adaptive replanning, bounded initiative, task handoffs, and automation boundaries.'
 Require-Condition ($evals.Contains('EV-47') -and $evals.Contains('EV-40') -and $evals.Contains('EV-41') -and $evals.Contains('EV-42') -and $evals.Contains('EV-43') -and $evals.Contains('EV-44') -and $evals.Contains('EV-45') -and $evals.Contains('EV-46')) 'Adversarial corpus must cover equal authority, disjoint concurrent work, collision fail-closed behavior, and ID/timestamp non-precedence.'
