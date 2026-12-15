@@ -166,7 +166,7 @@ foreach ($phrase in @(
     'Never proceed through more than one bounded, independently verifiable increment',
     'Checkpoint contents',
     'A fresh or rebooted agent must follow E-01',
-    'Do not create a competing Master Plan, duplicate status index, or generic handoff document',
+    'Do not create a separate Master Plan, duplicate status index, or generic handoff document',
     'Multiple reasoning/execution agents may work concurrently',
     'Every agent has equal standing authority and accountability',
     'no agent is subordinate to, supervises, commands, or automatically outranks another',
@@ -272,7 +272,7 @@ $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
 Require-Condition ($caseCount -eq 47) "Expected 47 adversarial cases; found $caseCount."
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
 Require-Condition ($evals.Contains('EV-22') -and $evals.Contains('EV-23') -and $evals.Contains('EV-24') -and $evals.Contains('EV-25') -and $evals.Contains('EV-26')) 'Adversarial corpus must cover peer-agent coordination, adaptive replanning, bounded initiative, task handoffs, and automation boundaries.'
-Require-Condition ($evals.Contains('EV-40') -and $evals.Contains('EV-41') -and $evals.Contains('EV-42') -and $evals.Contains('EV-43') -and $evals.Contains('EV-44') -and $evals.Contains('EV-45') -and $evals.Contains('EV-46')) 'Adversarial corpus must cover equal authority, disjoint concurrent work, collision fail-closed behavior, and ID/timestamp non-precedence.'
+Require-Condition ($evals.Contains('EV-47') -and $evals.Contains('EV-40') -and $evals.Contains('EV-41') -and $evals.Contains('EV-42') -and $evals.Contains('EV-43') -and $evals.Contains('EV-44') -and $evals.Contains('EV-45') -and $evals.Contains('EV-46')) 'Adversarial corpus must cover equal authority, disjoint concurrent work, collision fail-closed behavior, and ID/timestamp non-precedence.'
 Require-Condition ($evals.Contains('EV-27') -and $evals.Contains('EV-28') -and $evals.Contains('EV-29')) 'Adversarial corpus must cover self-documenting artifacts, abrupt interruption, and stale-checkpoint recovery.'
 Require-Condition ($evals.Contains('EV-30') -and $evals.Contains('EV-31')) 'Adversarial corpus must cover bounded, evidence-led implementation, dependency-aware verification, and the known-behavior probe exception.'
 Require-Condition ($evals.Contains('EV-32') -and $evals.Contains('EV-33') -and $evals.Contains('EV-34') -and $evals.Contains('EV-35') -and $evals.Contains('EV-36') -and $evals.Contains('EV-37') -and $evals.Contains('EV-38') -and $evals.Contains('EV-39')) 'Adversarial corpus must cover outcome drift, proxy use, justified pre-use development, blocked end-use, downstream beneficiaries, forced-use overcorrection, and truthful mock use.'
