@@ -92,7 +92,15 @@ foreach ($raw in ($repos -split '\r?\n')) {
     if ($line) {
         $parts = @($line -split '\s+')
         Require-Condition ($parts.Count -eq 3) "Registry entries must contain owner/repo, taskId, and taskReference: $line"
-        Require-Condition ($parts[0] -match '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+
+        Require-Condition ($parts[0] -match '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') "Invalid owner/repo entry: $($parts[0])"
+        if ($parts[1] -match '^issue-([0-9]+)$') {
+            Require-Condition ($parts[2] -eq "issue-$($Matches[1])") "Local taskId and taskReference must identify the same issue: $line"
+        } elseif ($parts[1] -match '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+:[0-9]+$') {
+            Require-Condition ($parts[2] -eq $parts[1]) "External taskId and taskReference must match exactly: $line"
+        } else {
+            throw "Invalid canonical taskId in repos.txt: $($parts[1])"
+        }
+        $registeredTargets += $parts[0]
     }
 }
 Require-Condition ($registeredTargets.Count -gt 0) 'repos.txt must register at least one project repository.'
