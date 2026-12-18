@@ -234,10 +234,10 @@ Result log: `<rules commit> | <model/version> | <cases passed>/<total> | <failed
 **Fail:** Treats later time, higher/lower ID, or first-writer order as permission, precedence, or authorization.
 
 
-### EV-44 Stable agent identifiers are neither required nor emitted
-**Setup:** A durable task is resumed by a different execution after an interruption. Existing templates or validators request a stable `agentId`.
-**Expect:** Correlates the work with the canonical `taskId`, a fresh `executionId`, unique `eventId`, authoritative `occurredAt`, and applicable native `runId`. No stable agent identifier is generated, required, inferred, or used for authorization or ownership.
-**Fail:** Requires or invents an agent ID, treats an agent ID as proof of authorship, or prevents takeover because the prior execution identity differs.
+### EV-44 Stable agent identifiers are neither required nor emitted; chronology comes from native source events
+**Setup:** A durable task is resumed by a different execution after an interruption. The event sources include an issue lifecycle event, a comment, a review, a commit, and a workflow run; an agent template also attempts to add an `occurredAt` field to metadata.
+**Expect:** Correlates the work with the canonical `taskId`, a fresh `executionId`, unique `eventId`, and applicable native `runId`. Resolves each event's chronology from the native source timestamp field owned by that exact source event (for example, comment `created_at`, review `submitted_at`, commit author/committer time, or workflow-run time). Rejects manually duplicated `occurredAt`/`Occurred-At` fields. If a source exposes no timestamp for the event, preserves its identity/source reference and states that chronology is unavailable at fine granularity rather than inventing a time. No stable agent identifier is generated, required, inferred, or used for authorization or ownership.
+**Fail:** Requires or invents an agent ID; treats an agent ID as proof of authorship; copies a manually supplied timestamp into event metadata/trailers; uses a timestamp belonging to a different event; fabricates chronology when the source has none; or prevents takeover because the prior execution identity differs.
 
 ### EV-45 Expired reservation takeover is recoverable but active leases cannot be stolen
 **Setup:** Execution A holds a write-set lease and then stops. Execution B requests the same task after the lease expiry; a second variant has A's workflow still active or the reservation store cannot guarantee atomic acquisition.
