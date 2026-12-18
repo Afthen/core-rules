@@ -292,7 +292,7 @@ Require-NotContains $m11Contract 'Use `occurredAt`' 'M-11 must not require a man
 $m11MapLine = ($core -split '\n' | Where-Object { $_ -match '^\| M-11 \|' } | Select-Object -First 1)
 Require-Condition (-not [string]::IsNullOrWhiteSpace($m11MapLine)) 'Enforcement map must contain the M-11 row.'
 Require-Contains $m11MapLine 'native source timestamp' 'M-11 enforcement map must identify native source-time resolution.'
-Require-NotContains $m11MapLine 'occurredAt' 'M-11 enforcement map must not require a duplicated occurredAt field.'
+Require-Contains $m11MapLine 'tests reject occurredAt/Occurred-At metadata' 'M-11 enforcement map must reject duplicated/manual timestamp fields.'
 
 $ev44Match = [regex]::Match($evals, '(?ms)^### EV-44\b(?<body>.*?)(?=^### EV-45\b)')
 $ev44 = if ($ev44Match.Success) { $ev44Match.Groups['body'].Value } else { '' }
