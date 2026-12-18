@@ -311,14 +311,14 @@ Require-Contains $ev44 'No stable agent identifier' 'EV-44 must preserve the no-
 Require-Contains $evalProtocol 'source-native event timestamps when available' 'Evaluation records must use native source timestamps when available.'
 Require-Contains $evalProtocol 'Do not copy that timestamp into agent-authored metadata' 'Evaluation protocol must prohibit timestamp duplication.'
 Require-Contains $evalProtocol 'no manually supplied occurredAt/Occurred-At' 'Evaluation work-correlation schema must prohibit manual timestamp fields.'
-$syncTargetScript = Get-Content -Raw -Path 'scripts/sync-target.sh'
-$reopenSyncScript = Get-Content -Raw -Path 'scripts/reopen-existing-sync-pr.sh'
+$syncTargetScript = Get-Content -Raw -Path (Join-Path $root 'scripts/sync-target.sh')
+$reopenSyncScript = Get-Content -Raw -Path (Join-Path $root 'scripts/reopen-existing-sync-pr.sh')
 Require-Contains $syncTargetScript 'agent-event:v1' 'Generated downstream sync PRs must carry an event envelope.'
 Require-Contains $syncTargetScript 'schemaVersion' 'Generated downstream sync PRs must use a versioned event envelope.'
 Require-Contains $syncTargetScript 'GITHUB_RUN_ID' 'Generated downstream sync PRs must correlate the native workflow run.'
 Require-Contains $syncTargetScript 'GITHUB_RUN_ATTEMPT' 'Each sync execution must have a distinct execution identity.'
-$syncRegistry = Get-Content -Raw -Path 'repos.txt'
-$syncSelector = Get-Content -Raw -Path 'scripts/select-sync-targets.sh'
+$syncRegistry = Get-Content -Raw -Path (Join-Path $root 'repos.txt')
+$syncSelector = Get-Content -Raw -Path (Join-Path $root 'scripts/select-sync-targets.sh')
 Require-Contains $syncRegistry 'owner/repo taskId taskReference' 'The sync registry must declare task ownership for every target.'
 Require-Contains $syncRegistry 'issue-574 issue-574' 'The wallet snapshot must map to its local governance task.'
 Require-Contains $syncTargetScript 'GITHUB_WORKSPACE/repos.txt' 'Sync PR task links must be read from the canonical target registry.'
@@ -332,11 +332,11 @@ Require-Contains $syncSelector 'SYNC_TASK_IDS' 'Target selection must preserve c
 Require-Contains $reopenSyncScript 'gh pr edit' 'Existing sync PRs missing event identity must be repaired in place.'
 Require-Contains $reopenSyncScript 'preserving its original event IDs' 'Valid existing sync PR identity must not be rewritten on rerun.'
 Require-Contains $reopenSyncScript 'occurredAt' 'Reopened sync PRs must reject duplicated manual timestamps.'
-& bash -n 'scripts/sync-target.sh' 'scripts/reopen-existing-sync-pr.sh'
+& bash -n (Join-Path $root 'scripts/sync-target.sh') (Join-Path $root 'scripts/reopen-existing-sync-pr.sh')
 Require-Condition ($LASTEXITCODE -eq 0) 'Registered sync PR helpers must pass bash syntax validation.'
-& bash 'scripts/test-sync-target-selection.sh'
+& bash (Join-Path $root 'scripts/test-sync-target-selection.sh')
 Require-Condition ($LASTEXITCODE -eq 0) 'Sync target selection and task-reference tests must pass.'
-& bash 'scripts/test-sync-pr-recovery.sh'
+& bash (Join-Path $root 'scripts/test-sync-pr-recovery.sh')
 Require-Condition ($LASTEXITCODE -eq 0) 'Sync PR recovery and metadata-preservation tests must pass.'
 
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
