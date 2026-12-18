@@ -484,4 +484,3 @@ Require-Condition ($structureTests.Contains('comment fixture') -and $structureTe
 & (Join-Path $PSScriptRoot 'test-agent-contract-discovery.ps1')
 
 Write-Output "Governance validation passed: $($registeredTargets.Count) registered targets; I-01..I-10; enforcement map; $caseCount adversarial cases; bootloader; issue protocol; templates; approval-safe workflows."
-)
