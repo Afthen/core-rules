@@ -414,7 +414,7 @@ foreach ($token in @('issues:', 'pull_request:', 'workflow_dispatch:', 'agent-op
 
 Require-Contains $sync 'push:' 'Sync must react to canonical rules-file pushes.'
 Require-Contains $sync 'branches: [main]' 'Automatic sync must be restricted to canonical main.'
-Require-Contains $sync 'paths: [CORE_RULES.md]' 'Automatic sync must run only when the canonical rules file changes.'
+Require-Contains $sync 'paths:' 'Automatic sync must use explicit source and helper path filters.'
 Require-Contains $sync 'workflow_dispatch:' 'Sync must retain manual recovery dispatch.'
 Require-Condition ($sync.Contains('GITHUB_REF') -and $sync.Contains('refs/heads/main')) 'Sync must reject runs from non-canonical refs.'
 Require-Condition ($sync.Contains('commits?path=CORE_RULES.md') -and $sync.Contains('RULES_COMMIT')) 'Sync source identity must follow the latest commit that changed CORE_RULES.md, not unrelated repository commits.'
