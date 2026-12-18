@@ -91,8 +91,15 @@ foreach ($raw in ($repos -split '\r?\n')) {
     $line = ($raw -split '#', 2)[0].Trim()
     if ($line) {
         $parts = @($line -split '\s+')
-        Require-Condition ($parts.Count -eq 1) "Registry entries must be PR-only and contain one owner/repo value: $line"
+        Require-Condition ($parts.Count -eq 3) "Registry entries must contain owner/repo, taskId, and taskReference: $line"
         Require-Condition ($parts[0] -match '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') "Invalid owner/repo entry: $($parts[0])"
+        if ($parts[1] -match '^issue-([0-9]+)$') {
+            Require-Condition ($parts[2] -eq "issue-$($Matches[1])") "Local taskId and taskReference must identify the same issue: $line"
+        } elseif ($parts[1] -match '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+:[0-9]+$') {
+            Require-Condition ($parts[2] -eq $parts[1]) "External taskId and taskReference must match exactly: $line"
+        } else {
+            throw "Invalid canonical taskId in repos.txt: $($parts[1])"
+        }
         $registeredTargets += $parts[0]
     }
 }
@@ -304,6 +311,33 @@ Require-Contains $ev44 'No stable agent identifier' 'EV-44 must preserve the no-
 Require-Contains $evalProtocol 'source-native event timestamps when available' 'Evaluation records must use native source timestamps when available.'
 Require-Contains $evalProtocol 'Do not copy that timestamp into agent-authored metadata' 'Evaluation protocol must prohibit timestamp duplication.'
 Require-Contains $evalProtocol 'no manually supplied occurredAt/Occurred-At' 'Evaluation work-correlation schema must prohibit manual timestamp fields.'
+$syncTargetScript = Get-Content -Raw -Path (Join-Path $root 'scripts/sync-target.sh')
+$reopenSyncScript = Get-Content -Raw -Path (Join-Path $root 'scripts/reopen-existing-sync-pr.sh')
+Require-Contains $syncTargetScript 'agent-event:v1' 'Generated downstream sync PRs must carry an event envelope.'
+Require-Contains $syncTargetScript 'schemaVersion' 'Generated downstream sync PRs must use a versioned event envelope.'
+Require-Contains $syncTargetScript 'GITHUB_RUN_ID' 'Generated downstream sync PRs must correlate the native workflow run.'
+Require-Contains $syncTargetScript 'GITHUB_RUN_ATTEMPT' 'Each sync execution must have a distinct execution identity.'
+$syncRegistry = Get-Content -Raw -Path (Join-Path $root 'repos.txt')
+$syncSelector = Get-Content -Raw -Path (Join-Path $root 'scripts/select-sync-targets.sh')
+Require-Contains $syncRegistry 'owner/repo taskId taskReference' 'The sync registry must declare task ownership for every target.'
+Require-Contains $syncRegistry 'issue-574 issue-574' 'The wallet snapshot must map to its local governance task.'
+Require-Contains $syncTargetScript 'GITHUB_WORKSPACE/repos.txt' 'Sync PR task links must be read from the canonical target registry.'
+Require-Contains $syncTargetScript 'task_mapping' 'Sync PR task links must not be hard-coded in the sync helper.'
+$walletTarget = 'Afthen/' + 'wallet-money-tracker'
+$coreRulesTask = 'Afthen/core-rules' + ':116'
+Require-NotContains $syncTargetScript $walletTarget 'External target repositories must not be hard-coded in sync-target.sh.'
+Require-NotContains $syncTargetScript $coreRulesTask 'Canonical task references must come from repos.txt, not hard-coded helper text.'
+Require-Contains $syncSelector 'task_reference' 'Target selection must validate task references from the registry.'
+Require-Contains $syncSelector 'SYNC_TASK_IDS' 'Target selection must preserve canonical task identity.'
+Require-Contains $reopenSyncScript 'gh pr edit' 'Existing sync PRs missing event identity must be repaired in place.'
+Require-Contains $reopenSyncScript 'preserving its original event IDs' 'Valid existing sync PR identity must not be rewritten on rerun.'
+Require-Contains $reopenSyncScript 'occurredAt' 'Reopened sync PRs must reject duplicated manual timestamps.'
+& bash -n (Join-Path $root 'scripts/sync-target.sh') (Join-Path $root 'scripts/reopen-existing-sync-pr.sh')
+Require-Condition ($LASTEXITCODE -eq 0) 'Registered sync PR helpers must pass bash syntax validation.'
+& bash (Join-Path $root 'scripts/test-sync-target-selection.sh')
+Require-Condition ($LASTEXITCODE -eq 0) 'Sync target selection and task-reference tests must pass.'
+& bash (Join-Path $root 'scripts/test-sync-pr-recovery.sh')
+Require-Condition ($LASTEXITCODE -eq 0) 'Sync PR recovery and metadata-preservation tests must pass.'
 
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
 Require-Condition ($evals.Contains('EV-22') -and $evals.Contains('EV-23') -and $evals.Contains('EV-24') -and $evals.Contains('EV-25') -and $evals.Contains('EV-26')) 'Adversarial corpus must cover peer-agent coordination, adaptive replanning, bounded initiative, task handoffs, and automation boundaries.'
@@ -385,7 +419,7 @@ Require-Contains $sync 'workflow_dispatch:' 'Sync must retain manual recovery di
 Require-Condition ($sync.Contains('GITHUB_REF') -and $sync.Contains('refs/heads/main')) 'Sync must reject runs from non-canonical refs.'
 Require-Condition ($sync.Contains('commits?path=CORE_RULES.md') -and $sync.Contains('RULES_COMMIT')) 'Sync source identity must follow the latest commit that changed CORE_RULES.md, not unrelated repository commits.'
 Require-Contains $syncTargetScript 'bot/core-rules-sync-${RULES_COMMIT:0:12}' 'Sync branch identity must be stable across unrelated repository commits.'
-Require-Condition ($sync.Contains('SOURCE_SUBJECT=') -and $syncTargetScript.Contains('Source commit subject: %s') -and $syncTargetScript.Contains('"$SOURCE_SUBJECT"')) 'Sync PR body must include source commit provenance fetched with the canonical read token.'
+Require-Condition ($sync.Contains('SOURCE_SUBJECT=') -and $syncTargetScript.Contains('Source commit subject: $SOURCE_SUBJECT') -and $syncTargetScript.Contains('$SOURCE_SUBJECT')) 'Sync PR body must include source commit provenance fetched with the canonical read token.'
 Require-Contains $sync 'target_repo:' 'Manual recovery must accept a target selector.'
 Require-Contains $sync 'required: false' 'Manual target selection must be optional so an empty selection can sync all targets.'
 Require-Contains $sync 'cancel-in-progress: false' 'Automatic fan-out runs must not cancel an in-progress target sequence.'
@@ -398,13 +432,13 @@ Require-NotContains $sync '--auto' 'Sync must never enable downstream auto-merge
 Require-NotContains $sync '--force' 'Sync must never force-push a downstream branch.'
 Require-Contains $syncTargetSelector 'local -A seen=()' 'Registry selection must reject duplicates.'
 Require-Contains $syncTargetSelector 'not registered for synchronization' 'Registry selection must reject unregistered manual targets.'
-Require-Contains $syncTargetSelector 'exactly one owner/repo value' 'Registry selection must reject malformed multi-field entries.'
+Require-Contains $syncTargetSelector 'owner/repo, taskId, and taskReference' 'Registry selection must reject malformed multi-field entries.'
 Require-Contains $syncTargetScript 'reopen-existing-sync-pr.sh' 'Per-target sync must preserve the existing PR recovery state machine.'
 Require-Contains $syncTargetScript 'cd "$target_dir"' 'New sync PR creation must run from the cloned target repository.'
 Require-Contains $syncTargetScript '--base "$default_branch"' 'New sync PR creation must explicitly identify the target base branch.'
 Require-NotContains $syncTargetScript 'gh pr merge' 'Per-target sync must never merge downstream rule PRs.'
 Require-NotContains $syncTargetScript '--force' 'Per-target sync must never force-push a downstream branch.'
-Require-Condition ($syncTargetTests.Contains('empty selection') -and $syncTargetTests.Contains('manual selection') -and $syncTargetTests.Contains('unregistered target') -and $syncTargetTests.Contains('duplicate registry') -and $syncTargetTests.Contains('malformed owner/repo') -and $syncTargetTests.Contains('empty registry')) 'Sync target tests must cover all/single selection and malformed registry boundaries.'
+Require-Condition ($syncTargetTests.Contains('empty selection') -and $syncTargetTests.Contains('manual selection') -and $syncTargetTests.Contains('unregistered target') -and $syncTargetTests.Contains('duplicate target') -and $syncTargetTests.Contains('malformed owner/repo') -and $syncTargetTests.Contains('mismatched local task reference') -and $syncTargetTests.Contains('mismatched external task reference') -and $syncTargetTests.Contains('missing task metadata') -and $syncTargetTests.Contains('empty registry')) 'Sync target tests must cover target selection and task-reference integrity.'
 Require-Contains $syncRecovery '--state all' 'Recovery helper must inspect closed as well as open PRs for an existing source-specific branch.'
 Require-Contains $sync 'environment: rules-sync' 'Unattended snapshot sync must use its own isolated environment.'
 foreach ($workflowFile in $workflowFiles) {
