@@ -25,9 +25,15 @@ target_slug=$(printf '%s' "$target_repo" | tr '[:upper:]' '[:lower:]' | sed 's/[
 execution_id="exec-core-rules-sync-${run_id}-attempt-${run_attempt}"
 event_id="evt-core-rules-sync-${target_slug}-${RULES_COMMIT:0:12}"
 run_identity="$run_id"
-task_mapping=$(awk -v repo="$target_repo" '$1 == repo { print $2 "\\t" $3; exit }' "$GITHUB_WORKSPACE/repos.txt")
+task_mapping=$(awk -v repo="$target_repo" '$1 == repo { printf "%s|%s\\n", $2, $3; exit }' "$GITHUB_WORKSPACE/repos.txt")
 test -n "$task_mapping" || { echo "::error::No canonical task mapping is registered for $target_repo"; exit 1; }
-IFS=
+task_id="${task_mapping%%|*}"
+task_reference="${task_mapping#*|}"
+if [[ "$task_id" =~ ^issue-([0-9]+)$ ]]; then
+  task_reference_line="Refs #${BASH_REMATCH[1]} — local governance task owns downstream snapshot verification."
+else
+  task_reference_line="Canonical source task: ${task_reference/:/ issue }."
+fi
 work_dir=$(mktemp -d)
 trap 'rm -rf "$work_dir"' EXIT
 target_dir="$work_dir/target"
