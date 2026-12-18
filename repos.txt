@@ -5,4 +5,4 @@
 Afthen/bsme-reviewer Afthen/core-rules:116 Afthen/core-rules:116
 Afthen/PS1-Research Afthen/core-rules:116 Afthen/core-rules:116
 Afthen/Control-Engineering Afthen/core-rules:116 Afthen/core-rules:116
-Afthen/wallet-money-tracker issue-574 #574
+Afthen/wallet-money-tracker issue-574 issue-574
