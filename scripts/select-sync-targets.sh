@@ -39,7 +39,7 @@ load_sync_targets() {
       return 1
     fi
     if [[ "$task_id" =~ ^issue-([0-9]+)$ ]]; then
-      if [ "$task_reference" != "#${BASH_REMATCH[1]}" ]; then
+      if [ "$task_reference" != "issue-${BASH_REMATCH[1]}" ]; then
         echo "::error::Local taskId and taskReference must identify the same issue: $line" >&2
         return 1
       fi
