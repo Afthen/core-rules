@@ -1,15 +1,20 @@
 #!/usr/bin/env bash
-# Source this file to populate SYNC_TARGETS from the canonical registry.
+# Source this file to populate SYNC_TARGETS and validate each target's canonical task reference.
 # An empty requested target selects every registered repository.
+
+declare -A SYNC_TASK_IDS=()
+declare -A SYNC_TASK_REFERENCES=()
 
 load_sync_targets() {
   local registry_path="${1:?usage: load_sync_targets registry_path [owner/repo]}"
   local requested="${2:-}"
-  local line registered_repo extra existing
+  local line registered_repo task_id task_reference extra existing
   local -a registered_targets=()
   local -A seen=()
 
   SYNC_TARGETS=()
+  SYNC_TASK_IDS=()
+  SYNC_TASK_REFERENCES=()
   if [ ! -f "$registry_path" ]; then
     echo "::error::Synchronization registry does not exist: $registry_path" >&2
     return 1
@@ -21,14 +26,30 @@ load_sync_targets() {
     [ -z "$line" ] && continue
 
     registered_repo=""
+    task_id=""
+    task_reference=""
     extra=""
-    read -r registered_repo extra <<< "$line"
-    if [ -z "$registered_repo" ] || [ -n "$extra" ]; then
-      echo "::error::Each registry entry must contain exactly one owner/repo value: $line" >&2
+    read -r registered_repo task_id task_reference extra <<< "$line"
+    if [ -z "$registered_repo" ] || [ -n "$extra" ] || [ -z "$task_id" ] || [ -z "$task_reference" ]; then
+      echo "::error::Each registry entry must contain owner/repo, taskId, and taskReference: $line" >&2
       return 1
     fi
     if [[ ! "$registered_repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
       echo "::error::Invalid owner/repo registry entry: $registered_repo" >&2
+      return 1
+    fi
+    if [[ "$task_id" =~ ^issue-([0-9]+)$ ]]; then
+      if [ "$task_reference" != "#${BASH_REMATCH[1]}" ]; then
+        echo "::error::Local taskId and taskReference must identify the same issue: $line" >&2
+        return 1
+      fi
+    elif [[ "$task_id" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+:[0-9]+$ ]]; then
+      if [ "$task_reference" != "$task_id" ]; then
+        echo "::error::External taskId and taskReference must match exactly: $line" >&2
+        return 1
+      fi
+    else
+      echo "::error::Invalid canonical taskId in sync registry: $task_id" >&2
       return 1
     fi
     if [ -n "${seen[$registered_repo]+present}" ]; then
@@ -38,6 +59,8 @@ load_sync_targets() {
 
     seen["$registered_repo"]=1
     registered_targets+=("$registered_repo")
+    SYNC_TASK_IDS["$registered_repo"]="$task_id"
+    SYNC_TASK_REFERENCES["$registered_repo"]="$task_reference"
   done < "$registry_path"
 
   if [ "${#registered_targets[@]}" -eq 0 ]; then
