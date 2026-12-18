@@ -418,6 +418,13 @@ Require-Contains $sync 'paths: [CORE_RULES.md]' 'Automatic sync must run only wh
 Require-Contains $sync 'workflow_dispatch:' 'Sync must retain manual recovery dispatch.'
 Require-Condition ($sync.Contains('GITHUB_REF') -and $sync.Contains('refs/heads/main')) 'Sync must reject runs from non-canonical refs.'
 Require-Condition ($sync.Contains('commits?path=CORE_RULES.md') -and $sync.Contains('RULES_COMMIT')) 'Sync source identity must follow the latest commit that changed CORE_RULES.md, not unrelated repository commits.'
+Require-Contains $repos 'Registry schema: 2' 'Task-aware sync registry must declare its schema version.'
+Require-Contains $sync 'repos.txt' 'Registry changes must trigger downstream sync.'
+Require-Contains $sync 'scripts/select-sync-targets.sh' 'Target selection changes must trigger downstream sync.'
+Require-Contains $sync 'scripts/sync-target.sh' 'Sync PR generation changes must trigger downstream sync.'
+Require-Contains $sync 'scripts/reopen-existing-sync-pr.sh' 'Existing sync PR recovery changes must trigger downstream sync.'
+Require-Contains $sync '.github/workflows/sync-rules.yml' 'Sync workflow changes must trigger a follow-up fan-out.';
+
 Require-Contains $syncTargetScript 'bot/core-rules-sync-${RULES_COMMIT:0:12}' 'Sync branch identity must be stable across unrelated repository commits.'
 Require-Condition ($sync.Contains('SOURCE_SUBJECT=') -and $syncTargetScript.Contains('Source commit subject: $SOURCE_SUBJECT') -and $syncTargetScript.Contains('$SOURCE_SUBJECT')) 'Sync PR body must include source commit provenance fetched with the canonical read token.'
 Require-Contains $sync 'target_repo:' 'Manual recovery must accept a target selector.'
