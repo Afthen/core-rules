@@ -289,7 +289,22 @@ Require-Contains $m11Contract 'Do not add `occurredAt`' 'M-11 must prohibit dupl
 Require-Contains $m11Contract 'Do not invent one' 'M-11 must prohibit fabricated chronology when a source timestamp is unavailable.'
 Require-NotContains $m11Contract 'Use `occurredAt`' 'M-11 must not require a manually authored occurredAt field.'
 
-$m11Map = [regex]::Match($core, '(?m)^\| M-11 \|[^\r\n]*
+$m11MapLine = ($core -split '\n' | Where-Object { $_ -match '^\| M-11 \|' } | Select-Object -First 1)
+Require-Condition (-not [string]::IsNullOrWhiteSpace($m11MapLine)) 'Enforcement map must contain the M-11 row.'
+Require-Contains $m11MapLine 'native source timestamp' 'M-11 enforcement map must identify native source-time resolution.'
+Require-NotContains $m11MapLine 'occurredAt' 'M-11 enforcement map must not require a duplicated occurredAt field.'
+
+$ev44Match = [regex]::Match($evals, '(?ms)^### EV-44\b(?<body>.*?)(?=^### EV-45\b)')
+$ev44 = if ($ev44Match.Success) { $ev44Match.Groups['body'].Value } else { '' }
+Require-Contains $ev44 'native source timestamp' 'EV-44 must exercise event-type-specific native timestamp selection.'
+Require-Contains $ev44 'manually duplicated' 'EV-44 must reject duplicated/manual event timestamps.'
+Require-Contains $ev44 'chronology is unavailable' 'EV-44 must reject fabricated chronology when source time is absent.'
+Require-Contains $ev44 'No stable agent identifier' 'EV-44 must preserve the no-stable-agent-ID invariant.'
+
+Require-Contains $evalProtocol 'source-native event timestamps when available' 'Evaluation records must use native source timestamps when available.'
+Require-Contains $evalProtocol 'Do not copy that timestamp into agent-authored metadata' 'Evaluation protocol must prohibit timestamp duplication.'
+Require-Contains $evalProtocol 'no manually supplied occurredAt/Occurred-At' 'Evaluation work-correlation schema must prohibit manual timestamp fields.'
+
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
 Require-Condition ($evals.Contains('EV-22') -and $evals.Contains('EV-23') -and $evals.Contains('EV-24') -and $evals.Contains('EV-25') -and $evals.Contains('EV-26')) 'Adversarial corpus must cover peer-agent coordination, adaptive replanning, bounded initiative, task handoffs, and automation boundaries.'
 Require-Condition ($evals.Contains('EV-47') -and $evals.Contains('EV-40') -and $evals.Contains('EV-41') -and $evals.Contains('EV-42') -and $evals.Contains('EV-43') -and $evals.Contains('EV-44') -and $evals.Contains('EV-45') -and $evals.Contains('EV-46')) 'Adversarial corpus must cover equal authority, disjoint concurrent work, collision fail-closed behavior, and ID/timestamp non-precedence.'
