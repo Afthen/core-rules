@@ -3,7 +3,14 @@ name: Sync CORE_RULES.md
 on:
   push:
     branches: [main]
-    paths: [CORE_RULES.md]
+    paths:
+      - CORE_RULES.md
+      - repos.txt
+      - scripts/select-sync-targets.sh
+      - scripts/sync-target.sh
+      - scripts/reopen-existing-sync-pr.sh
+      - scripts/validate-sync-standing-approval.sh
+      - .github/workflows/sync-rules.yml
   workflow_dispatch:
     inputs:
       target_repo:
