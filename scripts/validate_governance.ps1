@@ -286,7 +286,7 @@ if ($m11Start -ge 0 -and $m11End -gt $m11Start) {
 }
 Require-Contains $m11Contract 'native source timestamp' 'M-11 must derive chronology from the event-owning source.'
 Require-Contains $m11Contract 'Do not add `occurredAt`' 'M-11 must prohibit duplicated/manual occurredAt metadata.'
-Require-Contains $m11Contract 'Do not invent one' 'M-11 must prohibit fabricated chronology when a source timestamp is unavailable.'
+Require-Contains $m11Contract 'do not invent one' 'M-11 must prohibit fabricated chronology when a source timestamp is unavailable.'
 Require-NotContains $m11Contract 'Use `occurredAt`' 'M-11 must not require a manually authored occurredAt field.'
 
 $m11MapLine = ($core -split '\n' | Where-Object { $_ -match '^\| M-11 \|' } | Select-Object -First 1)
