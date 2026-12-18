@@ -40,7 +40,13 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 pass() { echo "PASS: $*"; }
 
 valid_body='<!-- agent-event:v1 -->
-{"schemaVersion":3,"taskId":"issue-1","executionId":"exec-old","eventId":"evt-old","runId":"900"}
+{
+  "schemaVersion": 3,
+  "taskId": "issue-1",
+  "executionId": "exec-old",
+  "eventId": "evt-old",
+  "runId": "900"
+}
 <!-- /agent-event:v1 -->'
 
 : > "$GH_CALL_LOG"
