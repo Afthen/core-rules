@@ -1,7 +1,8 @@
-# Format: owner/repo
+# Format: owner/repo taskId taskReference
 # Each entry is one explicitly registered project repository eligible for one manual sync dispatch; visibility is governed separately.
 # Every sync opens or preserves a reviewable PR; downstream merging remains owner-approved.
-Afthen/bsme-reviewer
-Afthen/PS1-Research
-Afthen/Control-Engineering
-Afthen/wallet-money-tracker
+# taskId is the canonical local issue ID when one owns the downstream snapshot, otherwise owner/repo:issue.
+Afthen/bsme-reviewer Afthen/core-rules:116 Afthen/core-rules:116
+Afthen/PS1-Research Afthen/core-rules:116 Afthen/core-rules:116
+Afthen/Control-Engineering Afthen/core-rules:116 Afthen/core-rules:116
+Afthen/wallet-money-tracker issue-574 #574
