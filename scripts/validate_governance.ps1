@@ -138,7 +138,7 @@ foreach ($phrase in @(
     'failed or unverifiable operation',
     'required approval',
     'safest default where one exists',
-    'Edit only comments that carry the agent marker',
+    'Edit only comments carrying the exact applicable marker',
     'Enforcement map'
 )) {
     Require-Condition ($core.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) "Core security/surfacing contract missing: $phrase"
@@ -161,7 +161,7 @@ Require-Condition ($statusUpsertTests.Contains('no-op') -and $statusUpsertTests.
 Require-Condition ($core.Contains('routing annotation, not authentication or a signature')) 'I-09 must state that agent markers are not authentication.'
 Require-Condition ($core.Contains('marker absence and the shared GitHub actor do not independently verify human authorship')) 'I-09 must not treat unmarked shared-account comments as verified authorship.'
 Require-Condition ($core.Contains('whose human authorship and intent are independently clear under I-09')) 'Authority precedence must qualify unmarked shared-account instructions.'
-Require-Condition ($core.Contains('not verified agent-authored and never edit it')) 'M-07 must not misrepresent unmarked comments as authenticated human authorship.'
+Require-Condition ($core.Contains('Never edit unmarked comments')) 'M-07 must not misrepresent unmarked comments as authenticated human authorship.'
 Require-Condition ($core.Contains('owner must confirm it directly')) 'I-10 approval must require direct owner confirmation under the shared-account model.'
 Require-Contains $core 'Direct default-branch writes are also not owner-approval-gated' 'I-10 must not require owner approval for direct default-branch writes.'
 Require-Contains $core 'trusted integration controller' 'Direct default-branch writes must be mediated by a trusted controller.'
