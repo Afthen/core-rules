@@ -48,6 +48,11 @@ jobs:
         working-directory: ${{ runner.temp }}/core-rules-source
         run: bash scripts/test-sync-pr-recovery.sh
 
+      - name: Test canonical mutable status-comment upsert
+        shell: bash
+        working-directory: ${{ runner.temp }}/core-rules-source
+        run: bash scripts/test-agent-status-comment.sh
+
       - name: Test automatic sync target selection
         shell: bash
         working-directory: ${{ runner.temp }}/core-rules-source

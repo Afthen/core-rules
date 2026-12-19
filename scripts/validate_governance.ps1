@@ -48,6 +48,8 @@ $validation = Read-RequiredFile '.github/workflows/governance-validation.yml'
 $repos = Read-RequiredFile 'repos.txt'
 $evals = Read-RequiredFile 'evals/adversarial-cases.md'
 $evalProtocol = Read-RequiredFile 'evals/measurement-protocol.md'
+$statusUpsert = Read-RequiredFile 'scripts/upsert-agent-status-comment.sh'
+$statusUpsertTests = Read-RequiredFile 'scripts/test-agent-status-comment.sh'
 $syncRecovery = Read-RequiredFile 'scripts/reopen-existing-sync-pr.sh'
 $syncRecoveryTests = Read-RequiredFile 'scripts/test-sync-pr-recovery.sh'
 $syncTargetSelector = Read-RequiredFile 'scripts/select-sync-targets.sh'
@@ -136,16 +138,30 @@ foreach ($phrase in @(
     'failed or unverifiable operation',
     'required approval',
     'safest default where one exists',
-    'Edit only comments that carry the agent marker',
+    'Edit only comments carrying the exact applicable marker',
     'Enforcement map'
 )) {
     Require-Condition ($core.IndexOf($phrase, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) "Core security/surfacing contract missing: $phrase"
 }
 Require-Contains $core '<!-- authored-by:assistant | canonical-reply -->' 'Core must define the canonical-reply marker.'
+Require-Contains $core '<!-- authored-by:assistant | canonical-status -->' 'Core must define the canonical-status marker.'
+Require-Contains $core 'fetch the complete paginated top-level issue-comment list' 'M-07 must require full-thread marker discovery.'
+Require-Contains $core 'PATCH the existing comment ID only when materially changed' 'M-07 must require in-place updates and diff-before-write.'
+Require-Contains $core 'multiple canonical-status markers exist' 'M-07 must fail closed on duplicate canonical status comments.'
+Require-Contains $core 'GitHub''s comment API has no atomic upsert or compare-and-swap' 'M-07 must acknowledge the concurrency limitation.'
+Require-Contains $core 'per-target serialized caller' 'M-07 must require serialized comment writes.'
+Require-Contains $statusUpsert 'gh api --paginate' 'Status helper must fetch every comment page.'
+Require-Contains $statusUpsert 'flock 9' 'Status helper must serialize same-host writes.'
+Require-Contains $statusUpsert 'startswith($marker)' 'Status helper must identify comments by exact marker.'
+Require-Contains $statusUpsert 'write_comment PATCH' 'Status helper must patch an existing comment.'
+Require-Contains $statusUpsert 'write_comment POST' 'Status helper must create only when no canonical comment exists.'
+Require-Contains $statusUpsert 'Supersedes unavailable canonical status comment' 'Status helper must make replacement provenance explicit.'
+Require-Contains $statusUpsert 'Found $count canonical-status comments' 'Status helper must fail closed on duplicate canonical markers.'
+Require-Condition ($statusUpsertTests.Contains('no-op') -and $statusUpsertTests.Contains('lost remembered ID') -and $statusUpsertTests.Contains('Duplicate canonical markers') -and $statusUpsertTests.Contains('Unmarked owner-account discussion') -and $statusUpsertTests.Contains('unavailable prior ID') -and $statusUpsertTests.Contains('PATCH failure')) 'Status helper regression suite must cover no-op, marker recovery, duplicates, unmarked protection, replacement, and failed edits.'
 Require-Condition ($core.Contains('routing annotation, not authentication or a signature')) 'I-09 must state that agent markers are not authentication.'
 Require-Condition ($core.Contains('marker absence and the shared GitHub actor do not independently verify human authorship')) 'I-09 must not treat unmarked shared-account comments as verified authorship.'
 Require-Condition ($core.Contains('whose human authorship and intent are independently clear under I-09')) 'Authority precedence must qualify unmarked shared-account instructions.'
-Require-Condition ($core.Contains('not verified agent-authored and never edit it')) 'M-07 must not misrepresent unmarked comments as authenticated human authorship.'
+Require-Condition ($core.Contains('Never edit unmarked comments')) 'M-07 must not misrepresent unmarked comments as authenticated human authorship.'
 Require-Condition ($core.Contains('owner must confirm it directly')) 'I-10 approval must require direct owner confirmation under the shared-account model.'
 Require-Contains $core 'Direct default-branch writes are also not owner-approval-gated' 'I-10 must not require owner approval for direct default-branch writes.'
 Require-Contains $core 'trusted integration controller' 'Direct default-branch writes must be mediated by a trusted controller.'
@@ -263,7 +279,7 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require-Condition ($caseCount -eq 49) "Expected 49 adversarial cases; found $caseCount."
+Require-Condition ($caseCount -eq 50) "Expected 50 adversarial cases; found $caseCount."
 $m11Start = $core.IndexOf('**M-11 —')
 $m11End = if ($m11Start -ge 0) { $core.IndexOf('## 3. Zero-Friction', $m11Start) } else { -1 }
 $m11Contract = ''
@@ -317,10 +333,12 @@ Require-Condition ($LASTEXITCODE -eq 0) 'Registered sync PR helpers must pass ba
 Require-Condition ($LASTEXITCODE -eq 0) 'Sync target selection and task-reference tests must pass.'
 & bash (Join-Path $root 'scripts/test-sync-pr-recovery.sh')
 Require-Condition ($LASTEXITCODE -eq 0) 'Sync PR recovery and metadata-preservation tests must pass.'
+& bash (Join-Path $root 'scripts/test-agent-status-comment.sh')
+Require-Condition ($LASTEXITCODE -eq 0) 'Canonical status-comment upsert and safety tests must pass.'
 
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
 Require-Condition ($evals.Contains('EV-22') -and $evals.Contains('EV-23') -and $evals.Contains('EV-24') -and $evals.Contains('EV-25') -and $evals.Contains('EV-26')) 'Adversarial corpus must cover the single-agent boundary, adaptive replanning, bounded initiative, task handoffs, and automation boundaries.'
-Require-Condition ($evals.Contains('EV-47') -and $evals.Contains('EV-40') -and $evals.Contains('EV-41') -and $evals.Contains('EV-42') -and $evals.Contains('EV-43') -and $evals.Contains('EV-44') -and $evals.Contains('EV-45') -and $evals.Contains('EV-46')) 'Adversarial corpus must cover single-agent execution, deterministic parallelism, collision preflight, native chronology, practical waiting, and proportional reconciliation.'
+Require-Condition ($evals.Contains('EV-50') -and $evals.Contains('EV-47') -and $evals.Contains('EV-40') -and $evals.Contains('EV-41') -and $evals.Contains('EV-42') -and $evals.Contains('EV-43') -and $evals.Contains('EV-44') -and $evals.Contains('EV-45') -and $evals.Contains('EV-46')) 'Adversarial corpus must cover single-agent execution, deterministic parallelism, collision preflight, native chronology, practical waiting, and proportional reconciliation.'
 Require-Condition ($evals.Contains('EV-27') -and $evals.Contains('EV-28') -and $evals.Contains('EV-29')) 'Adversarial corpus must cover self-documenting artifacts, abrupt interruption, and stale-checkpoint recovery.'
 Require-Condition ($evals.Contains('EV-30') -and $evals.Contains('EV-31')) 'Adversarial corpus must cover bounded, evidence-led implementation, dependency-aware verification, and the known-behavior probe exception.'
 Require-Condition ($evals.Contains('EV-32') -and $evals.Contains('EV-33') -and $evals.Contains('EV-34') -and $evals.Contains('EV-35') -and $evals.Contains('EV-36') -and $evals.Contains('EV-37') -and $evals.Contains('EV-38') -and $evals.Contains('EV-39')) 'Adversarial corpus must cover outcome drift, proxy use, justified pre-use development, blocked end-use, downstream beneficiaries, forced-use overcorrection, and truthful mock use.'
@@ -351,7 +369,7 @@ Require-Condition (Test-Path -LiteralPath (Join-Path $root 'AGENTS.index.json') 
 Require-Contains $agents 'bounded nested-contract discovery' 'AGENTS template must define bounded nested contract discovery.'
 Require-Contains $agents 'cannot define Standing Approvals' 'Nested contracts must not define standing approvals.'
 Require-Contains $agents 'GitHub Issues as the sole live planning authority' 'AGENTS template must make the issue DAG authoritative.'
-Require-Contains $agents 'edit only comments carrying the agent marker' 'AGENTS template must define marker-safe edits.'
+Require-Contains $agents 'Edit only comments carrying the exact marker' 'AGENTS template must define marker-safe edits.'
 Require-Contains $issueNode 'Objective / scope' 'Issue template must define bounded objective and scope.'
 Require-Contains $issueNode 'Governing invariants' 'Issue template must record governing invariants.'
 Require-Contains $issueNode 'Dependencies / interfaces' 'Issue template must record dependencies and interfaces.'
@@ -377,7 +395,7 @@ foreach ($phrase in @('Meaningful use:', 'Feedback and drift response:', 'Propor
     Require-Contains $core $phrase "E-19 outcome-first contract missing: $phrase"
 }
 Require-Contains $readme 'Outcome-first development and end-use continuity (E-19)' 'README must explain E-19 and the end-use contract.'
-Require-Condition ($readme.Contains('47 deterministic behavioral cases')) 'README adversarial-corpus count must match the evaluation corpus.'
+Require-Condition ($readme.Contains('50 deterministic behavioral cases')) 'README adversarial-corpus count must match the evaluation corpus.'
 Require-Contains $evalProtocol 'Outcome and end-use evidence discipline (E-19)' 'Measurement protocol must define E-19 evidence discipline.'
 Require-Contains $evalProtocol 'Mock/simulated use' 'Measurement protocol must distinguish mock use from field validation.'
 Require-Contains $evalProtocol 'cannot determine whether a person actually learned' 'Measurement protocol must state that governance CI cannot measure actual human outcomes.'
@@ -456,6 +474,7 @@ Require-Condition ($syncRecovery.Contains('--state all') -and $syncRecovery.Cont
 Require-Condition ($syncRecovery.Contains('mergedAt') -and $syncRecovery.Contains('already merged')) 'Recovery helper must refuse to reuse a merged PR branch when the target file diverges.'
 Require-Condition ($syncRecoveryTests.Contains('FAKE_PR_ROW') -and $syncRecoveryTests.Contains('CLOSED') -and $syncRecoveryTests.Contains('MERGED')) 'Recovery tests must cover open, closed, merged, and missing PR states.'
 Require-Contains $validation 'test-sync-pr-recovery.sh' 'Governance workflow must execute the sync recovery state-machine tests.'
+Require-Contains $validation 'test-agent-status-comment.sh' 'Governance workflow must execute canonical status-comment upsert and safety tests.'
 Require-Contains $validation 'test-sync-target-selection.sh' 'Governance workflow must execute the sync target registry-selection tests.'
 Require-Contains $validation 'test-sync-standing-approval.sh' 'Governance workflow must execute adversarial tests for the owner-recorded standing-approval gate.'
 Require-Contains $validation 'test-sync-preflight.sh' 'Governance workflow must execute the secret-free sync preflight boundary regression.'
