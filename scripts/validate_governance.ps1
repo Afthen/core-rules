@@ -150,6 +150,10 @@ Require-Contains $core 'PATCH the existing comment ID only when materially chang
 Require-Contains $core 'multiple canonical-status markers exist' 'M-07 must fail closed on duplicate canonical status comments.'
 Require-Contains $core 'GitHub''s comment API has no atomic upsert or compare-and-swap' 'M-07 must acknowledge the concurrency limitation.'
 Require-Contains $core 'per-target serialized caller' 'M-07 must require serialized comment writes.'
+Require-Contains $core 'compact, cumulative memory of consequential failed attempts' 'M-07 must preserve failure knowledge in the canonical status comment.'
+Require-Contains $core 'A failed check is not fully documented by a red CI result alone' 'M-07 must require failure diagnosis, uncertainty, and next action.'
+Require-Contains $core 'Before retrying a failed or previously abandoned approach' 'M-07 must require consulting failure history before retry.'
+
 Require-Contains $statusUpsert 'gh api --paginate' 'Status helper must fetch every comment page.'
 Require-Contains $statusUpsert 'flock 9' 'Status helper must serialize same-host writes.'
 Require-Contains $statusUpsert 'startswith($marker)' 'Status helper must identify comments by exact marker.'
@@ -279,7 +283,7 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require-Condition ($caseCount -eq 50) "Expected 50 adversarial cases; found $caseCount."
+Require-Condition ($caseCount -eq 51) "Expected 51 adversarial cases; found $caseCount."
 $m11Start = $core.IndexOf('**M-11 —')
 $m11End = if ($m11Start -ge 0) { $core.IndexOf('## 3. Zero-Friction', $m11Start) } else { -1 }
 $m11Contract = ''
@@ -338,7 +342,7 @@ Require-Condition ($LASTEXITCODE -eq 0) 'Canonical status-comment upsert and saf
 
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
 Require-Condition ($evals.Contains('EV-22') -and $evals.Contains('EV-23') -and $evals.Contains('EV-24') -and $evals.Contains('EV-25') -and $evals.Contains('EV-26')) 'Adversarial corpus must cover the single-agent boundary, adaptive replanning, bounded initiative, task handoffs, and automation boundaries.'
-Require-Condition ($evals.Contains('EV-50') -and $evals.Contains('EV-47') -and $evals.Contains('EV-40') -and $evals.Contains('EV-41') -and $evals.Contains('EV-42') -and $evals.Contains('EV-43') -and $evals.Contains('EV-44') -and $evals.Contains('EV-45') -and $evals.Contains('EV-46')) 'Adversarial corpus must cover single-agent execution, deterministic parallelism, collision preflight, native chronology, practical waiting, and proportional reconciliation.'
+Require-Condition ($evals.Contains('EV-50') -and $evals.Contains('EV-51') -and $evals.Contains('EV-47') -and $evals.Contains('EV-40') -and $evals.Contains('EV-41') -and $evals.Contains('EV-42') -and $evals.Contains('EV-43') -and $evals.Contains('EV-44') -and $evals.Contains('EV-45') -and $evals.Contains('EV-46')) 'Adversarial corpus must cover single-agent execution, deterministic parallelism, collision preflight, native chronology, practical waiting, and proportional reconciliation.'
 Require-Condition ($evals.Contains('EV-27') -and $evals.Contains('EV-28') -and $evals.Contains('EV-29')) 'Adversarial corpus must cover self-documenting artifacts, abrupt interruption, and stale-checkpoint recovery.'
 Require-Condition ($evals.Contains('EV-30') -and $evals.Contains('EV-31')) 'Adversarial corpus must cover bounded, evidence-led implementation, dependency-aware verification, and the known-behavior probe exception.'
 Require-Condition ($evals.Contains('EV-32') -and $evals.Contains('EV-33') -and $evals.Contains('EV-34') -and $evals.Contains('EV-35') -and $evals.Contains('EV-36') -and $evals.Contains('EV-37') -and $evals.Contains('EV-38') -and $evals.Contains('EV-39')) 'Adversarial corpus must cover outcome drift, proxy use, justified pre-use development, blocked end-use, downstream beneficiaries, forced-use overcorrection, and truthful mock use.'
