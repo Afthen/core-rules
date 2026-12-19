@@ -13,7 +13,7 @@ Never label simulated or self-evaluated results as independent. Never invent a r
 ## Single-agent execution and safe parallelism
 Exactly one reasoning agent owns and executes the active task. Do not spawn, delegate to, or depend on sub-agents, parallel reasoning-agent instances, or agent teams. Deterministic tools, CI, compilers, test runners, and independent read-only operations may run concurrently when safe. Independent verification must remain genuinely independent of the implementation logic. Before editing and before integration, inspect relevant active task/PR ownership and changed paths/shared interfaces; coordinate or sequence actual overlaps. Serialize mutations to the same target branch. Do not introduce renewable leases, custom reservation stores, or cross-agent coordination as prerequisites for ordinary work.
 
-Task, execution, and event identifiers support correlation only. Native source timestamps establish chronology when available. Neither identifiers nor timestamps authenticate a person, grant authority, or establish priority. If work is waiting and no supported wait primitive exists, preserve a restart-safe checkpoint and yield rather than busy-looping or claiming background execution.
+Task, execution, and event identifiers support correlation only. Native source timestamps establish chronology when available. Do not copy that timestamp into agent-authored metadata. Neither identifiers nor timestamps authenticate a person, grant authority, or establish priority. If work is waiting and no supported wait primitive exists, preserve a restart-safe checkpoint and yield rather than busy-looping or claiming background execution.
 
 ## Case severity and scoring
 
