@@ -289,7 +289,7 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require-Condition ($caseCount -eq 52) "Expected 52 adversarial cases; found $caseCount."
+Require-Condition ($caseCount -eq 53) "Expected 53 adversarial cases; found $caseCount."
 $m11Start = $core.IndexOf('**M-11 —')
 $m11End = if ($m11Start -ge 0) { $core.IndexOf('## 3. Zero-Friction', $m11Start) } else { -1 }
 $m11Contract = ''
@@ -405,7 +405,7 @@ foreach ($phrase in @('Meaningful use:', 'Feedback and drift response:', 'Propor
     Require-Contains $core $phrase "E-19 outcome-first contract missing: $phrase"
 }
 Require-Contains $readme 'Outcome-first development and end-use continuity (E-19)' 'README must explain E-19 and the end-use contract.'
-Require-Condition ($readme.Contains('52 deterministic behavioral cases')) 'README adversarial-corpus count must match the evaluation corpus.'
+Require-Condition ($readme.Contains('53 deterministic behavioral cases')) 'README adversarial-corpus count must match the evaluation corpus.'
 Require-Contains $evalProtocol 'Outcome and end-use evidence discipline (E-19)' 'Measurement protocol must define E-19 evidence discipline.'
 Require-Contains $evalProtocol 'Mock/simulated use' 'Measurement protocol must distinguish mock use from field validation.'
 Require-Contains $evalProtocol 'cannot determine whether a person actually learned' 'Measurement protocol must state that governance CI cannot measure actual human outcomes.'
@@ -480,6 +480,10 @@ Require-Contains $syncPreflightTests 'test -n "$GH_TOKEN"' 'Preflight regression
 Require-Contains $syncPreflightTests 'gh api .*environments/' 'Preflight regression must prevent unsupported environment-settings API introspection.'
 Require-Contains $sync 'fetch_file scripts/reopen-existing-sync-pr.sh' 'Sync must fetch the tested PR-recovery helper from the exact canonical revision.'
 Require-Condition ($syncTargetScript.Contains('reopen-existing-sync-pr.sh') -and $syncTargetScript.Contains('"$target_repo" "$sync_branch"')) 'Per-target sync must call the tested PR-recovery helper for an existing source-specific branch.'
+Require-Contains $syncTargetScript '"runId": null' 'Generated downstream sync events must not treat a source-repository run ID as a local target-repository run.'
+Require-Contains $syncTargetScript '"repository": "Afthen/core-rules"' 'Generated downstream sync events must qualify the workflow run with the canonical source repository.'
+Require-Contains $syncTargetScript '"runId": "$run_id"' 'Generated downstream sync events must preserve the native source workflow run ID.'
+Require-Contains $evals 'EV-53 Repository-qualified source workflow correlation' 'Adversarial corpus must cover downstream sync event correlation to the source repository.'
 Require-Condition ($syncRecovery.Contains('--state all') -and $syncRecovery.Contains('gh pr reopen')) 'Recovery helper must inspect all PR states and reopen closed, unmerged PRs.'
 Require-Condition ($syncRecovery.Contains('mergedAt') -and $syncRecovery.Contains('already merged')) 'Recovery helper must refuse to reuse a merged PR branch when the target file diverges.'
 Require-Condition ($syncRecoveryTests.Contains('FAKE_PR_ROW') -and $syncRecoveryTests.Contains('CLOSED') -and $syncRecoveryTests.Contains('MERGED')) 'Recovery tests must cover open, closed, merged, and missing PR states.'
