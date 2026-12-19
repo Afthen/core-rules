@@ -38,6 +38,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Could not extract the exact source snapshot.' }
           & (Join-Path $source 'scripts/validate_governance.ps1')
 
+      - name: Test mandatory Level 1 to Level 0 fallback
+        shell: pwsh
+        working-directory: ${{ runner.temp }}/core-rules-source
+        run: ./scripts/test-level0-fallback.ps1
+
       - name: Test explicit rule override metadata
         shell: pwsh -NoProfile -ExecutionPolicy Bypass -Command "& '{0}'"
         working-directory: ${{ runner.temp }}/core-rules-source
