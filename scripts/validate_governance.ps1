@@ -369,7 +369,7 @@ Require-Condition (Test-Path -LiteralPath (Join-Path $root 'AGENTS.index.json') 
 Require-Contains $agents 'bounded nested-contract discovery' 'AGENTS template must define bounded nested contract discovery.'
 Require-Contains $agents 'cannot define Standing Approvals' 'Nested contracts must not define standing approvals.'
 Require-Contains $agents 'GitHub Issues as the sole live planning authority' 'AGENTS template must make the issue DAG authoritative.'
-Require-Contains $agents 'edit only comments carrying the agent marker' 'AGENTS template must define marker-safe edits.'
+Require-Contains $agents 'Edit only comments carrying the exact marker' 'AGENTS template must define marker-safe edits.'
 Require-Contains $issueNode 'Objective / scope' 'Issue template must define bounded objective and scope.'
 Require-Contains $issueNode 'Governing invariants' 'Issue template must record governing invariants.'
 Require-Contains $issueNode 'Dependencies / interfaces' 'Issue template must record dependencies and interfaces.'
