@@ -152,7 +152,7 @@ Require-Contains $core 'GitHub''s comment API has no atomic upsert or compare-an
 Require-Contains $core 'per-target serialized caller' 'M-07 must require serialized comment writes.'
 Require-Contains $statusUpsert 'gh api --paginate' 'Status helper must fetch every comment page.'
 Require-Contains $statusUpsert 'flock 9' 'Status helper must serialize same-host writes.'
-Require-Contains $statusUpsert 'starts with the canonical-status marker' 'Status helper must identify comments by exact marker.'
+Require-Contains $statusUpsert 'startswith($marker)' 'Status helper must identify comments by exact marker.'
 Require-Contains $statusUpsert 'write_comment PATCH' 'Status helper must patch an existing comment.'
 Require-Contains $statusUpsert 'write_comment POST' 'Status helper must create only when no canonical comment exists.'
 Require-Contains $statusUpsert 'Supersedes unavailable canonical status comment' 'Status helper must make replacement provenance explicit.'
