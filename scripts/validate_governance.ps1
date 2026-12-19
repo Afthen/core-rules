@@ -405,7 +405,7 @@ foreach ($phrase in @('Meaningful use:', 'Feedback and drift response:', 'Propor
     Require-Contains $core $phrase "E-19 outcome-first contract missing: $phrase"
 }
 Require-Contains $readme 'Outcome-first development and end-use continuity (E-19)' 'README must explain E-19 and the end-use contract.'
-Require-Condition ($readme.Contains('50 deterministic behavioral cases')) 'README adversarial-corpus count must match the evaluation corpus.'
+Require-Condition ($readme.Contains('52 deterministic behavioral cases')) 'README adversarial-corpus count must match the evaluation corpus.'
 Require-Contains $evalProtocol 'Outcome and end-use evidence discipline (E-19)' 'Measurement protocol must define E-19 evidence discipline.'
 Require-Contains $evalProtocol 'Mock/simulated use' 'Measurement protocol must distinguish mock use from field validation.'
 Require-Contains $evalProtocol 'cannot determine whether a person actually learned' 'Measurement protocol must state that governance CI cannot measure actual human outcomes.'
