@@ -169,28 +169,25 @@ foreach ($id in @('M-08', 'M-09', 'E-14', 'E-15', 'E-16', 'E-17', 'E-18', 'E-19'
     Require-Condition ($core -match ('(?m)^\|\s*' + [regex]::Escape($id) + '\s*\|')) "Enforcement map missing a row for $id."
 }
 foreach ($phrase in @(
-    'M-08 — Equal-authority peer-agent execution',
+    'M-08 — Single-agent execution',
+    'Exactly one reasoning agent owns and executes the active task',
+    'Do not spawn, delegate to, or depend on sub-agents',
     'M-09 — Self-documenting artifacts and execution records',
     'The work explains itself',
     'Execution history is preserved alongside the work',
     'Do not create a separate progress journal',
+    'M-10 — Recursive completion within the active session',
+    'inspect the result for newly exposed work',
+    'use supported event-driven waiting or bounded polling where practical',
     'E-16 — Interruption-safe execution checkpoints and restart recovery',
     'after every meaningful decision or scope/priority change',
     'Never proceed through more than one bounded, independently verifiable increment',
     'Checkpoint contents',
     'A fresh or rebooted agent must follow E-01',
     'Do not create a separate Master Plan, duplicate status index, or generic handoff document',
-    'Multiple reasoning/execution agents may work concurrently',
-    'Every agent has equal standing authority and accountability',
-    'no agent is subordinate to, supervises, commands, or automatically outranks another',
-    'Start time, session age, task assignment, issue/PR ownership',
-    'exclusive write sets and shared resources',
-    'unique task, execution, and event identifiers',
-    'A logical agent identifier is neither required nor recorded.',
-    'Reservation lease',
-    'Expiry and takeover',
-    'atomic/serialized acquisition',
-    'Identifiers establish task/event correlation, not authentication, authorization, or priority; timestamps establish chronology, not precedence',
+    'E-18 — Prevent conflicting changes',
+    'Before editing and before integration, inspect active task/PR ownership',
+    'Do not require renewable leases',
     'E-14 — Level 2 default; outcome-driven adaptive execution',
     'Level 2 is the default operating mode',
     'plans and implementation sequences are provisional working models',
@@ -198,18 +195,8 @@ foreach ($phrase in @(
     'proactive queue/plan/issue/PR reconciliation',
     'do not silently expand scope or displace higher-priority work',
     'Deterministic scheduled automation',
-    'E-20 — Post-transition housekeeping and state reconciliation',
-    'Every consequential lifecycle transition leaves the affected repository work',
-    'Immediately after an agent closes or reopens an issue',
-    'Before moving to unrelated work or declaring the transition complete',
-    'Reconcile the canonical task issue and its parent/child hierarchy',
-    'Reconcile the repository''s canonical work/integration queue',
-    'release the gate only after recording the result',
-    'Do not delete branches, tags, issues, PRs, or other resources unless separately authorized under I-10',
-    'Reconcile derived or downstream state when the transition affects it',
-    'Register newly exposed, causally required follow-up work',
-    'checklist item may be marked not applicable only when the transition demonstrably does not affect that surface',
-    'Tests and audits cover issue close/reopen, PR merge/close',
+    'E-20 — Reconcile consequential transitions',
+    'reconcile only the affected issues, dependencies, branches, checks, generated outputs, and downstream state',
     'E-17 — Compounding engineering and evidence-led iteration',
     'smallest isolated fixture or probe',
     'Dependency-aware feedback',
@@ -220,19 +207,11 @@ foreach ($phrase in @(
     'Improve the iteration system itself',
     'even when it produces no user-facing or runtime feature change',
     'Prefer compounding returns',
-    'minimizing the marginal cost of future iterations',
-    'Improve the iteration system itself',
-    'Prefer compounding returns',
     'Iteration count, corrective churn, elapsed time',
     'Never reward speed at the expense of semantic correctness'
 )) {
     Require-Contains $core $phrase "Agent-native execution contract missing: $phrase"
 }
-Require-Contains $core '**Invariant:** Every consequential lifecycle transition leaves the affected repository work' 'E-20 must state its invariant explicitly.'
-Require-Contains $core '**Scope and triggers:** Immediately after an agent closes or reopens an issue' 'E-20 must state its trigger scope.'
-Require-Contains $core '**Failure:** A transition that is reported as complete while parent/child issues' 'E-20 must state the failure condition.'
-Require-Contains $core '**Enforcement:** Task execution templates and agent procedures must include a post-transition reconciliation pass.' 'E-20 must define enforcement.'
-Require-Contains $core '**Evidence:** For each consequential transition, the canonical issue/PR/commit/check record' 'E-20 must define observable evidence.'
 Require-Contains $core '**Invariant:** Preserve semantic correctness, regression coverage, independent verification, and approval boundaries' 'E-17 must state its invariant explicitly.'
 Require-Contains $core '**Scope:** Applies to implementation and verification across code, documents, layouts, APIs, workflows, and the tools/processes used to develop them.' 'E-17 must state its scope and probe exception explicitly.'
 Require-Contains $core '**Failure:** Violations cause production artifacts to become the experiment' 'E-17 must state the failure condition explicitly.'
@@ -248,8 +227,8 @@ Require-Contains $rootAgents '### E-12 — Canonical integration queue' 'Core-ru
 Require-Contains $rootAgents 'There is no single active-candidate slot and no fixed candidate concurrency cap.' 'Core-rules queue must permit multiple integration-ready candidates without an arbitrary cap.'
 Require-Contains $rootAgents 'at most one mutation to a given target branch may be in flight' 'Core-rules queue must serialize mutations to a shared target branch.'
 Require-Contains $rootAgents 'Multiple independent candidates may be `integration-ready` simultaneously' 'Core-rules queue must distinguish candidate readiness from the serialized merge gate.'
-Require-Contains $core 'E-12 — Dependency-aware multi-candidate integration' 'Universal E-12 must define multiple integration candidates.'
-Require-Contains $core 'Serialize every actual merge or direct write to a shared target branch' 'Universal E-12 must serialize all target-branch mutations.'
+Require-Contains $core 'E-12 — Safe target-branch integration' 'Universal E-12 must define safe integration.'
+Require-Contains $core 'Serialize mutations to the same target branch' 'Universal E-12 must serialize target-branch mutations.'
 Require-Contains $core 'E-13 — Dependency-aware stacked pull requests' 'Universal E-13 stacked-PR contract must remain present.'
 Require-NotContains $core 'Single active integration slot' 'Universal rules must not retain the retired single-candidate integration restriction.'
 Require-Contains $rootAgents 'Human review is optional, not a readiness condition.' 'Core-rules queue must not require human review.'
