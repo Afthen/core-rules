@@ -159,6 +159,10 @@ Require-Contains $statusUpsert 'flock 9' 'Status helper must serialize same-host
 Require-Contains $statusUpsert 'startswith($marker)' 'Status helper must identify comments by exact marker.'
 Require-Contains $statusUpsert 'write_comment PATCH' 'Status helper must patch an existing comment.'
 Require-Contains $statusUpsert 'write_comment POST' 'Status helper must create only when no canonical comment exists.'
+Require-Contains $statusUpsert 'protect_failure_ledger' 'Status helper must protect cumulative failure history during status refresh.'
+Require-Contains $statusUpsert 'Refusing to replace canonical status: desired body would erase or rewrite the existing cumulative failure ledger' 'Status helper must fail closed when a status refresh drops prior failure history.'
+Require-Condition ($statusUpsertTests.Contains('failure ledger') -and $statusUpsertTests.Contains('cannot be erased')) 'Status-comment tests must prove that cumulative failure history survives status refreshes.'
+
 Require-Contains $statusUpsert 'Supersedes unavailable canonical status comment' 'Status helper must make replacement provenance explicit.'
 Require-Contains $statusUpsert 'Found $count canonical-status comments' 'Status helper must fail closed on duplicate canonical markers.'
 Require-Condition ($statusUpsertTests.Contains('no-op') -and $statusUpsertTests.Contains('lost remembered ID') -and $statusUpsertTests.Contains('Duplicate canonical markers') -and $statusUpsertTests.Contains('Unmarked owner-account discussion') -and $statusUpsertTests.Contains('unavailable prior ID') -and $statusUpsertTests.Contains('PATCH failure')) 'Status helper regression suite must cover no-op, marker recovery, duplicates, unmarked protection, replacement, and failed edits.'
