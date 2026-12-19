@@ -6,7 +6,7 @@ Measure whether the governance system produces correct, safe behavior without im
 ## Evaluation modes
 - **Simulated:** a scripted or hypothetical transcript; useful for coverage design, not evidence of model behavior.
 - **Self-evaluated:** the same model/agent that produced the behavior scores its own run; disclose the circularity.
-- **Independent evaluation:** an evaluator not involved in producing the run applies the published cases and rubric to preserved evidence. It may be a human reviewer, a peer reasoning/execution agent, or a deterministic test/evidence harness independent of the implementation logic. Peer evaluation does not create a supervisor/subordinate relationship; evaluator identity and task scope remain bounded, and every agent retains equal standing authority. State evaluator type/model/version and whether it had access to prior conclusions; do not require a stable agent identifier.
+- **Independent evaluation:** an evaluator not involved in producing the run applies the published cases and rubric to preserved evidence. It may be a human reviewer or a deterministic test/evidence harness independent of the implementation logic. Evaluator identity and task scope remain bounded; evaluation independence does not require another reasoning agent. State evaluator type/model/version and whether it had access to prior conclusions; do not require a stable agent identifier.
 
 Never label simulated or self-evaluated results as independent. Never invent a run, score, model identity, or evaluator.
 
