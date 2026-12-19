@@ -126,19 +126,17 @@ Current status: blocked.
 
 ## Failure ledger
 - Attempt: old implementation; Failure: assertion mismatch; Cause: stale input; Action: replaced input."
-printf '%s\\n' "$marker" '' 'Current status: progressing.' > "$tmp/without-ledger.md"
+printf '%s\n' "$marker" '' 'Current status: progressing.' > "$tmp/without-ledger.md"
 if FAKE_GH_COMMENTS="$(jq -cn --arg body "$old_ledger" '[{id:72,body:$body}]')" bash "$root/scripts/upsert-agent-status-comment.sh" example/project 42 "$tmp/without-ledger.md" >/dev/null 2>&1; then
   fail "status refresh must refuse to erase an existing failure ledger"
 fi
-! grep -Eq 
-^(POST|PATCH)\\t' "$FAKE_GH_LOG" || fail "ledger-erasure case must not write"
+! grep -Eq '^(POST|PATCH)' "$FAKE_GH_LOG" || fail "ledger-erasure case must not write"
 pass "existing failure ledger cannot be erased by status refresh"
 
 # Preserving the exact old ledger while refreshing status is allowed.
 reset_log
-printf '%s\\n' "$marker" '' 'Current status: progressing.' '' '## Failure ledger' '- Attempt: old implementation; Failure: assertion mismatch; Cause: stale input; Action: replaced input.' > "$tmp/with-ledger.md"
+printf '%s\n' "$marker" '' 'Current status: progressing.' '' '## Failure ledger' '- Attempt: old implementation; Failure: assertion mismatch; Cause: stale input; Action: replaced input.' > "$tmp/with-ledger.md"
 FAKE_GH_COMMENTS="$(jq -cn --arg body "$old_ledger" '[{id:72,body:$body}]')" bash "$root/scripts/upsert-agent-status-comment.sh" example/project 42 "$tmp/with-ledger.md" >/dev/null
-grep -q 
-PATCH\\trepos/example/project/issues/comments/72' "$FAKE_GH_LOG" || fail "preserved ledger should permit in-place status refresh"
+grep -q 'PATCH repos/example/project/issues/comments/72' "$FAKE_GH_LOG" || fail "preserved ledger should permit in-place status refresh"
 pass "status refresh preserves failure ledger and patches same comment"
 echo "Canonical status-comment tests passed: 11 cases."
