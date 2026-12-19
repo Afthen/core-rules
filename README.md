@@ -3,7 +3,7 @@
 Canonical source of universal operating invariants and agent execution discipline.
 
 ## Start a Chat Session
-- **[`BOOTLOADER.md`](BOOTLOADER.md)** — Copy-ready prompts for synchronized single-repository sessions and unsynced dual-repository bootstrap sessions. Multiple equal-authority agents may work concurrently under M-08 and E-18; task ownership never creates an agent hierarchy. Select WRITE or READ_ONLY explicitly before starting.
+- **[`BOOTLOADER.md`](BOOTLOADER.md)** — Copy-ready prompts for synchronized single-repository sessions and unsynced dual-repository bootstrap sessions. Exactly one reasoning agent owns the active task under M-08; deterministic tools may run concurrently when safe. Select WRITE or READ_ONLY explicitly before starting.
 - Use the standard variant when the target already contains the current synchronized `CORE_RULES.md`; only the target repository connection is needed.
 - Use the unsynced variant only when the target lacks a current copy; connect both this canonical repository and the target repository.
 
