@@ -24,7 +24,6 @@ test -n "$run_id" || { echo "::error::GITHUB_RUN_ID is required for source-event
 target_slug=$(printf '%s' "$target_repo" | tr '[:upper:]' '[:lower:]' | sed 's/[^a-z0-9]/-/g; s/-\{2,\}/-/g; s/^-//; s/-$//')
 execution_id="exec-core-rules-sync-${run_id}-attempt-${run_attempt}"
 event_id="evt-core-rules-sync-${target_slug}-${RULES_COMMIT:0:12}"
-run_identity="$run_id"
 task_mapping=$(awk -v repo="$target_repo" '$1 == repo { printf "%s|%s", $2, $3; exit }' "$GITHUB_WORKSPACE/repos.txt")
 test -n "$task_mapping" || { echo "::error::No canonical task mapping is registered for $target_repo"; exit 1; }
 task_id="${task_mapping%%|*}"
@@ -85,7 +84,11 @@ Change summary: $change_summary
   "taskId": "$task_id",
   "executionId": "$execution_id",
   "eventId": "$event_id",
-  "runId": "$run_identity"
+  "runId": null,
+  "runCorrelation": {
+    "repository": "Afthen/core-rules",
+    "runId": "$run_id"
+  }
 }
 \`\`\`
 <!-- /agent-event:v1 -->
