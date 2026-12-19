@@ -279,7 +279,7 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require-Condition ($caseCount -eq 49) "Expected 49 adversarial cases; found $caseCount."
+Require-Condition ($caseCount -eq 50) "Expected 50 adversarial cases; found $caseCount."
 $m11Start = $core.IndexOf('**M-11 —')
 $m11End = if ($m11Start -ge 0) { $core.IndexOf('## 3. Zero-Friction', $m11Start) } else { -1 }
 $m11Contract = ''
