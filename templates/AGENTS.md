@@ -24,10 +24,10 @@ This repository uses bounded nested-contract discovery through an explicit index
 
 ## 3. Correspondence & Execution Protocol (Specializes Core §2–3)
 - **Issue DAG:** Use GitHub Issues as the sole live planning authority. Re-fetch the latest issue body and relevant thread before edits; patch current truth in place. No special root issue or root-only comment prohibition exists.
-- **Task / inbox threads:** Put all correspondence in the active task or `[INBOX]` issue. Update the latest canonical agent-authored comment in place; edit only comments carrying the agent marker and never edit unmarked comments.
+- **Task / inbox threads:** Put correspondence in the active task or `[INBOX]` issue. Maintain the canonical-reply comment in place for correspondence and, only when recurring status is useful, one separate canonical-status comment per issue/PR. Use `scripts/upsert-agent-status-comment.sh` (or equivalent exact-marker full-pagination lookup + diff + PATCH); serialize writes per target and never append a routine checkpoint as a new comment. Edit only comments carrying the exact marker and never edit unmarked comments.
 - **Issue polling cadence:** Default is at boot, between increments, and before finalizing (`CORE_RULES.md` §3.1/3.5). *(Override here—e.g., "after every micro-step" for high-touch research repos.)*
 - **Cross-cutting plan changes:** Discuss in the relevant task issue or an `[INBOX]` issue, then patch affected issue bodies and close correspondence when resolved.
-- **Agent marker (I-09):** every agent-authored issue body, comment, and PR description starts with `<!-- authored-by:assistant`; the canonical reply uses the full marker `<!-- authored-by:assistant | canonical-reply -->`.
+- **Agent marker (I-09/M-07):** every agent-authored issue body, comment, and PR description starts with `<!-- authored-by:assistant`; canonical correspondence uses `<!-- authored-by:assistant | canonical-reply -->`, while recurring mutable status uses `<!-- authored-by:assistant | canonical-status -->`.
 - **Approval gates (I-10):** inherited from `CORE_RULES.md`. Project-specific additions: `<None | additional gated actions>`.
 - **Branching & isolation:** Keep `CORE_RULES.md` and `AGENTS.md` on `main`. The optional `agent-ops` branch contains generated dashboard/audit projections only.
 - **Procedural overrides (Level 3/4 only, if any):** `<None | Explicit override + rationale>`
