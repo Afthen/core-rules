@@ -43,6 +43,25 @@ write_comment() {
     gh api --method "$method" "$endpoint" --input -
 }
 
+extract_failure_ledger() {
+  awk '
+    /^## Failure ledger[[:space:]]*$/ { in_ledger=1 }
+    in_ledger && /^## / && $0 !~ /^## Failure ledger[[:space:]]*$/ { exit }
+    in_ledger { print }
+  '
+}
+
+protect_failure_ledger() {
+  local current_body="$1" desired_body="$2"
+  local prior_ledger
+  prior_ledger="$(printf '%s\\n' "$current_body" | extract_failure_ledger)"
+  [[ -z "$prior_ledger" ]] && return 0
+  if [[ "$desired_body" != *"$prior_ledger"* ]]; then
+    echo "Refusing to replace canonical status: desired body would erase or rewrite the existing cumulative failure ledger. Preserve its exact entries under '## Failure ledger' and append resolution/supersession notes." >&2
+    return 7
+  fi
+}
+
 if (( count > 1 )); then
   echo "Found $count canonical-status comments on $repo#$number; refusing to guess which one is authoritative." >&2
   exit 3
@@ -52,6 +71,7 @@ if (( count == 1 )); then
   comment_id="$(jq -r '.[0].id' <<<"$matches")"
   current="$(jq -r '.[0].body // ""' <<<"$matches")"
   [[ "$comment_id" =~ ^[1-9][0-9]*$ ]] || { echo "Canonical status comment has no valid ID" >&2; exit 4; }
+  protect_failure_ledger "$current" "$desired"
   if [[ "$current" == "$desired" ]]; then
     echo "unchanged comment_id=$comment_id"
     exit 0
@@ -67,7 +87,8 @@ if [[ -n "$previous_id" ]]; then
   if previous_response="$(gh api --include "repos/$repo/issues/comments/$previous_id" 2>&1)"; then
     previous_body="$(printf '%s\n' "$previous_response" | sed -n '/^{/,$p' | jq -r '.body // ""')"
     if [[ "$previous_body" == "$marker"* ]]; then
-      if [[ "$previous_body" == "$desired" ]]; then
+      protect_failure_ledger "$previous_body" "$desired"
+    if [[ "$previous_body" == "$desired" ]]; then
         echo "unchanged comment_id=$previous_id"
         exit 0
       fi
