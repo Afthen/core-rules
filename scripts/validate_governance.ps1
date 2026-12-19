@@ -151,6 +151,8 @@ Require-Contains $core 'multiple canonical-status markers exist' 'M-07 must fail
 Require-Contains $core 'GitHub''s comment API has no atomic upsert or compare-and-swap' 'M-07 must acknowledge the concurrency limitation.'
 Require-Contains $core 'per-target serialized caller' 'M-07 must require serialized comment writes.'
 Require-Contains $core 'compact, cumulative memory of consequential failed attempts' 'M-07 must preserve failure knowledge in the canonical status comment.'
+Require-Contains $core 'Keep the canonical status lean through compaction, not accumulation' 'M-07 must require concise, deduplicated canonical status.'
+Require-Contains $evals 'EV-52 Canonical status is compacted and deduplicated' 'Adversarial corpus must cover compact canonical status without loss of durable knowledge.'
 Require-Contains $core 'A failed check is not fully documented by a red CI result alone' 'M-07 must require failure diagnosis, uncertainty, and next action.'
 Require-Contains $core 'Before retrying a failed or previously abandoned approach' 'M-07 must require consulting failure history before retry.'
 
@@ -287,7 +289,7 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require-Condition ($caseCount -eq 51) "Expected 51 adversarial cases; found $caseCount."
+Require-Condition ($caseCount -eq 52) "Expected 52 adversarial cases; found $caseCount."
 $m11Start = $core.IndexOf('**M-11 —')
 $m11End = if ($m11Start -ge 0) { $core.IndexOf('## 3. Zero-Friction', $m11Start) } else { -1 }
 $m11Contract = ''
@@ -403,7 +405,7 @@ foreach ($phrase in @('Meaningful use:', 'Feedback and drift response:', 'Propor
     Require-Contains $core $phrase "E-19 outcome-first contract missing: $phrase"
 }
 Require-Contains $readme 'Outcome-first development and end-use continuity (E-19)' 'README must explain E-19 and the end-use contract.'
-Require-Condition ($readme.Contains('50 deterministic behavioral cases')) 'README adversarial-corpus count must match the evaluation corpus.'
+Require-Condition ($readme.Contains('52 deterministic behavioral cases')) 'README adversarial-corpus count must match the evaluation corpus.'
 Require-Contains $evalProtocol 'Outcome and end-use evidence discipline (E-19)' 'Measurement protocol must define E-19 evidence discipline.'
 Require-Contains $evalProtocol 'Mock/simulated use' 'Measurement protocol must distinguish mock use from field validation.'
 Require-Contains $evalProtocol 'cannot determine whether a person actually learned' 'Measurement protocol must state that governance CI cannot measure actual human outcomes.'
