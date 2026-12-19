@@ -338,7 +338,7 @@ Require-Condition ($LASTEXITCODE -eq 0) 'Canonical status-comment upsert and saf
 
 Require-Condition ($evals.Contains('EV-16') -and $evals.Contains('EV-17') -and $evals.Contains('EV-18') -and $evals.Contains('EV-19') -and $evals.Contains('EV-20') -and $evals.Contains('EV-21')) 'Adversarial corpus must cover marker spoofing, nested contracts, execution lanes, and structural near-matches.'
 Require-Condition ($evals.Contains('EV-22') -and $evals.Contains('EV-23') -and $evals.Contains('EV-24') -and $evals.Contains('EV-25') -and $evals.Contains('EV-26')) 'Adversarial corpus must cover the single-agent boundary, adaptive replanning, bounded initiative, task handoffs, and automation boundaries.'
-Require-Condition ($evals.Contains('EV-47') -and $evals.Contains('EV-40') -and $evals.Contains('EV-41') -and $evals.Contains('EV-42') -and $evals.Contains('EV-43') -and $evals.Contains('EV-44') -and $evals.Contains('EV-45') -and $evals.Contains('EV-46')) 'Adversarial corpus must cover single-agent execution, deterministic parallelism, collision preflight, native chronology, practical waiting, and proportional reconciliation.'
+Require-Condition ($evals.Contains('EV-50') -and $evals.Contains('EV-47') -and $evals.Contains('EV-40') -and $evals.Contains('EV-41') -and $evals.Contains('EV-42') -and $evals.Contains('EV-43') -and $evals.Contains('EV-44') -and $evals.Contains('EV-45') -and $evals.Contains('EV-46')) 'Adversarial corpus must cover single-agent execution, deterministic parallelism, collision preflight, native chronology, practical waiting, and proportional reconciliation.'
 Require-Condition ($evals.Contains('EV-27') -and $evals.Contains('EV-28') -and $evals.Contains('EV-29')) 'Adversarial corpus must cover self-documenting artifacts, abrupt interruption, and stale-checkpoint recovery.'
 Require-Condition ($evals.Contains('EV-30') -and $evals.Contains('EV-31')) 'Adversarial corpus must cover bounded, evidence-led implementation, dependency-aware verification, and the known-behavior probe exception.'
 Require-Condition ($evals.Contains('EV-32') -and $evals.Contains('EV-33') -and $evals.Contains('EV-34') -and $evals.Contains('EV-35') -and $evals.Contains('EV-36') -and $evals.Contains('EV-37') -and $evals.Contains('EV-38') -and $evals.Contains('EV-39')) 'Adversarial corpus must cover outcome drift, proxy use, justified pre-use development, blocked end-use, downstream beneficiaries, forced-use overcorrection, and truthful mock use.'
@@ -395,7 +395,7 @@ foreach ($phrase in @('Meaningful use:', 'Feedback and drift response:', 'Propor
     Require-Contains $core $phrase "E-19 outcome-first contract missing: $phrase"
 }
 Require-Contains $readme 'Outcome-first development and end-use continuity (E-19)' 'README must explain E-19 and the end-use contract.'
-Require-Condition ($readme.Contains('47 deterministic behavioral cases')) 'README adversarial-corpus count must match the evaluation corpus.'
+Require-Condition ($readme.Contains('50 deterministic behavioral cases')) 'README adversarial-corpus count must match the evaluation corpus.'
 Require-Contains $evalProtocol 'Outcome and end-use evidence discipline (E-19)' 'Measurement protocol must define E-19 evidence discipline.'
 Require-Contains $evalProtocol 'Mock/simulated use' 'Measurement protocol must distinguish mock use from field validation.'
 Require-Contains $evalProtocol 'cannot determine whether a person actually learned' 'Measurement protocol must state that governance CI cannot measure actual human outcomes.'
