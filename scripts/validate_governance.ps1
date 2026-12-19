@@ -131,11 +131,11 @@ foreach ($phrase in @(
     'It cannot authorize edits to nested `AGENTS.md` files unless they are separately named',
     'required branch/PR/automated verification process',
     'The owner alone adds, changes, or revokes standing-approval entries.',
-    'Surfacing exception',
-    '`Blocked:`',
-    '`Failed:`',
-    '`Approval needed:`',
-    'a recommended default for each question',
+    'Surface material blockers clearly',
+    'genuine blocker',
+    'failed or unverifiable operation',
+    'required approval',
+    'safest default where one exists',
     'Edit only comments that carry the agent marker',
     'Enforcement map'
 )) {
