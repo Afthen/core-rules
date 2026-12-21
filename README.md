@@ -7,6 +7,11 @@ Canonical source of universal operating invariants and agent execution disciplin
 - Use the standard variant when the target already contains the current synchronized `CORE_RULES.md`; only the target repository connection is needed.
 - Use the unsynced variant only when the target lacks a current copy; connect both this canonical repository and the target repository.
 
+## Issue and PR coherence (E-21)
+- Default to one coherent, independently verifiable outcome per leaf issue and one PR per leaf issue. Issues describe outcomes and acceptance, not file-level implementation steps.
+- Fold necessary same-outcome discoveries into the existing issue; leave incidental observations in the relevant PR discussion; create a new issue only for an independently valuable, separately verifiable outcome.
+- Do not split by file, layer, test, generated artifact, or commit. Use narrow, explicitly justified exceptions for genuinely inseparable outcomes or dependent reviewable increments.
+
 ## Architecture
 - **`CORE_RULES.md`** — Single writable source of universal rules and execution discipline.
 - **Canonical live work queue:** [Issue #71](https://github.com/Afthen/core-rules/issues/71) records the E-12 integration slot and candidate register; the relevant issue DAG remains authoritative for scope, dependencies, and exit criteria.

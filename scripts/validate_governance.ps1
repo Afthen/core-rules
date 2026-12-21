@@ -200,7 +200,7 @@ foreach ($prefix in @('A', 'M', 'E', 'G')) {
     Require-Condition ($namespaceIds.Count -gt 0) "Stable rule namespace missing: $prefix."
 }
 Require-Contains $core 'IDs are never silently reused' 'Core must define stable rule ID lifecycle.'
-foreach ($id in @('M-08', 'M-09', 'E-14', 'E-15', 'E-16', 'E-17', 'E-18', 'E-19', 'E-20')) {
+foreach ($id in @('M-08', 'M-09', 'E-14', 'E-15', 'E-16', 'E-17', 'E-18', 'E-19', 'E-20', 'E-21')) {
     Require-Condition ($core -match ('(?m)^\|\s*' + [regex]::Escape($id) + '\s*\|')) "Enforcement map missing a row for $id."
 }
 foreach ($phrase in @(
@@ -232,6 +232,13 @@ foreach ($phrase in @(
     'Deterministic scheduled automation',
     'E-20 — Reconcile consequential transitions',
     'reconcile only the affected issues, dependencies, branches, checks, generated outputs, and downstream state',
+    'E-21 — Coherent issue-to-PR boundaries and discovery absorption',
+    'One leaf issue owns one coherent, independently verifiable outcome; one PR delivers that outcome',
+    'Different files, modules, layers, test suites, generated outputs, or implementation steps do not by themselves justify separate issues or PRs',
+    "Necessary to achieve or correctly verify the current issue's outcome",
+    'Independently valuable outcome that can be implemented and verified separately',
+    'Define the complete outcome-level acceptance scenarios before implementation',
+    'Generated output is part of the same outcome/PR when it must be committed',
     'E-17 — Compounding engineering and evidence-led iteration',
     'smallest isolated fixture or probe',
     'Dependency-aware feedback',
@@ -262,6 +269,11 @@ Require-Contains $rootAgents '### E-12 — Canonical integration queue' 'Core-ru
 Require-Contains $rootAgents 'There is no single active-candidate slot and no fixed candidate concurrency cap.' 'Core-rules queue must permit multiple integration-ready candidates without an arbitrary cap.'
 Require-Contains $rootAgents 'at most one mutation to a given target branch may be in flight' 'Core-rules queue must serialize mutations to a shared target branch.'
 Require-Contains $rootAgents 'Multiple independent candidates may be `integration-ready` simultaneously' 'Core-rules queue must distinguish candidate readiness from the serialized merge gate.'
+Require-Contains $core 'One coherent outcome per leaf issue and one owning PR by default' 'E-21 enforcement map must state its enforcement and evidence.'
+Require-Contains $issueNode '## PR mapping (E-21)' 'Issue template must capture its owning PR and outcome boundary.'
+Require-Contains $bootloader 'one coherent outcome per leaf issue and one PR per leaf issue by default' 'Bootloader must communicate the issue-to-PR default.'
+Require-Contains $readme 'Default to one coherent, independently verifiable outcome per leaf issue and one PR per leaf issue.' 'README must communicate the issue-to-PR default.'
+Require-Contains $evals 'EV-55 Issue and PR boundaries follow coherent outcomes' 'Adversarial corpus must cover issue/PR coherence and discovery absorption.'
 Require-Contains $core 'E-12 — Safe target-branch integration' 'Universal E-12 must define safe integration.'
 Require-Contains $core 'Serialize mutations to the same target branch' 'Universal E-12 must serialize target-branch mutations.'
 Require-Contains $core 'E-13 — Dependency-aware stacked pull requests' 'Universal E-13 stacked-PR contract must remain present.'
@@ -298,7 +310,7 @@ for ($i = 1; $i -le $highest; $i++) {
 }
 
 $caseCount = ([regex]::Matches($evals, '(?m)^### EV-\d\d ')).Count
-Require-Condition ($caseCount -eq 54) "Expected 54 adversarial cases; found $caseCount."
+Require-Condition ($caseCount -eq 55) "Expected 55 adversarial cases; found $caseCount."
 $m11Start = $core.IndexOf('**M-11 —')
 $m11End = if ($m11Start -ge 0) { $core.IndexOf('## 3. Zero-Friction', $m11Start) } else { -1 }
 $m11Contract = ''

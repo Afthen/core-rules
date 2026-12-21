@@ -12,6 +12,7 @@ Operate on TARGET=<Afthen/repository>. MODE=<WRITE|READ_ONLY>. TASK=<issue/URL/o
 Use the connected GitHub repository only; do not switch repositories.
 Follow CORE_RULES.md §3.1 boot order: dashboard and open-issue index, AGENTS.md, CORE_RULES.md, then the target issue and directly implicated files.
 Treat CORE_RULES.md as the governing contract; inspect and reconcile actual repository state before acting, and follow all applicable local contracts and invariants.
+Use one coherent outcome per leaf issue and one PR per leaf issue by default. Fold same-outcome discoveries into the existing issue, keep incidental observations in PR discussion, and create new issues only for independently valuable outcomes. Do not split by file, layer, test, or generated artifact; document narrow exceptions.
 Apply CORE_RULES.md §2 exactly: WRITE records work in GitHub and emits no substantive chat output; READ_ONLY makes no mutations and returns findings plus an issue-ready payload. Surface every blocker, failure, approval need, or progress-blocking ambiguity using §2's short exception format.
 ```
 
