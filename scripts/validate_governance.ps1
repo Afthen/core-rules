@@ -235,7 +235,7 @@ foreach ($phrase in @(
     'E-21 — Coherent issue-to-PR boundaries and discovery absorption',
     'One leaf issue owns one coherent, independently verifiable outcome; one PR delivers that outcome',
     'Different files, modules, layers, test suites, generated outputs, or implementation steps do not by themselves justify separate issues or PRs',
-    'Necessary to achieve or correctly verify the current issue\'s outcome',
+    "Necessary to achieve or correctly verify the current issue's outcome",
     'Independently valuable outcome that can be implemented and verified separately',
     'Define the complete outcome-level acceptance scenarios before implementation',
     'Generated output is part of the same outcome/PR when it must be committed',
