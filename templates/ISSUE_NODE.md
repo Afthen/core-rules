@@ -7,6 +7,11 @@
 - **In scope:** <Bounded responsibilities>
 - **Out of scope:** <Explicit exclusions, when useful>
 
+## PR mapping (E-21)
+- **Owning PR:** <One PR delivering this leaf issue's outcome; omit for a parent/umbrella issue>
+- **Outcome boundary:** <Why this is one independently verifiable outcome; identify any genuine inseparable exception>
+- **Acceptance scenarios:** <Complete user/domain/boundary scenarios defined before implementation>
+
 ## Governing invariants
 - <Applicable CORE_RULES.md (I-01–I-10), AGENTS.md, and domain invariants>
 
