@@ -269,7 +269,7 @@ Require-Contains $rootAgents '### E-12 — Canonical integration queue' 'Core-ru
 Require-Contains $rootAgents 'There is no single active-candidate slot and no fixed candidate concurrency cap.' 'Core-rules queue must permit multiple integration-ready candidates without an arbitrary cap.'
 Require-Contains $rootAgents 'at most one mutation to a given target branch may be in flight' 'Core-rules queue must serialize mutations to a shared target branch.'
 Require-Contains $rootAgents 'Multiple independent candidates may be `integration-ready` simultaneously' 'Core-rules queue must distinguish candidate readiness from the serialized merge gate.'
-Require-Contains $core 'E-21 enforcement map' 'E-21 enforcement map must state its enforcement and evidence.'
+Require-Contains $core 'One coherent outcome per leaf issue and one owning PR by default' 'E-21 enforcement map must state its enforcement and evidence.'
 Require-Contains $issueNode '## PR mapping (E-21)' 'Issue template must capture its owning PR and outcome boundary.'
 Require-Contains $bootloader 'one coherent outcome per leaf issue and one PR per leaf issue by default' 'Bootloader must communicate the issue-to-PR default.'
 Require-Contains $readme 'one coherent outcome per leaf issue and one PR per leaf issue by default' 'README must communicate the issue-to-PR default.'
