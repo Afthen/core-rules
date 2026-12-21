@@ -272,7 +272,7 @@ Require-Contains $rootAgents 'Multiple independent candidates may be `integratio
 Require-Contains $core 'One coherent outcome per leaf issue and one owning PR by default' 'E-21 enforcement map must state its enforcement and evidence.'
 Require-Contains $issueNode '## PR mapping (E-21)' 'Issue template must capture its owning PR and outcome boundary.'
 Require-Contains $bootloader 'one coherent outcome per leaf issue and one PR per leaf issue by default' 'Bootloader must communicate the issue-to-PR default.'
-Require-Contains $readme 'one coherent outcome per leaf issue and one PR per leaf issue by default' 'README must communicate the issue-to-PR default.'
+Require-Contains $readme 'Default to one coherent, independently verifiable outcome per leaf issue and one PR per leaf issue.' 'README must communicate the issue-to-PR default.'
 Require-Contains $evals 'EV-55 Issue and PR boundaries follow coherent outcomes' 'Adversarial corpus must cover issue/PR coherence and discovery absorption.'
 Require-Contains $core 'E-12 — Safe target-branch integration' 'Universal E-12 must define safe integration.'
 Require-Contains $core 'Serialize mutations to the same target branch' 'Universal E-12 must serialize target-branch mutations.'
